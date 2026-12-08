@@ -247,7 +247,7 @@ export function createMcpServer({
     const pathname = reqUrl.pathname;
     const method = req.method || 'GET';
 
-    if (method === 'OPTIONS') {
+    if (method === 'OPTIONS' || pathname === '/favicon.ico') {
       res.writeHead(204);
       res.end();
       return;
