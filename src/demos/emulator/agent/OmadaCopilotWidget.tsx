@@ -512,10 +512,10 @@ export const OmadaCopilotWidget: React.FC = () => {
               </button>
             </Popover>
 
-            <Tooltip title="打开 AI BYOS Hub 全屏工作台">
+            <Tooltip title="打开 Agent Hub 全屏工作台">
               <button
                 type="button"
-                aria-label="Open AI BYOS Hub"
+                aria-label="Open Agent Hub"
                 onClick={() => {
                   setPanelOpen(false);
                   navigateToRoute('ai-agent');
@@ -591,6 +591,7 @@ export const OmadaCopilotWidget: React.FC = () => {
                 </div>
                 <Prompts
                   vertical
+                  className="omada-ai-prompts"
                   items={promptItems}
                   onItemClick={({ data }) => {
                     const text = promptTextByKey[String(data.key)] ?? String(data.label ?? '');
@@ -714,44 +715,43 @@ export const OmadaCopilotWidget: React.FC = () => {
 
   return (
     <XProvider theme={xTheme}>
-      {/* Bottom-right Floating AI Trigger Button (visible when panel is collapsed) */}
+      {/* Bottom-right Floating AI Avatar Trigger Button (visible when panel is collapsed) */}
       {!panelOpen ? (
-        <button
-          type="button"
-          data-testid="omada-ai-fab"
-          aria-label="Open Omada AI Copilot"
-          onClick={() => setPanelOpen(true)}
-          className="omada-ai-fab"
+        <Tooltip
+          placement="left"
+          title={
+            isAnyRunActive
+              ? 'Omada AI · 后台分析中…'
+              : effectiveContext?.entityName
+                ? `排查 @${effectiveContext.entityName}`
+                : '唤起 Omada AI'
+          }
         >
-          {isAnyRunActive ? <span className="omada-ai-fab-ring" /> : null}
-          <BotAvatar
-            config={botAppearance}
-            state={activeBotState}
-            size={30}
-            animated
-            mouseInteractive
-          />
-          <div className="flex flex-col items-start text-left">
-            <span className="text-[12.5px] leading-tight font-semibold text-[var(--omada-text-primary)]">
-              Omada AI
-            </span>
-            <span className="text-[10.5px] leading-tight text-[var(--omada-text-secondary)]">
-              {isAnyRunActive
-                ? '后台分析中…'
-                : effectiveContext?.entityName
-                  ? `排查 @${effectiveContext.entityName}`
-                  : 'BYOA · BYOS 助手'}
-            </span>
-          </div>
-          {unreadCount > 0 ? (
-            <span
-              data-testid="omada-ai-unread-badge"
-              className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--omada-color-error)] px-1.5 text-[11px] font-semibold text-white"
-            >
-              {unreadCount}
-            </span>
-          ) : null}
-        </button>
+          <button
+            type="button"
+            data-testid="omada-ai-fab"
+            aria-label="Open Omada AI Copilot"
+            onClick={() => setPanelOpen(true)}
+            className="omada-ai-fab"
+          >
+            {isAnyRunActive ? <span className="omada-ai-fab-ring" /> : null}
+            <BotAvatar
+              config={botAppearance}
+              state={activeBotState}
+              size={38}
+              animated
+              mouseInteractive
+            />
+            {unreadCount > 0 ? (
+              <span
+                data-testid="omada-ai-unread-badge"
+                className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--omada-color-error)] px-1.5 text-[11px] font-semibold text-white shadow-xs"
+              >
+                {unreadCount}
+              </span>
+            ) : null}
+          </button>
+        </Tooltip>
       ) : null}
 
       {/* Right Resizable Sidebar Mode */}

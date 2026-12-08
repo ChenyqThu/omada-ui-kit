@@ -22,6 +22,8 @@ describe('Omada BYOA → BYOS AI Copilot Demo', () => {
     const fab = screen.getByTestId('omada-ai-fab');
     expect(fab).toBeInTheDocument();
     expect(fab.querySelector('svg[data-bot-shape="sphere"]')).not.toBeNull();
+    expect(fab).toHaveTextContent('');
+    expect(screen.getByText('Agent Hub')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(fab);

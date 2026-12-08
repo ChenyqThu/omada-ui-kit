@@ -70,7 +70,7 @@ for (const group of EMULATOR_NAV_GROUPS) {
 }
 
 NAV_ITEM_META.set('ai-agent', {
-  label: 'AI BYOS Hub',
+  label: 'Agent Hub',
   groupLabel: 'Intelligent O&M',
 });
 
@@ -584,7 +584,7 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
             groupKey: 'intelligent-om',
             item: {
               key: 'ai-agent',
-              label: 'AI BYOS Hub',
+              label: 'Agent Hub',
               iconName: 'sidebar-icon-icon-ai-monitor-off',
               activeIconName: 'sidebar-icon-icon-ai-monitor-on',
             },

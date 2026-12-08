@@ -179,7 +179,7 @@ export const AiByosHubPage: React.FC = () => {
   return (
     <div style={{ padding: '20px 44px 24px 24px' }} data-testid="ai-byos-hub-page">
       <SPageHeader
-        title="Omada AI · BYOA → BYOS Hub"
+        title="Agent Hub"
         subtitle="自带 AI 代理（Bring Your Own Agent）经统一 MCP 协议直连 Omada 能力，按需构建专属网络方案（Build Your Own Solution）"
         extra={
           <div className="flex flex-wrap items-center gap-2">
