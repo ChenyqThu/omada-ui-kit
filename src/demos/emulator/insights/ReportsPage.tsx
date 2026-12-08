@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { App, Dropdown, type MenuProps } from 'antd';
 import type { EChartsOption } from 'echarts';
-import { Plus } from 'lucide-react';
+import { CalendarClock, Plus, Sparkles } from 'lucide-react';
 import {
   SButton,
   SChart,
@@ -10,10 +10,12 @@ import {
   SModal,
   SSwitch,
   STabs,
+  STag,
   STooltip,
   omadaChartPalette,
   useOmadaTheme,
 } from '@/omada';
+import { useByosDemoOptional } from '../agent/byosStore';
 import {
   SDonutSummaryCard,
   type SDonutSummaryItem,
@@ -28,9 +30,9 @@ import {
 
 export interface ReportsPageProps {
   className?: string;
+  onOpenDeviceByName?: (deviceName: string) => void;
+  onOpenClientByName?: (clientName: string) => void;
 }
-
-type ReportsTabKey = 'summary' | 'wired' | 'wireless' | 'client-app';
 
 const TIME_RANGES: ReportTimeRangeKey[] = ['1D', '1W', '1M'];
 
@@ -41,12 +43,29 @@ const TIME_RANGES: ReportTimeRangeKey[] = ['1D', '1W', '1M'];
  * (with zero legend overflow), Wireless Clients Onboarding Activities spike chart,
  * and Clients with Onboarding Time ring + bar breakdown.
  */
-export const ReportsPage: React.FC<ReportsPageProps> = ({ className = '' }) => {
+export const ReportsPage: React.FC<ReportsPageProps> = ({
+  className = '',
+  onOpenDeviceByName,
+  onOpenClientByName,
+}) => {
   const { notification } = App.useApp();
   const { resolvedTheme, tokens } = useOmadaTheme();
   const palette = omadaChartPalette[resolvedTheme];
+  const byos = useByosDemoOptional();
 
-  const [activeTab, setActiveTab] = useState<ReportsTabKey>('client-app');
+  const [activeTab, setActiveTab] = useState<string>('client-app');
+
+  useEffect(() => {
+    if (byos?.requestedReportTab) {
+      setActiveTab(byos.requestedReportTab);
+      byos.clearRequestedReportTab();
+    }
+  }, [byos?.requestedReportTab, byos]);
+
+  const activeByosReport = useMemo(
+    () => (byos?.generatedReports ?? []).find((r) => r.reportId === activeTab) ?? null,
+    [byos?.generatedReports, activeTab],
+  );
   const [timeRange, setTimeRange] = useState<ReportTimeRangeKey>('1D');
   const [customRangeLabel, setCustomRangeLabel] = useState<string | null>(null);
   const [reportTitle, setReportTitle] = useState<string>('Client & Application');
@@ -390,12 +409,21 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ className = '' }) => {
             bordered={false}
             aria-label="Report sections"
             activeKey={activeTab}
-            onChange={(k) => setActiveTab(k as ReportsTabKey)}
+            onChange={(k) => setActiveTab(k)}
             items={[
               { key: 'summary', label: 'Summary' },
               { key: 'wired', label: 'Wired' },
               { key: 'wireless', label: 'Wireless' },
               { key: 'client-app', label: reportTitle },
+              ...(byos?.generatedReports ?? []).map((rep) => ({
+                key: rep.reportId,
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles size={13} className="text-[var(--omada-brand)]" />
+                    <span>{rep.title}</span>
+                  </span>
+                ),
+              })),
             ]}
           />
 
@@ -758,6 +786,138 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ className = '' }) => {
               Access Point Traffic Volume
             </h2>
             <SChart option={wirelessBarOption} height={230} />
+          </section>
+        </div>
+      )}
+
+      {/* Dynamic AG-UI / BYOS Generated Report Panel */}
+      {activeByosReport && (
+        <div
+          data-testid={`reports-byos-panel-${activeByosReport.reportId}`}
+          className="space-y-4"
+        >
+          <section className="omada-insights-card px-5 py-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Sparkles size={16} className="text-[var(--omada-brand)]" />
+                  <h2 className="m-0 text-[16px] font-semibold text-[var(--omada-text-primary)]">
+                    {activeByosReport.title}
+                  </h2>
+                  <STag
+                    color={
+                      activeByosReport.createdBy === 'byoa-claude-mcp' ? 'orange' : 'green'
+                    }
+                  >
+                    {activeByosReport.createdBy === 'byoa-claude-mcp'
+                      ? 'BYOA · Claude Code (MCP)'
+                      : 'AG-UI · 智能巡检日报'}
+                  </STag>
+                  <STag color="blue">站点健康度 {activeByosReport.healthScore}/100</STag>
+                </div>
+                <div className="mt-1 text-[12px] text-[var(--omada-text-secondary)]">
+                  统计周期：{activeByosReport.periodLabel} · 生成时间 {activeByosReport.createdAt}
+                </div>
+              </div>
+              <SButton
+                size="small"
+                variant="secondary"
+                icon={<CalendarClock size={13} />}
+                onClick={() => byos?.toggleReportSchedule(activeByosReport.reportId)}
+              >
+                {activeByosReport.scheduledWeekly
+                  ? '已启用每周一 09:00 自动生成'
+                  : '设为每周一 09:00 定时任务'}
+              </SButton>
+            </div>
+
+            <ul className="mt-3 mb-0 space-y-1.5 pl-5 text-[13px] text-[var(--omada-text-primary)]">
+              {activeByosReport.summaryBullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {activeByosReport.kpis.map((kpi) => (
+              <section key={kpi.key} className="omada-insights-card px-5 py-4">
+                <div className="text-[13px] text-[var(--omada-text-secondary)]">
+                  {kpi.label}
+                </div>
+                <div className="tabular-nums mt-1.5 text-[22px] font-semibold text-[var(--omada-text-primary)]">
+                  {kpi.value}
+                </div>
+                <div className="mt-1 text-[12px] text-[var(--omada-text-tertiary)]">
+                  {kpi.delta}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          <section className="omada-insights-card px-5 py-4">
+            <h3 className="m-0 mb-2 text-[15px] font-medium text-[var(--omada-text-primary)]">
+              24h 站点流量与健康度趋势
+            </h3>
+            <SChart option={summaryTrendOption} height={210} />
+          </section>
+
+          <section className="omada-insights-card px-5 py-4">
+            <h3 className="m-0 mb-3 text-[15px] font-medium text-[var(--omada-text-primary)]">
+              重点异常与行动建议清单（点击实体名直达排障抽屉）
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-[var(--omada-border-divider)] text-[12px] text-[var(--omada-text-secondary)]">
+                    <th className="py-2 pr-3 font-medium">Entity</th>
+                    <th className="py-2 pr-3 font-medium">Severity</th>
+                    <th className="py-2 pr-3 font-medium">Finding</th>
+                    <th className="py-2 font-medium">Recommendation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeByosReport.anomalyRows.map((row) => (
+                    <tr
+                      key={row.key}
+                      className="border-b border-[var(--omada-border-divider)] last:border-b-0"
+                    >
+                      <td className="py-2.5 pr-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            row.entityType === 'client'
+                              ? onOpenClientByName?.(row.entityName)
+                              : onOpenDeviceByName?.(row.entityName)
+                          }
+                          className="cursor-pointer border-0 bg-transparent p-0 font-medium text-[var(--omada-link)] hover:underline"
+                        >
+                          {row.entityName}
+                        </button>
+                      </td>
+                      <td className="py-2.5 pr-3">
+                        <STag
+                          color={
+                            row.severity === 'Critical'
+                              ? 'red'
+                              : row.severity === 'Warning'
+                                ? 'orange'
+                                : 'blue'
+                          }
+                        >
+                          {row.severity}
+                        </STag>
+                      </td>
+                      <td className="py-2.5 pr-3 text-[var(--omada-text-primary)]">
+                        {row.finding}
+                      </td>
+                      <td className="py-2.5 text-[var(--omada-text-secondary)]">
+                        {row.recommendation}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
       )}

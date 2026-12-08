@@ -1,19 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
+import { Code2, Sparkles, Trash2 } from 'lucide-react';
 import {
   Dropdown,
+  SButton,
   SChart,
   SClientIcon,
   SIcon,
   SIllustration,
+  SModal,
+  SProductImage,
   SSwitch,
   STabs,
+  STag,
   STooltip,
   useOmadaAgentAction,
   useOmadaNotification,
   useOmadaTheme,
   type OmadaIconName,
 } from '@/omada';
+import type { ByosDashboardArtifact } from '../agent/aguiProtocol';
+import { useByosDemoOptional } from '../agent/byosStore';
 import { SHealthGauge, SHealthRadar } from '../../../omada/components/SHealthGauge';
 import { SHealthTrendBar } from '../../../omada/components/SHealthTrendBar';
 import { SApDistributionRuler } from '../../../omada/components/SApDistributionRuler';
@@ -184,8 +191,55 @@ export const SiteDashboardPage: React.FC<SiteDashboardPageProps> = ({
 }) => {
   const notification = useOmadaNotification();
   const { resolvedTheme, tokens } = useOmadaTheme();
+  const byos = useByosDemoOptional();
 
-  const [mainTab, setMainTab] = useState<DashboardMainTabKey>('overview');
+  const [mainTab, setMainTab] = useState<string>('overview');
+  const [byosSpecModalDash, setByosSpecModalDash] = useState<ByosDashboardArtifact | null>(null);
+
+  useEffect(() => {
+    if (byos?.requestedDashboardTab) {
+      setMainTab(byos.requestedDashboardTab);
+      byos.clearRequestedDashboardTab();
+    }
+  }, [byos?.requestedDashboardTab, byos]);
+
+  const activeByosDashboard = useMemo(
+    () =>
+      (byos?.customDashboards ?? []).find((d) => d.dashboardId === mainTab) ?? null,
+    [byos?.customDashboards, mainTab],
+  );
+
+  const byosPoeChartOption = useMemo<EChartsOption>(
+    () => ({
+      animation: false,
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 10, right: 16, top: 20, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: ['ServerRoom_Switch_2', 'SalesDepartment_Switch_3', 'BreakRoom_Switch_1'],
+        axisLabel: { color: tokens.textSecondary, fontSize: 11 },
+        splitLine: { show: false },
+      },
+      yAxis: {
+        type: 'value',
+        max: 100,
+        axisLabel: { color: tokens.textTertiary, fontSize: 11, formatter: '{value}%' },
+      },
+      series: [
+        {
+          name: 'PoE Power Budget',
+          type: 'bar',
+          barWidth: 28,
+          data: [
+            { value: 86, itemStyle: { color: tokens.warning, borderRadius: [4, 4, 0, 0] } },
+            { value: 48, itemStyle: { color: tokens.brandHover, borderRadius: [4, 4, 0, 0] } },
+            { value: 32, itemStyle: { color: tokens.brandHover, borderRadius: [4, 4, 0, 0] } },
+          ],
+        },
+      ],
+    }),
+    [tokens],
+  );
   const [timeRange, setTimeRange] = useState<DashboardTimeRangeKey>('1D');
   const [emergencyWifi, setEmergencyWifi] = useState(false);
   const [activeWanKey, setActiveWanKey] = useState<string>(DASHBOARD_GATEWAY.wanPorts[0].key);
@@ -383,12 +437,19 @@ export const SiteDashboardPage: React.FC<SiteDashboardPageProps> = ({
           variant="capsule"
           aria-label="Dashboard sections"
           activeKey={mainTab}
-          onChange={(k) => setMainTab(k as typeof mainTab)}
-          items={MAIN_TABS.map((tab) => ({
-            key: tab.key,
-            label: tab.label,
-            icon: <SIcon name={tab.icon} size={15} />,
-          }))}
+          onChange={(k) => setMainTab(k)}
+          items={[
+            ...MAIN_TABS.map((tab) => ({
+              key: tab.key,
+              label: tab.label,
+              icon: <SIcon name={tab.icon} size={15} />,
+            })),
+            ...(byos?.customDashboards ?? []).map((dash) => ({
+              key: dash.dashboardId,
+              label: dash.title,
+              icon: <Sparkles size={14} className="text-[var(--omada-brand)]" />,
+            })),
+          ]}
         />
 
         {/* Right Header Controls: Topology Toolbar OR Timestamp & Time Range Picker */}
@@ -897,9 +958,166 @@ export const SiteDashboardPage: React.FC<SiteDashboardPageProps> = ({
           onOpenDeviceByName={onOpenDeviceByName}
           onNavigate={onNavigate}
         />
+      ) : activeByosDashboard ? (
+        <div
+          className="space-y-4"
+          data-testid={`dashboard-byos-panel-${activeByosDashboard.dashboardId}`}
+        >
+          {/* Provenance Banner */}
+          <section className="omada-dash-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Sparkles size={16} className="text-[var(--omada-brand)]" />
+                <h2 className="omada-dash-title m-0">{activeByosDashboard.title}</h2>
+                <STag
+                  color={
+                    activeByosDashboard.createdBy === 'byoa-claude-mcp' ? 'orange' : 'green'
+                  }
+                >
+                  {activeByosDashboard.createdBy === 'byoa-claude-mcp'
+                    ? 'BYOA · Claude Code (MCP)'
+                    : 'AG-UI · BYOS Custom View'}
+                </STag>
+              </div>
+              <p className="mt-1 mb-0 text-[12.5px] text-[var(--omada-text-secondary)]">
+                {activeByosDashboard.subtitle} · 挂载时间 {activeByosDashboard.createdAt}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <SButton
+                size="small"
+                variant="secondary"
+                icon={<Code2 size={13} />}
+                onClick={() => setByosSpecModalDash(activeByosDashboard)}
+              >
+                查看 JSON Spec
+              </SButton>
+              <SButton
+                size="small"
+                variant="secondary"
+                icon={<Trash2 size={13} />}
+                onClick={() => {
+                  byos?.removeCustomDashboard(activeByosDashboard.dashboardId);
+                  setMainTab('overview');
+                }}
+              >
+                卸载看板
+              </SButton>
+            </div>
+          </section>
+
+          {/* 2x2 Standard Omada Widget Grid */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Widget 1: RF Channel Utilization */}
+            <section className="omada-dash-card p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="omada-dash-title m-0">2.4G / 5G 无线信道干扰分布</h3>
+                <STag color="orange">BreakRoom_Eap_2 · Ch 6 偏高</STag>
+              </div>
+              <SChannelUtilization bands={CHANNEL_UTILIZATION_BANDS} />
+            </section>
+
+            {/* Widget 2: Switch PoE Load */}
+            <section className="omada-dash-card p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="omada-dash-title m-0">Switch PoE 供电负载监控</h3>
+                <STag color="orange">ServerRoom_Switch_2 · 86%</STag>
+              </div>
+              <SChart option={byosPoeChartOption} height={190} />
+            </section>
+
+            {/* Widget 3: Low-Experience Clients Live List */}
+            <section className="omada-dash-card p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="omada-dash-title m-0">终端体验与吞吐实时盯盘</h3>
+                <SButton size="small" variant="link" onClick={() => onNavigate?.('clients')}>
+                  全部终端 →
+                </SButton>
+              </div>
+              <div className="space-y-2">
+                {(byos?.clients ?? []).map((client) => (
+                  <button
+                    key={client.key}
+                    type="button"
+                    onClick={() => byos?.jumpToClient(client.name)}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-solid border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)] px-3 py-2 text-left outline-none transition-colors hover:border-[var(--omada-brand)] hover:bg-[var(--omada-bg-surface)] focus-visible:border-[var(--omada-brand)]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <SClientIcon name={client.clientIcon} size={24} alt={client.name} />
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] font-medium text-[var(--omada-text-primary)]">
+                          {client.name}
+                        </div>
+                        <div className="text-[11px] text-[var(--omada-text-secondary)]">
+                          {client.ipAddress} · {client.downloadThroughput}
+                        </div>
+                      </div>
+                    </div>
+                    <STag
+                      color={
+                        client.experienceBucket === 'poor'
+                          ? 'red'
+                          : client.experienceBucket === 'fair'
+                            ? 'orange'
+                            : 'green'
+                      }
+                    >
+                      {client.experienceLabel}
+                    </STag>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Widget 4: Alert Topology Quick Nodes */}
+            <section className="omada-dash-card p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="omada-dash-title m-0">重点告警设备与链路拓扑</h3>
+                <SButton size="small" variant="link" onClick={() => setMainTab('topology')}>
+                  打开完整拓扑 →
+                </SButton>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(byos?.devices ?? []).slice(0, 4).map((dev) => (
+                  <button
+                    key={dev.key}
+                    type="button"
+                    onClick={() => onOpenDeviceByName?.(dev.name)}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-solid border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)] p-2.5 text-left outline-none transition-colors hover:border-[var(--omada-brand)] hover:bg-[var(--omada-bg-surface)] focus-visible:border-[var(--omada-brand)]"
+                  >
+                    <SProductImage name={dev.productSlug} size={30} alt={dev.name} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[12.5px] font-medium text-[var(--omada-text-primary)]">
+                        {dev.name}
+                      </div>
+                      <div className="truncate text-[11px] text-[var(--omada-text-secondary)]">
+                        {dev.model} · {dev.ipv4}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {byosSpecModalDash ? (
+            <SModal
+              open
+              width={680}
+              title={`AG-UI JSON Spec · ${byosSpecModalDash.title}`}
+              footer={null}
+              destroyOnHidden
+              onCancel={() => setByosSpecModalDash(null)}
+            >
+              <pre className="m-0 max-h-[380px] overflow-auto rounded-lg border border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)] p-3 font-mono text-[11.5px] leading-5 text-[var(--omada-text-primary)]">
+                {JSON.stringify(byosSpecModalDash.specJson, null, 2)}
+              </pre>
+            </SModal>
+          ) : null}
+        </div>
       ) : (
         <DashboardSecondaryTabView
-          tab={mainTab}
+          tab={mainTab as Exclude<DashboardMainTabKey, 'overview' | 'topology'>}
           onBackToOverview={() => setMainTab('overview')}
           onNavigate={onNavigate}
         />

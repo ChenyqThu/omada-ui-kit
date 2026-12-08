@@ -1,0 +1,194 @@
+:root,
+[data-theme='light'],
+[data-theme='dark'],
+.omada-emulator-root {
+  --omada-border-subtle: var(--omada-border-divider);
+}
+
+@keyframes omada-ai-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes omada-ai-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.omada-ai-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1040;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 16px 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--omada-border-divider);
+  background: var(--omada-bg-surface);
+  color: var(--omada-text-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 168, 112, 0.14);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.omada-ai-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--omada-brand);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 168, 112, 0.22);
+}
+
+.omada-ai-fab-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--omada-brand);
+  pointer-events: none;
+  animation: omada-ai-pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.omada-ai-sidebar {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  background: var(--omada-bg-surface);
+  border-left: 1px solid var(--omada-border-divider);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.12);
+}
+
+.omada-ai-resize-handle {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.omada-ai-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 2px;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.omada-ai-resize-handle:hover::after {
+  background: var(--omada-brand);
+}
+
+@keyframes omada-ai-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes omada-ai-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.omada-ai-stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background: var(--omada-brand);
+  animation: omada-ai-cursor-blink 0.9s infinite;
+}
+
+.omada-ai-card,
+.omada-ai-quick-card {
+  border: 1px solid var(--omada-border-divider);
+  background: var(--omada-bg-surface);
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.omada-ai-quick-card {
+  animation: omada-ai-card-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.omada-ai-card:hover,
+.omada-ai-quick-card:hover {
+  border-color: color-mix(in srgb, var(--omada-brand) 48%, var(--omada-border-divider));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.omada-ai-markdown {
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--omada-text-primary);
+}
+
+.omada-ai-markdown p {
+  margin: 0 0 8px;
+}
+
+.omada-ai-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.omada-ai-markdown ul,
+.omada-ai-markdown ol {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.omada-ai-markdown li {
+  margin: 3px 0;
+}
+
+.omada-ai-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--omada-bg-field);
+  color: var(--omada-text-primary);
+}
+
+.omada-ai-markdown strong {
+  color: var(--omada-text-primary);
+  font-weight: 600;
+}

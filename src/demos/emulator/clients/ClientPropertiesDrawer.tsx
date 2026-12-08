@@ -23,6 +23,8 @@ export interface ClientPropertiesDrawerProps {
   onRenameClient?: (client: EmulatorClientRecord, nextName: string) => void;
   /** Optional callback invoked when triggering client actions from `Manage Client`, `Tools`, or `⋮`. */
   onClientAction?: (client: EmulatorClientRecord, action: string) => void;
+  /** Optional callback to open the Omada AI Copilot pre-bound to this client. */
+  onAskAiForClient?: (client: EmulatorClientRecord) => void;
 }
 
 function getClientStatusMeta(status: EmulatorClientRecord['status']): {
@@ -50,6 +52,7 @@ export const ClientPropertiesDrawer: React.FC<ClientPropertiesDrawerProps> = ({
   onOpenDeviceByName,
   onRenameClient,
   onClientAction,
+  onAskAiForClient,
 }) => {
   const notification = useOmadaNotification();
 
@@ -223,6 +226,19 @@ export const ClientPropertiesDrawer: React.FC<ClientPropertiesDrawerProps> = ({
               <SIcon name="sidebar-icon-icon-tools-off" size={17} />
             </button>
           </Tooltip>
+
+          {onAskAiForClient ? (
+            <Tooltip title="用 Omada AI 排查终端异常">
+              <button
+                type="button"
+                aria-label="Diagnose client with Omada AI"
+                onClick={() => onAskAiForClient(client)}
+                className="omada-client-drawer-icon-btn inline-flex h-[36px] w-[36px] shrink-0 cursor-pointer items-center justify-center"
+              >
+                <SIcon name="sidebar-icon-icon-ai-monitor-on" size={17} />
+              </button>
+            </Tooltip>
+          ) : null}
 
           <Dropdown
             menu={{

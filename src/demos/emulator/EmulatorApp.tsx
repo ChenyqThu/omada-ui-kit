@@ -29,6 +29,10 @@ import { ApplicationAnalyticsPage } from './insights/ApplicationAnalyticsPage';
 import { ReportsPage } from './insights/ReportsPage';
 import { LogsPage } from './logs/LogsPage';
 import { IncidentsPage } from './incidents/IncidentsPage';
+import {
+  EMULATOR_INCIDENTS,
+  type EmulatorIncidentRecord,
+} from './incidents/incidentsData';
 import { IntelliRecoverPage } from './intellirecover/IntelliRecoverPage';
 import { SiteSettingsPage } from './config/SiteSettingsPage';
 import { InternetPage } from './config/InternetPage';
@@ -41,6 +45,9 @@ import { ConfigSubmodulePage } from './config/ConfigSubmodulePage';
 import { NetworkToolsPage } from './maintenance/NetworkToolsPage';
 import { MaintenancePage } from './maintenance/MaintenancePage';
 import { HotspotPortalApp } from './hotspot/HotspotPortalApp';
+import { AiByosHubPage } from './agent/AiByosHubPage';
+import { ByosDemoProvider, useByosDemo, type ByosHostBridge } from './agent/byosStore';
+import { OmadaCopilotWidget } from './agent/OmadaCopilotWidget';
 
 const NAV_ITEM_META = new Map<string, { label: string; groupLabel: string }>();
 for (const group of EMULATOR_NAV_GROUPS) {
@@ -62,7 +69,15 @@ for (const group of EMULATOR_NAV_GROUPS) {
   }
 }
 
+NAV_ITEM_META.set('ai-agent', {
+  label: 'AI BYOS Hub',
+  groupLabel: 'Intelligent O&M',
+});
+
 const ROUTE_ALIASES: Record<string, string> = {
+  ai: 'ai-agent',
+  byos: 'ai-agent',
+  copilot: 'ai-agent',
   insights: 'statistics',
   reports: 'report',
   log: 'logs',
@@ -93,6 +108,7 @@ const DEDICATED_ROUTES = new Set([
   'logs',
   'incidents',
   'intelli-recover',
+  'ai-agent',
   'site-settings',
   'internet',
   'lan',
@@ -139,6 +155,29 @@ export interface EmulatorAppProps {
  * `#/lan`, `#/wlan`, `#/acl`, `#/switch-ports`, `#/dns`, 41 `ConfigSubmodulePage` routes,
  * `#/network-tools`, `#/maintenance`, `#/hotspot/*`, and `#/showcase`).
  */
+const EmulatorClientDrawerBridge: React.FC<{
+  open: boolean;
+  client: EmulatorClientRecord | null;
+  onClose: () => void;
+  onOpenDeviceByName: (deviceName: string) => void;
+  onRenameClient: (target: EmulatorClientRecord, nextName: string) => void;
+  onClientAction: (target: EmulatorClientRecord, action: string) => void;
+}> = (props) => {
+  const { openCopilot } = useByosDemo();
+  return (
+    <ClientPropertiesDrawer
+      {...props}
+      onAskAiForClient={(target) => {
+        openCopilot({
+          forceClientContext: target,
+          prefillPrompt: `请结合当前页面上下文，排查 @${target.name} 异常吞吐与低体验评分的根因，并给出可执行的 Dry-Run 修复方案。`,
+          autoSubmit: true,
+        });
+      }}
+    />
+  );
+};
+
 const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
   const notification = useOmadaNotification();
 
@@ -154,6 +193,7 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [devices, setDevices] = useState<EmulatorDeviceRecord[]>(EMULATOR_DEVICES);
   const [clients, setClients] = useState<EmulatorClientRecord[]>(EMULATOR_CLIENTS);
+  const [incidents, setIncidents] = useState<EmulatorIncidentRecord[]>(EMULATOR_INCIDENTS);
 
   const [activeDeviceKey, setActiveDeviceKey] = useState<string>('salesdepartment-switch-3');
   const [hasExplicitDeviceSelection, setHasExplicitDeviceSelection] = useState<boolean>(false);
@@ -224,17 +264,22 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
   }, []);
 
   const openDeviceByName = useCallback(
-    (deviceName: string) => {
+    (deviceName: string, expandPorts = false) => {
       const lower = deviceName.trim().toLowerCase();
       const matched =
-        devices.find((d) => d.name.toLowerCase() === lower) ??
+        devices.find((d) => d.name.toLowerCase() === lower || d.key.toLowerCase() === lower) ??
         devices.find((d) => d.name === 'MainOffice_Gateway_2') ??
         devices[0];
       if (matched) {
-        openQuickDrawerForDevice(matched);
+        setClientDrawerOpen(false);
+        setActiveDeviceKey(matched.key);
+        setHasExplicitDeviceSelection(true);
+        setDrawerMode(expandPorts ? 'expanded' : 'quick');
+        setDrawerTab('ports');
+        setDrawerOpen(true);
       }
     },
-    [devices, openQuickDrawerForDevice],
+    [devices],
   );
 
   const openQuickDrawerForClient = useCallback((client: EmulatorClientRecord) => {
@@ -332,7 +377,109 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
     ? omadaLayout.sidebarCollapsedWidth
     : omadaLayout.sidebarWidth;
 
+  const applyClientFix = useCallback((clientKey: string) => {
+    setClients((prev) =>
+      prev.map((item) =>
+        item.key === clientKey
+          ? {
+              ...item,
+              experienceBucket: 'good',
+              experienceScore: 10,
+              experienceLabel: 'Good - 10',
+              downloadThroughput: '184.50 Mbps',
+              healthTicks: item.healthTicks.map((tick, idx) => (idx >= 36 ? 'good' : tick)),
+            }
+          : item,
+      ),
+    );
+  }, []);
+
+  const revertClientFix = useCallback((clientKey: string) => {
+    const baseline = EMULATOR_CLIENTS.find((c) => c.key === clientKey);
+    if (!baseline) return;
+    setClients((prev) => prev.map((item) => (item.key === clientKey ? baseline : item)));
+  }, []);
+
+  const resolveApInterference = useCallback((incidentKey: string) => {
+    setIncidents((prev) =>
+      prev.map((inc) =>
+        inc.key === incidentKey ? { ...inc, status: 'Resolved' } : inc,
+      ),
+    );
+  }, []);
+
+  const revertApInterference = useCallback((incidentKey: string) => {
+    const baseline = EMULATOR_INCIDENTS.find((inc) => inc.key === incidentKey);
+    if (!baseline) return;
+    setIncidents((prev) => prev.map((inc) => (inc.key === incidentKey ? baseline : inc)));
+  }, []);
+
   const routeMeta = NAV_ITEM_META.get(activeRoute);
+
+  const byosHostBridge = useMemo<ByosHostBridge>(() => {
+    const siteLabel =
+      activeSite === 'main-office-floor' ? 'Main Office Floor' : activeSite;
+    const routeLabel = routeMeta?.label ?? activeRoute;
+    const activeContext =
+      clientDrawerOpen && activeClient
+        ? {
+            siteKey: activeSite,
+            siteLabel,
+            routeKey: activeRoute,
+            routeLabel,
+            entityType: 'client' as const,
+            entityKey: activeClient.key,
+            entityName: activeClient.name,
+            entityMeta: `${activeClient.ipAddress} · ${activeClient.experienceLabel}`,
+          }
+        : drawerOpen && activeDevice
+          ? {
+              siteKey: activeSite,
+              siteLabel,
+              routeKey: activeRoute,
+              routeLabel,
+              entityType: 'device' as const,
+              entityKey: activeDevice.key,
+              entityName: activeDevice.name,
+              entityMeta: `${activeDevice.model} · ${activeDevice.ipv4}`,
+            }
+          : {
+              siteKey: activeSite,
+              siteLabel,
+              routeKey: activeRoute,
+              routeLabel,
+            };
+
+    return {
+      activeContext,
+      devices,
+      clients,
+      navigateToRoute: navigateTo,
+      inspectDevice: openDeviceByName,
+      inspectClient: openClientByName,
+      applyClientFix,
+      revertClientFix,
+      resolveApInterference,
+      revertApInterference,
+    };
+  }, [
+    activeSite,
+    activeRoute,
+    routeMeta?.label,
+    clientDrawerOpen,
+    activeClient,
+    drawerOpen,
+    activeDevice,
+    devices,
+    clients,
+    navigateTo,
+    openDeviceByName,
+    openClientByName,
+    applyClientFix,
+    revertClientFix,
+    resolveApInterference,
+    revertApInterference,
+  ]);
 
   useOmadaAgentControl({
     id: 'emulator.route',
@@ -427,10 +574,22 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
   }
 
   return (
-    <SEmulatorShell
-      activeKey={activeRoute}
-      onSelect={navigateTo}
-      activeSite={activeSite}
+    <ByosDemoProvider host={byosHostBridge}>
+      <SEmulatorShell
+        activeKey={activeRoute}
+        onSelect={navigateTo}
+        activeSite={activeSite}
+        extraNavItems={[
+          {
+            groupKey: 'intelligent-om',
+            item: {
+              key: 'ai-agent',
+              label: 'AI BYOS Hub',
+              iconName: 'sidebar-icon-icon-ai-monitor-off',
+              activeIconName: 'sidebar-icon-icon-ai-monitor-on',
+            },
+          },
+        ]}
       onSiteChange={(siteKey) => {
         setActiveSite(siteKey);
         notification.info({
@@ -499,7 +658,12 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
         <ApplicationAnalyticsPage onOpenClientByName={openClientByName} />
       )}
 
-      {activeRoute === 'report' && <ReportsPage />}
+      {activeRoute === 'report' && (
+        <ReportsPage
+          onOpenDeviceByName={openDeviceByName}
+          onOpenClientByName={openClientByName}
+        />
+      )}
 
       {activeRoute === 'logs' && (
         <LogsPage
@@ -509,12 +673,17 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
       )}
 
       {activeRoute === 'incidents' && (
-        <IncidentsPage onOpenDeviceByName={openDeviceByName} />
+        <IncidentsPage
+          incidents={incidents}
+          onOpenDeviceByName={openDeviceByName}
+        />
       )}
 
       {activeRoute === 'intelli-recover' && (
         <IntelliRecoverPage onOpenDeviceByName={openDeviceByName} />
       )}
+
+      {activeRoute === 'ai-agent' && <AiByosHubPage />}
 
       {activeRoute === 'site-settings' && <SiteSettingsPage />}
 
@@ -546,7 +715,7 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
         />
       )}
 
-      <ClientPropertiesDrawer
+      <EmulatorClientDrawerBridge
         open={clientDrawerOpen}
         client={activeClient}
         onClose={() => setClientDrawerOpen(false)}
@@ -655,7 +824,9 @@ const EmulatorWorkspace: React.FC<EmulatorAppProps> = ({ initialRoute }) => {
           </div>
         </div>
       </SModal>
-    </SEmulatorShell>
+      <OmadaCopilotWidget />
+      </SEmulatorShell>
+    </ByosDemoProvider>
   );
 };
 

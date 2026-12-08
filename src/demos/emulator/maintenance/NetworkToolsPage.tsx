@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Progress, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Copy, Info, Play, Square } from 'lucide-react';
+import { BookmarkPlus, Check, Copy, Info, Play, Sparkles, Square } from 'lucide-react';
 import {
   SButton,
   SIcon,
@@ -12,6 +12,7 @@ import {
   STag,
   useOmadaNotification,
 } from '@/omada';
+import { useByosDemoOptional } from '../agent/byosStore';
 import {
   STerminalConsole,
   type STerminalSessionItem,
@@ -80,7 +81,72 @@ export const NetworkToolsPage: React.FC<NetworkToolsPageProps> = ({
   initialTab = 'network-check',
 }) => {
   const notification = useOmadaNotification();
-  const [activeTab, setActiveTab] = useState<NetworkToolsTabKey>(initialTab);
+  const byos = useByosDemoOptional();
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
+  const [selectedByosScriptId, setSelectedByosScriptId] = useState<string | null>(null);
+  const [byosScriptSessions, setByosScriptSessions] = useState<STerminalSessionItem[]>([]);
+  const [activeByosSessionKey, setActiveByosSessionKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (byos?.requestedNetworkToolsTab) {
+      setActiveTab(byos.requestedNetworkToolsTab);
+      byos.clearRequestedNetworkToolsTab();
+    }
+  }, [byos?.requestedNetworkToolsTab, byos]);
+
+  useEffect(() => {
+    if (byos?.requestedScriptId) {
+      setSelectedByosScriptId(byos.requestedScriptId);
+      byos.clearRequestedScriptId();
+    }
+  }, [byos?.requestedScriptId, byos]);
+
+  const activeByosScript = useMemo(() => {
+    const scripts = byos?.generatedScripts ?? [];
+    if (scripts.length === 0) return null;
+    return scripts.find((s) => s.scriptId === selectedByosScriptId) ?? scripts[0];
+  }, [byos?.generatedScripts, selectedByosScriptId]);
+
+  const handleRunByosScript = (mode: 'dry-run' | 'execute') => {
+    if (!activeByosScript) return;
+    const sessionKey = `${activeByosScript.scriptId}-${mode}`;
+    const headerLines = [
+      `=== Omada BYOS Script Runner (${mode === 'dry-run' ? 'DRY-RUN PREVIEW' : 'SIMULATED APPLY'}) ===`,
+      `Target Device : ${activeByosScript.targetDevice}`,
+      `Script Title  : ${activeByosScript.title}`,
+      '-----------------------------------------------------------------',
+      ...activeByosScript.cliCommands.map((cmd) => `$ ${cmd}`),
+      '',
+      ...activeByosScript.dryRunOutput,
+      ...(mode === 'execute'
+        ? [
+            '',
+            '[APPLY] Confirmed safe diff against BreakRoom_Eap_2.',
+            '[APPLY] Radio 2.4G switched to Channel 11 (HT20, 14 dBm) · Co-channel interference dropped 64% → 14%.',
+            '[AUDIT] Change snapshot saved for 1-click rollback.',
+          ]
+        : []),
+    ];
+
+    setByosScriptSessions((prev) => {
+      const filtered = prev.filter((item) => item.key !== sessionKey);
+      return [
+        ...filtered,
+        {
+          key: sessionKey,
+          deviceName: activeByosScript.targetDevice,
+          subtitle: mode === 'dry-run' ? 'Dry-Run Preview' : 'Applied Snapshot',
+          status: 'completed',
+          lines: headerLines,
+        },
+      ];
+    });
+    setActiveByosSessionKey(sessionKey);
+    notification.success({
+      title: mode === 'dry-run' ? 'Dry-Run 预检完成' : '脚本模拟执行完成',
+      description: `已在终端输出 ${activeByosScript.targetDevice} 执行日志。`,
+    });
+  };
 
   // Network Check state
   const [checkDeviceType, setCheckDeviceType] = useState<ToolDeviceType>('EAP');
@@ -504,13 +570,29 @@ export const NetworkToolsPage: React.FC<NetworkToolsPageProps> = ({
         bordered
         aria-label="Network Tools views"
         activeKey={activeTab}
-        onChange={(k) => setActiveTab(k as typeof activeTab)}
+        onChange={(k) => setActiveTab(k)}
         className="pr-9"
-        items={TOOL_TABS.map((tab) => ({
-          key: tab.key,
-          label: tab.label,
-          count: tab.beta ? <span className="omada-emu-beta-tag">BETA</span> : undefined,
-        }))}
+        items={[
+          ...TOOL_TABS.map((tab) => ({
+            key: tab.key,
+            label: tab.label,
+            count: tab.beta ? <span className="omada-emu-beta-tag">BETA</span> : undefined,
+          })),
+          ...((byos?.generatedScripts.length ?? 0) > 0
+            ? [
+                {
+                  key: 'byos-scripts',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles size={13} className="text-[var(--omada-brand)]" />
+                      <span>AI Scripts</span>
+                    </span>
+                  ),
+                  count: <STag color="green">BYOS</STag>,
+                },
+              ]
+            : []),
+        ]}
       />
 
       {/* Tab 1: Network Check (Default) */}
@@ -1289,6 +1371,75 @@ export const NetworkToolsPage: React.FC<NetworkToolsPageProps> = ({
               dataSource={remoteTunnels}
             />
           </div>
+        </div>
+      )}
+
+      {/* Dynamic Tab 7: BYOS AI Scripts Runner */}
+      {activeTab === 'byos-scripts' && activeByosScript && (
+        <div className="pt-5 space-y-4" data-testid="network-tools-byos-scripts-tab">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Sparkles size={16} className="text-[var(--omada-brand)]" />
+                <h2 className="m-0 text-[16px] font-medium leading-6 text-[var(--omada-text-primary)]">
+                  {activeByosScript.title}
+                </h2>
+                <STag color="blue">Preview · Dry-Run</STag>
+              </div>
+              <p className="mt-1 mb-0 text-[13px] text-[var(--omada-text-secondary)]">
+                目标设备：{activeByosScript.targetDevice} · {activeByosScript.description}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <SButton
+                variant="secondary"
+                icon={
+                  activeByosScript.savedAsSkill ? (
+                    <Check size={14} />
+                  ) : (
+                    <BookmarkPlus size={14} />
+                  )
+                }
+                disabled={activeByosScript.savedAsSkill}
+                onClick={() => byos?.saveScriptAsSkill(activeByosScript.scriptId)}
+              >
+                {activeByosScript.savedAsSkill ? '已保存为个人 Skill' : '保存为个人 Skill'}
+              </SButton>
+              <SButton
+                variant="secondary"
+                icon={<Play size={14} />}
+                onClick={() => handleRunByosScript('dry-run')}
+              >
+                Run Dry-Run Preview
+              </SButton>
+              <SButton
+                variant="primary"
+                icon={<Play size={14} />}
+                onClick={() => handleRunByosScript('execute')}
+              >
+                执行并下发调优
+              </SButton>
+            </div>
+          </div>
+
+          <pre className="m-0 overflow-auto rounded-lg bg-[#14171C] p-3.5 font-mono text-[12px] leading-5 text-[#D8F3E6]">
+            {activeByosScript.cliCommands.join('\n')}
+          </pre>
+
+          <STerminalConsole
+            title="BYOS Script Output Console"
+            searchPlaceholder="Search script output"
+            sessions={byosScriptSessions}
+            activeKey={activeByosSessionKey}
+            onSelectSession={setActiveByosSessionKey}
+            onClear={() => {
+              setByosScriptSessions([]);
+              setActiveByosSessionKey(null);
+            }}
+            minHeight={260}
+            data-testid="byos-script-console"
+          />
         </div>
       )}
     </div>
