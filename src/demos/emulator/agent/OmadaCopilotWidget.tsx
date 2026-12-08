@@ -9,7 +9,7 @@ import {
   type PromptsItemType,
 } from '@ant-design/x';
 import XMarkdown from '@ant-design/x-markdown';
-import { Popover, Tooltip, theme as antdTheme } from 'antd';
+import { Popover, theme as antdTheme } from 'antd';
 import {
   Activity,
   ExternalLink,
@@ -26,7 +26,7 @@ import {
   Unlock,
   X,
 } from 'lucide-react';
-import { SButton, SModal, SRate, STag, useOmadaTheme } from '@/omada';
+import { SButton, SModal, SRate, STag, STooltip, useOmadaTheme } from '@/omada';
 import {
   DEFAULT_BYOA_BOT_CONFIG,
   DEFAULT_OMADA_BOT_CONFIG,
@@ -471,7 +471,7 @@ export const OmadaCopilotWidget: React.FC = () => {
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
-            <Tooltip title="新建会话">
+            <STooltip title="新建会话" placement="bottomRight" destroyOnHidden>
               <button
                 type="button"
                 aria-label="New AI conversation"
@@ -480,7 +480,7 @@ export const OmadaCopilotWidget: React.FC = () => {
               >
                 <Plus size={15} />
               </button>
-            </Tooltip>
+            </STooltip>
 
             <Popover
               open={historyOpen}
@@ -512,7 +512,7 @@ export const OmadaCopilotWidget: React.FC = () => {
               </button>
             </Popover>
 
-            <Tooltip title="打开 Agent Hub 全屏工作台">
+            <STooltip title="打开 Agent Hub 全屏工作台" placement="bottomRight" destroyOnHidden>
               <button
                 type="button"
                 aria-label="Open Agent Hub"
@@ -524,9 +524,13 @@ export const OmadaCopilotWidget: React.FC = () => {
               >
                 <ExternalLink size={14} />
               </button>
-            </Tooltip>
+            </STooltip>
 
-            <Tooltip title={inModal ? '切换回右侧边栏' : '放大为居中宽屏弹窗'}>
+            <STooltip
+              title={inModal ? '切换回右侧边栏' : '放大为居中宽屏弹窗'}
+              placement="bottomRight"
+              destroyOnHidden
+            >
               <button
                 type="button"
                 aria-label={inModal ? 'Switch to sidebar view' : 'Expand to modal view'}
@@ -535,9 +539,9 @@ export const OmadaCopilotWidget: React.FC = () => {
               >
                 {inModal ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </button>
-            </Tooltip>
+            </STooltip>
 
-            <Tooltip title="收起（后台任务继续运行）">
+            <STooltip title="收起（后台任务继续运行）" placement="bottomRight" destroyOnHidden>
               <button
                 type="button"
                 aria-label="Collapse Omada AI panel"
@@ -546,7 +550,7 @@ export const OmadaCopilotWidget: React.FC = () => {
               >
                 <X size={15} />
               </button>
-            </Tooltip>
+            </STooltip>
           </div>
         </div>
 
@@ -666,7 +670,11 @@ export const OmadaCopilotWidget: React.FC = () => {
                             ) : null}
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
-                            <Tooltip title={contextLocked ? '解锁页面自动跟随' : '锁定当前上下文'}>
+                            <STooltip
+                              title={contextLocked ? '解锁页面自动跟随' : '锁定当前上下文'}
+                              placement="topRight"
+                              destroyOnHidden
+                            >
                               <button
                                 type="button"
                                 aria-label={contextLocked ? 'Unlock context' : 'Lock context'}
@@ -675,8 +683,12 @@ export const OmadaCopilotWidget: React.FC = () => {
                               >
                                 {contextLocked ? <Lock size={12} /> : <Unlock size={12} />}
                               </button>
-                            </Tooltip>
-                            <Tooltip title="移除本次上下文引用">
+                            </STooltip>
+                            <STooltip
+                              title="移除本次上下文引用"
+                              placement="topRight"
+                              destroyOnHidden
+                            >
                               <button
                                 type="button"
                                 aria-label="Dismiss page context"
@@ -685,7 +697,7 @@ export const OmadaCopilotWidget: React.FC = () => {
                               >
                                 <X size={12} />
                               </button>
-                            </Tooltip>
+                            </STooltip>
                           </div>
                         </div>
                       ) : null
@@ -717,8 +729,9 @@ export const OmadaCopilotWidget: React.FC = () => {
     <XProvider theme={xTheme}>
       {/* Bottom-right Floating AI Avatar Trigger Button (visible when panel is collapsed) */}
       {!panelOpen ? (
-        <Tooltip
+        <STooltip
           placement="left"
+          destroyOnHidden
           title={
             isAnyRunActive
               ? 'Omada AI · 后台分析中…'
@@ -751,7 +764,7 @@ export const OmadaCopilotWidget: React.FC = () => {
               </span>
             ) : null}
           </button>
-        </Tooltip>
+        </STooltip>
       ) : null}
 
       {/* Right Resizable Sidebar Mode */}

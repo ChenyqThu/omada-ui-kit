@@ -5,6 +5,11 @@
   --omada-border-subtle: var(--omada-border-divider);
 }
 
+html:has(.omada-emulator-root.h-screen),
+body:has(.omada-emulator-root.h-screen) {
+  overflow: hidden;
+}
+
 @keyframes omada-ai-shimmer {
   0% {
     background-position: 200% 0;
