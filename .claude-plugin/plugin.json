@@ -1,0 +1,21 @@
+{
+  "name": "omada-ui-kit",
+  "version": "0.7.1",
+  "description": "TP-Link Omada Controller v6.3 React UI component library (Ant Design 6 + Design Tokens + Figma Assets + Single-File Standalone Prototypes + Agent Bridge/WebMCP).",
+  "author": {
+    "name": "Lucien Chen",
+    "url": "https://github.com/ChenyqThu"
+  },
+  "homepage": "https://github.com/ChenyqThu/omada-ui-kit",
+  "repository": "https://github.com/ChenyqThu/omada-ui-kit",
+  "license": "MIT",
+  "keywords": [
+    "omada",
+    "ui-kit",
+    "react",
+    "antd",
+    "controller",
+    "prototype",
+    "webmcp"
+  ]
+}

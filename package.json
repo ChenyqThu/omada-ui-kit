@@ -75,7 +75,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.templates.json",
     "sync:local-skill": "node scripts/sync-local-skill.mjs",
+    "mcp:serve": "node mcp/server.mjs",
+    "mcp:auth": "node mcp/admin-cli.mjs",
     "test": "vitest run",
+    "test:mcp": "node --test mcp/run-mcp-tests.mjs",
     "test:agent-eval": "node scripts/eval-agent-readiness.mjs",
     "test:agent-bench": "node scripts/benchmark-agent-bridge.mjs"
   },
