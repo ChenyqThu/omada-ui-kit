@@ -1,0 +1,12 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="20" height="20" rx="10" fill="#00A870" fill-opacity="0.16"/>
+<path d="M9.99942 10C10.745 10 11.3494 9.38599 11.3494 8.62857C11.3494 7.87115 10.745 7.25714 9.99942 7.25714C9.25383 7.25714 8.64941 7.87115 8.64941 8.62857C8.64941 9.38599 9.25383 10 9.99942 10Z" fill="#008055"/>
+<path d="M9.99973 8.62831L7.05469 14.7997" stroke="#008055" stroke-width="0.8" stroke-linecap="square"/>
+<path d="M9.99961 8.62831L13.0371 14.7997" stroke="#008055" stroke-width="0.8" stroke-linecap="square"/>
+<path d="M9.20215 11.3717H10.8434" stroke="#008055" stroke-width="0.8" stroke-linecap="square"/>
+<path d="M8.3125 13.0855H11.6875" stroke="#008055" stroke-width="0.8" stroke-linecap="square"/>
+<path d="M7.48049 6.39999C6.20051 7.59292 6.20051 9.52701 7.48049 10.7199" stroke="#008055" stroke-width="0.8" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M12.5205 10.7199C13.8005 9.52701 13.8005 7.59292 12.5205 6.39999" stroke="#008055" stroke-width="0.8" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M6.00548 5.2C4.13099 7.06864 4.13099 10.0983 6.00548 11.9669" stroke="#008055" stroke-width="0.8" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M13.9941 11.9669C15.8686 10.0983 15.8686 7.06864 13.9941 5.2" stroke="#008055" stroke-width="0.8" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

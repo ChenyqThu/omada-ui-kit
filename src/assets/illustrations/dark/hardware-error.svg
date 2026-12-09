@@ -1,0 +1,21 @@
+<svg width="300" height="160" viewBox="0 0 300 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="86.5" y="83.1016" width="128" height="27.0569" stroke="#999999" stroke-width="1.2"/>
+<rect x="100.029" y="91.1143" width="20.813" height="2.0813" fill="#B7EE00"/>
+<path d="M87.126 69.5732H214.5" stroke="white" stroke-opacity="0.4" stroke-width="0.6"/>
+<path d="M87.126 71.6545H214.5" stroke="white" stroke-opacity="0.4" stroke-width="0.6"/>
+<path d="M87.126 101.833H214.5" stroke="white" stroke-opacity="0.4" stroke-width="0.6"/>
+<path d="M87.126 103.915H214.5" stroke="white" stroke-opacity="0.4" stroke-width="0.6"/>
+<rect x="100.029" y="59.1667" width="20.813" height="2.0813" fill="#00E195"/>
+<rect x="86.5" y="50.8416" width="128" height="27.0569" stroke="#999999" stroke-width="1.2"/>
+<rect x="181.199" y="62.2886" width="4.1626" height="4.1626" fill="#00E195" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="187.443" y="62.2886" width="4.1626" height="4.1626" fill="#00E195" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="193.687" y="62.2886" width="4.1626" height="4.1626" fill="#00E195" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="199.931" y="62.2886" width="4.1626" height="4.1626" fill="#00E195" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="181.199" y="94.5488" width="4.1626" height="4.1626" fill="#B7EE00" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="187.443" y="94.5488" width="4.1626" height="4.1626" fill="#B7EE00" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="193.687" y="94.5488" width="4.1626" height="4.1626" fill="#B7EE00" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<rect x="199.931" y="94.5488" width="4.1626" height="4.1626" fill="#B7EE00" stroke="white" stroke-opacity="0.64" stroke-width="0.464375" stroke-linecap="square"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M205.428 94.9052C210.635 89.6982 219.077 89.6982 224.284 94.9052C229.491 100.112 229.491 108.554 224.284 113.761C219.077 118.968 210.635 118.968 205.428 113.761C200.221 108.554 200.221 100.112 205.428 94.9052Z" fill="#EE385C"/>
+<path d="M209.789 109.636L220.395 99.0299" stroke="white" stroke-width="1.52941"/>
+<path d="M220.395 109.636L209.789 99.0299" stroke="white" stroke-width="1.52941"/>
+</svg>

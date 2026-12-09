@@ -1,0 +1,20 @@
+<svg width="300" height="160" viewBox="0 0 300 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="93" y="44.3455" width="111" height="18" fill="#2D3633"/>
+<rect x="94" y="44.3455" width="110" height="72" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<path d="M98 65.3455H200V112.345H98V65.3455Z" fill="#242424" stroke="#999999" stroke-width="0.7" stroke-linecap="square"/>
+<path d="M144.375 104.457C144.375 99.5686 140.412 95.606 135.524 95.606C134.191 95.606 132.927 95.9007 131.793 96.4286L126.673 104.457H144.375Z" fill="#B7EE00" stroke="#999999" stroke-width="0.6" stroke-linecap="square"/>
+<ellipse cx="120.984" cy="82.2996" rx="6.95406" ry="6.95415" fill="#32DE9B" stroke="#999999" stroke-width="0.6" stroke-linecap="square"/>
+<path d="M120.984 90.5173C113.652 90.5173 107.708 96.7443 107.708 104.426H134.26C134.26 96.7443 128.316 90.5173 120.984 90.5173Z" fill="#32DE9B" stroke="#999999" stroke-width="0.6" stroke-linecap="square"/>
+<ellipse cx="135.523" cy="87.5174" rx="4.42531" ry="4.42537" fill="#B7EE00" stroke="#999999" stroke-width="0.6" stroke-linecap="square"/>
+<path d="M160.625 71.3455H192.042V76.8455H160.625V71.3455Z" fill="#2D3633"/>
+<path d="M152.625 71.3455H158.042V76.8455H152.625V71.3455Z" fill="#2D62FA"/>
+<path d="M160.625 80.3455H192.042V85.8455H160.625V80.3455Z" fill="#2D3633"/>
+<path d="M152.625 80.3455H158.042V85.8455H152.625V80.3455Z" fill="#E57DFA"/>
+<rect x="152.625" y="92.3455" width="26.5833" height="2" fill="#32DE9B"/>
+<rect x="152.625" y="99.7625" width="26.5833" height="2" fill="#32DE9B"/>
+<rect x="94" y="44.3455" width="110" height="17" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<rect x="135.208" y="42.3455" width="28.4167" height="11" fill="#242424" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M207 104.426C214.364 104.426 220.333 110.395 220.333 117.759C220.333 125.123 214.364 131.092 207 131.092C199.636 131.092 193.667 125.123 193.667 117.759C193.667 110.395 199.636 104.426 207 104.426Z" fill="#EE385C"/>
+<path d="M201.667 112.426L212.333 123.092" stroke="white" stroke-width="1.73333"/>
+<path d="M201.667 123.092L212.333 112.426" stroke="white" stroke-width="1.73333"/>
+</svg>

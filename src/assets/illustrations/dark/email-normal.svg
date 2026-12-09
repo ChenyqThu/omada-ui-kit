@@ -1,0 +1,14 @@
+<svg width="300" height="160" viewBox="0 0 300 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M201.497 68.7744H96.5V111.03H201.497V68.7744Z" stroke="#999999" stroke-width="1.34037" stroke-linecap="square"/>
+<path d="M195.095 31.6401H128.512V111.029H195.095V31.6401Z" fill="#242424" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<path d="M191.255 35.4819H132.354V107.976H191.255V35.4819Z" fill="#242424" stroke="white" stroke-opacity="0.64" stroke-width="0.6" stroke-linecap="square"/>
+<path d="M128.513 44.4438H102.904V111.028H128.513V44.4438Z" fill="#32DE9B" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<path d="M97.1431 70.0552L149.322 112.311L201.5 70.0552V135.359L149.322 88.6219L97.1431 135.359V70.0552Z" fill="#2D3633"/>
+<path d="M96.5 70.0552L148.999 111.67L201.497 70.0552V135.359H96.5V70.0552Z" stroke="#999999" stroke-width="1.2" stroke-linecap="square"/>
+<rect x="138.755" y="82.8599" width="32.0114" height="7.6828" fill="#45514D"/>
+<path d="M201.497 135.358H96.5L148.358 89.2607L201.497 135.358Z" fill="#242424" stroke="#999999" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="bevel"/>
+<rect x="138.947" y="41.6113" width="21.2229" height="6.7021" fill="#33A0E9"/>
+<rect x="138.947" y="56.1328" width="45.7967" height="2.23403" fill="#F476FF"/>
+<rect x="138.947" y="63.9521" width="45.7967" height="2.23403" fill="#B7EE00"/>
+<rect x="138.755" y="71.335" width="46.0964" height="7.6828" fill="#45514D"/>
+</svg>
