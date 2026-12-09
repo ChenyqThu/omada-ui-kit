@@ -454,9 +454,10 @@ describe('DevicePropertiesDrawer', () => {
     fireEvent.click(within(sectionNav).getByRole('tab', { name: 'Tools' }));
 
     for (const slug of expectedIllustrations) {
-      const img = document.querySelector(`img[data-omada-asset="${slug}"]`);
-      expect(img, `Missing light illustration "${slug}"`).not.toBeNull();
-      expect(img).toHaveAttribute('data-asset-theme', 'light');
+      const el = document.querySelector(`[data-omada-asset="${slug}"]`);
+      expect(el, `Missing light illustration "${slug}"`).not.toBeNull();
+      expect(el).toHaveAttribute('data-asset-theme', 'light');
+      expect(el).toHaveAttribute('data-omada-animated', 'true');
     }
 
     unmount();
@@ -476,9 +477,10 @@ describe('DevicePropertiesDrawer', () => {
     fireEvent.click(within(darkNav).getByRole('tab', { name: 'Tools' }));
 
     for (const slug of expectedIllustrations) {
-      const img = document.querySelector(`img[data-omada-asset="${slug}"]`);
-      expect(img, `Missing dark illustration "${slug}"`).not.toBeNull();
-      expect(img).toHaveAttribute('data-asset-theme', 'dark');
+      const el = document.querySelector(`[data-omada-asset="${slug}"]`);
+      expect(el, `Missing dark illustration "${slug}"`).not.toBeNull();
+      expect(el).toHaveAttribute('data-asset-theme', 'dark');
+      expect(el).toHaveAttribute('data-omada-animated', 'true');
     }
   });
 });

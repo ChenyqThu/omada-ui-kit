@@ -54,20 +54,20 @@ import {
 
 ---
 
-## 2. Official Figma & Omada v6.4 Asset Library (`1,342` Files across `1,121` Slugs)
+## 2. Official Figma & Omada v6.4 Asset Library (`2,452` Files across `1,697` Slugs + `18` Generic Topology SVGs)
 
 All official Figma & Omada Controller v6.4 icons, illustrations, client badges, product thumbnails, and brand marks are bundled in `src/assets/` and exposed via typed components (`@chenyqthu/omada-ui-kit/assets`):
 
 | Component / Manifest | Unique Slugs (Files) | Purpose & Theme Behavior | Key Props / API |
 |---|---|---|---|
 | `SIcon` / `OMADA_ICONS` | `610` slugs (`610` SVGs, `17` categories) | Inline SVG icons; monochrome & duotone outlines adapt via `currentColor` while preserving `#00A870` green accents | `name`, `size`, `color`, `title`, `className`, `style` |
-| `SIllustration` / `OMADA_ILLUSTRATIONS` | `134` slugs (`238` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `intellirecover-64`, `speed-test`, `deep-packet-inspection`, etc.) with optional inline SVG micro-animations (`OMADA_ANIMATED_ILLUSTRATIONS`) | `name`, `animated`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
-| `SClientIcon` / `OMADA_CLIENTS` | `217` slugs (`245` Light/Dark files) | Client OS, device & vendor badges (`apple`, `android-phone`, `macbook`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
-| `SProductImage` / `OMADA_PRODUCTS` | `113` slugs (`168` Light/Dark files) | Hardware gateway, switch, Wi-Fi 7 EAP, GPON OLT/ONU, VIGI NVR & IPC product thumbnails (`er8411`, `sg6654xhp`, `eap783`, `ds-p7001-08`, `onu-xn020-g3v`, `vigi-ipc-c540`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
+| `SIllustration` / `OMADA_ILLUSTRATIONS` | `180` slugs (`330` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `intellirecover-64`, `speed-test`, `deep-packet-inspection`, etc.) with inline SVG micro-animations across all SVG slugs (`OMADA_ANIMATED_ILLUSTRATIONS`) | `name`, `animated`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
+| `SClientIcon` / `OMADA_CLIENTS` | `275` slugs (`319` Light/Dark files) | Client OS, device & vendor badges (`apple`, `android-phone`, `macbook`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
+| `SProductImage` / `OMADA_PRODUCTS` | `585` slugs (`1,112` Light/Dark files) | Hardware gateway, switch, Wi-Fi 7 EAP, GPON OLT/ONU, VIGI NVR & IPC product thumbnails with Controller 6.4 SKU resolution & online CDN fallback | `name`, `model`, `roleHint`, `onlineFallback`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SBrandAsset` / `OMADA_BRAND_ASSETS` | `47` slugs (`81` Light/Dark files) | Official Omada / Pro logos & OAuth brand pills | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
 | `OmadaLogo` / `SDeviceIcon` | `2` core components | Top Bar wordmark SVG + semantic device icon badge fallback | `height`, `className` / `type`, `size` |
 
-Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedOmadaIllustration(name)`, `hasOmadaProductImage(name)`, animated slug tuple `OMADA_ANIMATED_ILLUSTRATIONS`, and category filter constant `OMADA_ICON_CATEGORIES`.
+Lookup guards & helpers: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedOmadaIllustration(name)`, `hasOmadaProductImage(name)`, animated slug list `OMADA_ANIMATED_ILLUSTRATIONS`, category filter constant `OMADA_ICON_CATEGORIES`, `OMADA_GENERIC_TOPOLOGY_ICONS` (`GENERIC_TOPOLOGY_ICON_NAMES`, `18` vendor-neutral `currentColor` SVGs), `resolveOmadaProductSlug(modelOrSku, roleHint?)`, `resolveOmadaOnlineModelUrl(modelOrSku, theme?, cdnBase?)`, and `OMADA_ASSET_CDN_BASE` (`'https://assets.omada.ink'`).
 
 ---
 
@@ -153,7 +153,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedO
 | Component / Hook | Purpose | Key Props / API |
 |---|---|---|
 | `SModal` / `useOmadaConfirm` | Dialog presets (`sm`: 480, `confirm`: 540, `default`: 640, `centered`: 764, `form`: 880, `xl`: 1040) | `size`, `danger`, `subtitle`, `icon`, `destroyOnHidden`, `open`, `agentId` |
-| `SInfoDialog` / `SStepModal` | Status/illustration result dialog & multi-step wizard modal (`Back`/`Next`/`Finish`) | `status`, `illustration` / `steps`, `current`, `defaultCurrent`, `onBeforeNext`, `onFinish`, `agentId` |
+| `SInfoDialog` / `SStepModal` | Status/illustration result dialog & multi-step wizard modal (`Back`/`Next`/`Finish`) | `status`, `illustration`, `animated` / `steps`, `current`, `defaultCurrent`, `onBeforeNext`, `onFinish`, `agentId` |
 | `SDrawer` / `SDrawerFooter` | Slide-over drawer (`sm`: 480, `md`: 640, `lg`: 880, AntD 6 `size`) with loading skeleton | `size`, `loading`, `subtitle`, `statusSlot`, `headerTabs`, `agentId` / `onOk`, `onCancel` |
 | `SAlert` / `useOmadaFeedback` | Borderless 12%-tinted banner alert & theme-aware `toast` / `notify` API | `type`, `title`, `description`, `closable`, `action` |
 | `SNotification` / `useOmadaNotification` | Static preview notification banner & imperative AntD 6 `{ title, description }` notifications | `type`, `title`, `description`, `actions` |
@@ -161,7 +161,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedO
 | `STooltip` / `STruncatedText` | `400ms` auxiliary Tooltip & `200ms` overflow-only ellipsis text | `mouseEnterDelay`, `title`, `placement` / `text`, `lines`, `maxWidth`, `tooltip`, `forceTooltip` |
 | `SProgress` | `6px` linear bars & `112px` rings (`normal`, `active`, `success`, `warning`, `exception`, `indeterminate`, `budget`) | `type`, `status`, `variant`, `used`, `total`, `unit`, `label` |
 | `SLoading` / `SSkeleton` / `SMask` | `16`/`20`/`32px` Figma conic spinners, gradient skeletons & Light/Dark mask | `size`, `description`, `layout`, `tone` / `preset`, `rows`, `loading` / `open`, `blur`, `scope` |
-| `SEmpty` | Dashed empty state defaulting to official Figma `no-data` Light/Dark illustration | `illustration`, `title`, `description`, `icon`, `action` |
+| `SEmpty` | Dashed empty state defaulting to official Figma `no-data` Light/Dark illustration (with opt-in `animated` SVG motion) | `illustration`, `illustrationWidth`, `animated`, `title`, `description`, `icon`, `action` |
 
 ### Omada Controller v6.4 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)
 | Component / Constant | Purpose | Key Props / API |
@@ -175,7 +175,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedO
 | `SChannelUtilization` | `2.4 GHz`, `5 GHz`, and `6 GHz` wireless channel utilization mini-bar chart | `bands` |
 | `SDeviceHealthSummary` | 4-column Gateway / Switches / APs / OLTs health summary strip with `Good/Fair/Poor/No Data` breakdown & `200×4px` segmented bar | `items`, `onCategoryClick` |
 | `SClientOverviewStrip` | 4-column client overview KPI strip (`Online Clients`, `Mobile`, `Others`, `Office`) with `SClientIcon` artwork | `items`, `activeKey`, `onItemClick` |
-| `STopologyCanvas` | Interactive horizontal/vertical hierarchical network topology tree (`Internet` → Gateways → Switches → APs → Clients) | `root`, `layout`, `onLayoutChange`, `searchQuery`, `healthFilter`, `networkFilter`, `ssidFilter`, `displayOptions`, `onOpenDeviceByName`, `onSelectNode` |
+| `STopologyCanvas` | Interactive declarative YAML/JSON & hierarchical network topology canvas with WebGL2 SDF particle traffic flows, 4 palettes, MC-LAG/STP links & Generic/Omada icon modes | `root`, `graph`, `layout`, `onLayoutChange`, `searchQuery`, `healthFilter`, `networkFilter`, `ssidFilter`, `displayOptions`, `showTrafficFlow`, `defaultShowTrafficFlow`, `onShowTrafficFlowChange`, `trafficPalette`, `defaultTrafficPalette`, `onTrafficPaletteChange`, `iconMode`, `defaultIconMode`, `onIconModeChange`, `trafficTimeSec`, `selectedId`, `onOpenDeviceByName`, `onSelectNode`, `onSelectLink`, `showInspector`, `showFooterTelemetry`, `agentId`, `height` |
 | `SDonutSummaryCard` | ECharts ring donut summary card with centered KPI overlay & vertical or side-by-side legend | `title`, `centerValue`, `centerLabel`, `data`, `layout`, `legendColumns`, `closable`, `onClose`, `onItemClick` |
 | `SCategoryKpiCarousel` | Horizontal scrollable 10-card incident category KPI strip (`Overview`..`Security`) with `useRovingFocus` | `items`, `activeKey`, `defaultActiveKey`, `onSelect` |
 | `SAclRuleBuilder` | Source → Policy Arrow (`Permit` / `Deny`) → Destination dual-card ACL rule builder with searchable object pickers | `policy`, `source`, `onSourceChange`, `destination`, `onDestinationChange`, `sourceTypeOptions`, `destinationTypeOptions`, `getItemsForType`, `onCreateGroup`, `onInspectItem` |
@@ -192,7 +192,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedO
 | Component / Constant | Purpose | Key Props / API |
 |---|---|---|
 | `SiteHealthHeroScene` | Site Health Hero Dashboard (`SHealthGauge`, 4-axis `SHealthRadar`, 24h `SHealthTrendBar`, `SChannelUtilization`, WAN chart) | `agentId`, `activeStep`, `healthScore`, `timeRange`, `telemetrySnapshot`, `focusRegion`, `withShell`, `siteName` |
-| `TopologyBlastRadiusScene` | Hierarchical Campus Topology (`ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI`) & blast-radius isolation | `agentId`, `activeStep`, `anomalyNodeId`, `selectedNodeId`, `layout`, `focusRegion`, `withShell`, `siteName` |
+| `TopologyBlastRadiusScene` | Hierarchical Campus Topology (`ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI`) & blast-radius isolation with live traffic flow | `agentId`, `activeStep`, `anomalyNodeId`, `selectedNodeId`, `layout`, `showTrafficFlow`, `trafficPalette`, `trafficTimeSec`, `focusRegion`, `withShell`, `siteName` |
 | `DevicePortInspectorScene` | Managed Devices inventory paired with continuous `drawerProgress` (`0..1`) 2-stage switch port inspector | `agentId`, `activeStep`, `highlightedRowKey`, `selectedPort`, `drawerOpen`, `drawerStage`, `drawerProgress`, `activeDrawerTab`, `focusRegion`, `withShell`, `siteName` |
 | `Wifi7MloConfigScene` | Wi-Fi 7 MLO (`802.11be`) & 6 GHz 320 MHz + WPA3-SAE/PMF configuration workspace (`EAP783`) | `agentId`, `activeStep`, `ssidName`, `bands`, `mloEnabled`, `channelWidth6g`, `hotspotPortalEnabled`, `focusRegion`, `withShell`, `siteName` |
 | `AiIntelliRecoverScene` | AI Incident attribution → IntelliRecover PoE++ self-healing → RTT telemetry rebound flow | `agentId`, `activeStep`, `highlightedRowKey`, `recoveryProgress`, `telemetrySnapshot`, `focusRegion`, `withShell`, `siteName` |
@@ -204,7 +204,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedO
 ### Pure Validators & Helpers
 - **IP / MAC**: `parseIpValue`, `validateIpv4`, `validateCidr`, `normalizeMac`, `validateMac`
 - **Date / Upload / Schedule**: `createPickerDate`, `toNativeDate`, `formatOmadaDateRange`, `validateUploadFile`, `formatFileSize`, `createEmptySchedule`, `createSchedulePreset`, `normalizeScheduleValue`, `formatSlotRange`, `formatScheduleSummary`
-- **Port, Agent & Asset Guards**: `resolveConnectedProductSlug`, `registerWebMcpTools`, `hasOmadaIcon`, `hasOmadaIllustration`, `hasOmadaProductImage`
+- **Port, Agent, Topology & Asset Guards**: `resolveConnectedProductSlug`, `registerWebMcpTools`, `hasOmadaIcon`, `hasOmadaIllustration`, `hasAnimatedOmadaIllustration`, `hasOmadaProductImage`, `resolveOmadaProductSlug`, `resolveOmadaOnlineModelUrl`, `parseTopologySeed`, `normalizeTopologyGraph`, `computeTopologyLayout`, `buildLinkPath`, `buildOverlayRoute`, `nudgeOverlayPillsFromZoneHeaders`, `decomposePath`, `stripWidthForMbps`, `treeToTopologyGraph`, `TOPOLOGY_TRAFFIC_PALETTES`, `ENTERPRISE_HA_TOPOLOGY_SEED`, `ENTERPRISE_HA_TOPOLOGY_YAML`
 
 ---
 

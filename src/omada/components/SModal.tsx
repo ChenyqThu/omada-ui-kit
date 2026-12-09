@@ -189,6 +189,8 @@ export interface SInfoDialogProps
   description?: React.ReactNode;
   /** Optional Figma illustration slug (`<SIllustration />`) displayed above the title */
   illustration?: OmadaIllustrationName;
+  /** Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug. */
+  animated?: boolean;
   /** Custom icon overriding the default status icon */
   icon?: React.ReactNode;
   /** Centered hero dialog (`centered`) or compact top-aligned header (`header`) */
@@ -215,6 +217,7 @@ export const SInfoDialog: React.FC<SInfoDialogProps> = ({
   title,
   description,
   illustration,
+  animated = false,
   icon,
   layout = 'centered',
   size,
@@ -331,7 +334,26 @@ export const SInfoDialog: React.FC<SInfoDialogProps> = ({
       {...rest}
     >
       <div className="flex flex-col items-center px-4 py-3 text-center">
-        {illustration === 'no-data' || illustration === 'upgrade' ? (
+        {animated && illustration ? (
+          <React.Suspense
+            fallback={
+              illustration === 'no-data' || illustration === 'upgrade' ? (
+                <SBuiltinIllustration
+                  name={illustration}
+                  width={160}
+                  className="mb-4 max-w-full object-contain"
+                />
+              ) : null
+            }
+          >
+            <LazySIllustration
+              name={illustration}
+              width={160}
+              animated
+              className="mb-4 max-w-full object-contain"
+            />
+          </React.Suspense>
+        ) : illustration === 'no-data' || illustration === 'upgrade' ? (
           <SBuiltinIllustration
             name={illustration}
             width={160}

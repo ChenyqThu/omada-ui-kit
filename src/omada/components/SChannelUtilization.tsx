@@ -50,7 +50,13 @@ export const SChannelUtilization: React.FC<SChannelUtilizationProps> = ({
   style,
 }) => {
   return (
-    <div className={`w-full overflow-x-auto ${className}`.trim()} style={style}>
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label="Channel utilization"
+      className={`w-full overflow-x-auto ${className}`.trim()}
+      style={style}
+    >
       <div className="flex min-w-[660px] items-start gap-2">
         {bands.map((band) => {
           const bandFlexWeight = band.channels.reduce(

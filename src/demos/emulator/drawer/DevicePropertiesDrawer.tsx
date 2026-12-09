@@ -2148,6 +2148,7 @@ export const DevicePropertiesDrawer: React.FC<DevicePropertiesDrawerProps> = ({
                         <SIllustration
                           name={tool.illustration}
                           width={196}
+                          animated
                           alt={tool.title}
                           className="max-h-[132px] w-auto object-contain"
                         />

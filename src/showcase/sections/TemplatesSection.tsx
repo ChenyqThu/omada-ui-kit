@@ -19,6 +19,8 @@ import settingsHtml from '../../../skills/omada-ui-kit/templates/settings.html?r
 import settingsTsx from '../../../skills/omada-ui-kit/templates/settings.tsx?raw';
 import analyticsHtml from '../../../skills/omada-ui-kit/templates/analytics-logs.html?raw';
 import analyticsTsx from '../../../skills/omada-ui-kit/templates/analytics-logs.tsx?raw';
+import topologyHtml from '../../../skills/omada-ui-kit/templates/topology.html?raw';
+import topologyTsx from '../../../skills/omada-ui-kit/templates/topology.tsx?raw';
 
 interface TemplateItem {
   id: string;
@@ -75,6 +77,15 @@ const TEMPLATES: TemplateItem[] = [
     cliCommand: 'node skills/omada-ui-kit/scripts/query-catalog.mjs template analytics-logs --html',
     html: analyticsHtml,
     tsx: analyticsTsx,
+  },
+  {
+    id: 'topology',
+    title: 'Network Topology & Live Traffic Flow',
+    summary: 'Declarative campus/HA topology powered by STopologyCanvas with WebGL2 SDF particle traffic flows, MC-LAG aggregation, RSTP ring protection, 4 palettes, and SDetailInspectorDrawer.',
+    blocks: ['SEmulatorShell', 'STopologyCanvas', 'SDetailInspectorDrawer', 'SDonutChart', 'OmadaAgentProvider'],
+    cliCommand: 'node skills/omada-ui-kit/scripts/query-catalog.mjs template topology --html',
+    html: topologyHtml,
+    tsx: topologyTsx,
   },
 ];
 

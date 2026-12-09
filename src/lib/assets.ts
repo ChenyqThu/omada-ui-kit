@@ -22,6 +22,18 @@ export {
 } from '../omada/assets/SProductImage';
 export { SBrandAsset, type SBrandAssetProps } from '../omada/assets/SBrandAsset';
 export {
+  GENERIC_TOPOLOGY_ICON_NAMES,
+  OMADA_ASSET_CDN_BASE,
+  OMADA_GENERIC_TOPOLOGY_ICONS,
+  getGenericTopologyIconMeta,
+  getGenericTopologyIconSvg,
+  getGenericTopologyIconUrl,
+  resolveOmadaOnlineModelUrl,
+  resolveOmadaProductSlug,
+  type GenericTopologyIconMeta,
+  type GenericTopologyIconName,
+} from '../omada/assets/deviceModelMap';
+export {
   OMADA_ICON_CATEGORIES,
   OMADA_ICONS,
   type OmadaIconMeta,

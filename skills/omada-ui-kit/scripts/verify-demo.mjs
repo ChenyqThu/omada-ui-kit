@@ -1372,10 +1372,34 @@ async function runRenderAndAxeVerification(targets, options) {
                   ) {
                     continue;
                   }
-                  const r = el.getBoundingClientRect();
-                  if (r.width <= 0 || r.height <= 0) continue;
-                  const overlapX = Math.min(hr.right, r.right) - Math.max(hr.left, r.left);
-                  const overlapY = Math.min(hr.bottom, r.bottom) - Math.max(hr.top, r.top);
+                  const rawRect = el.getBoundingClientRect();
+                  if (rawRect.width <= 0 || rawRect.height <= 0) continue;
+                  // Clip element rect against any overflow-clipping ancestors (e.g. topology pan/zoom stage)
+                  let visLeft = rawRect.left;
+                  let visTop = rawRect.top;
+                  let visRight = rawRect.right;
+                  let visBottom = rawRect.bottom;
+                  let anc = el.parentElement;
+                  while (anc && anc !== document.body) {
+                    const aStyle = window.getComputedStyle(anc);
+                    const clipsX = aStyle.overflowX === 'hidden' || aStyle.overflowX === 'clip' || aStyle.overflowX === 'auto' || aStyle.overflowX === 'scroll';
+                    const clipsY = aStyle.overflowY === 'hidden' || aStyle.overflowY === 'clip' || aStyle.overflowY === 'auto' || aStyle.overflowY === 'scroll';
+                    if (clipsX || clipsY) {
+                      const ar = anc.getBoundingClientRect();
+                      if (clipsX) {
+                        visLeft = Math.max(visLeft, ar.left);
+                        visRight = Math.min(visRight, ar.right);
+                      }
+                      if (clipsY) {
+                        visTop = Math.max(visTop, ar.top);
+                        visBottom = Math.min(visBottom, ar.bottom);
+                      }
+                    }
+                    anc = anc.parentElement;
+                  }
+                  if (visRight <= visLeft || visBottom <= visTop) continue;
+                  const overlapX = Math.min(hr.right, visRight) - Math.max(hr.left, visLeft);
+                  const overlapY = Math.min(hr.bottom, visBottom) - Math.max(hr.top, visTop);
                   if (overlapX > 2 && overlapY > 2) {
                     const label =
                       el.getAttribute('aria-label') ||

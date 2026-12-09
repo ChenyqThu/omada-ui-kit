@@ -4,6 +4,7 @@ import { Check, Copy, Plus, Wand2 } from 'lucide-react';
 import {
   EMULATOR_GLOBAL_NAV_GROUPS,
   EMULATOR_NAV_GROUPS,
+  ENTERPRISE_HA_TOPOLOGY_SEED,
   SAclRuleBuilder,
   SButton,
   SCard,
@@ -18,8 +19,10 @@ import {
   SMasterDetailSplitBlock,
   SPageHeader,
   SPortPanel,
+  SSwitch,
   SSwitchPortPicker,
   STag,
+  STopologyCanvas,
   SWizardModal,
   useOmadaFeedback,
   type DeviceStatusType,
@@ -27,6 +30,9 @@ import {
   type SAclPolicy,
   type SPortItem,
   type SSwitchPortDevice,
+  type TopologyIconMode,
+  type TopologyLayoutMode,
+  type TopologyTrafficPalette,
 } from '@/omada';
 
 interface BlockSnippetProps {
@@ -127,6 +133,12 @@ export const BlocksSection: React.FC = () => {
 
   // 6. SSwitchPortPicker
   const [portMap, setPortMap] = useState<Record<string, number[]>>({ 'sw-1': [1, 2, 9] });
+
+  // 7. STopologyCanvas (WebGL2 SDF Particle Traffic Flow + Declarative Seed)
+  const [topoLayout, setTopoLayout] = useState<TopologyLayoutMode>('horizontal');
+  const [topoTrafficFlow, setTopoTrafficFlow] = useState(true);
+  const [topoPalette, setTopoPalette] = useState<TopologyTrafficPalette>('omada-emerald');
+  const [topoIconMode, setTopoIconMode] = useState<TopologyIconMode>('omada');
 
   const filteredAps = SAMPLE_APS.filter(
     (d) =>
@@ -441,6 +453,67 @@ export const BlocksSection: React.FC = () => {
               ),
             },
           ]}
+        />
+      </SCard>
+
+      {/* Block 7: STopologyCanvas (Declarative YAML/Graph + WebGL2 SDF Particle Traffic Flow) */}
+      <SCard
+        title="STopologyCanvas (Declarative YAML/Graph + WebGL2 SDF Particle Traffic Flow)"
+        subtitle="Zero-coordinate hierarchical + overlay layout (MC-LAG, STP-blocked ring, multi-WAN), 4 traffic palettes, and Omada Hardware vs Generic Symbols."
+        extra={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--omada-text-secondary)]">
+              <span>Traffic Flow</span>
+              <SSwitch
+                size="small"
+                checked={topoTrafficFlow}
+                onChange={setTopoTrafficFlow}
+              />
+            </div>
+            <Radio.Group
+              size="small"
+              value={topoPalette}
+              onChange={(e) => setTopoPalette(e.target.value as TopologyTrafficPalette)}
+            >
+              <Radio.Button value="omada-emerald">omada-emerald</Radio.Button>
+              <Radio.Button value="unifi-cyber">unifi-cyber</Radio.Button>
+              <Radio.Button value="thermal-load">thermal-load</Radio.Button>
+              <Radio.Button value="brand-accent">brand-accent</Radio.Button>
+            </Radio.Group>
+            <Radio.Group
+              size="small"
+              value={topoLayout}
+              onChange={(e) => setTopoLayout(e.target.value as TopologyLayoutMode)}
+            >
+              <Radio.Button value="horizontal">Horizontal</Radio.Button>
+              <Radio.Button value="vertical">Vertical</Radio.Button>
+            </Radio.Group>
+            <Radio.Group
+              size="small"
+              value={topoIconMode}
+              onChange={(e) => setTopoIconMode(e.target.value as TopologyIconMode)}
+            >
+              <Radio.Button value="omada">Omada Hardware</Radio.Button>
+              <Radio.Button value="generic">Generic Symbols</Radio.Button>
+            </Radio.Group>
+            <CopyCodeButton
+              title="STopologyCanvas"
+              code={`<STopologyCanvas\n  graph={ENTERPRISE_HA_TOPOLOGY_SEED}\n  layout="${topoLayout}"\n  showTrafficFlow={${topoTrafficFlow}}\n  trafficPalette="${topoPalette}"\n  iconMode="${topoIconMode}"\n  height={600}\n/>`}
+            />
+          </div>
+        }
+      >
+        <STopologyCanvas
+          graph={ENTERPRISE_HA_TOPOLOGY_SEED}
+          layout={topoLayout}
+          onLayoutChange={setTopoLayout}
+          showTrafficFlow={topoTrafficFlow}
+          onShowTrafficFlowChange={setTopoTrafficFlow}
+          trafficPalette={topoPalette}
+          onTrafficPaletteChange={setTopoPalette}
+          iconMode={topoIconMode}
+          onIconModeChange={setTopoIconMode}
+          height={600}
         />
       </SCard>
     </div>

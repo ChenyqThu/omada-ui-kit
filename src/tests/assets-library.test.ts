@@ -5,9 +5,12 @@ import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  GENERIC_TOPOLOGY_ICON_NAMES,
   OMADA_ANIMATED_ILLUSTRATIONS,
+  OMADA_ASSET_CDN_BASE,
   OMADA_BRAND_ASSETS,
   OMADA_CLIENTS,
+  OMADA_GENERIC_TOPOLOGY_ICONS,
   OMADA_ICONS,
   OMADA_ILLUSTRATIONS,
   OMADA_PRODUCTS,
@@ -16,10 +19,16 @@ import {
   SEmpty,
   SIcon,
   SIllustration,
+  SProductImage,
+  getGenericTopologyIconMeta,
+  getGenericTopologyIconSvg,
+  getGenericTopologyIconUrl,
   hasAnimatedOmadaIllustration,
   hasOmadaIcon,
   hasOmadaIllustration,
   hasOmadaProductImage,
+  resolveOmadaOnlineModelUrl,
+  resolveOmadaProductSlug,
 } from '@/omada';
 import { resolveRuntimeAssetUrl } from '@/omada/assets/ThemedAssetImage';
 import { resolveStandaloneScriptBase } from '@/lib/standalone';
@@ -38,12 +47,15 @@ describe('Omada Figma Asset Library', () => {
     delete assetGlobal.__OMADA_ASSET_BASE__;
   });
 
-  it('meets expected Figma asset inventory thresholds with both light and dark variants', () => {
+  it('meets expected Figma & Omada 6.4 asset inventory thresholds with both light and dark variants', () => {
     expect(OMADA_ICONS.length).toBeGreaterThanOrEqual(590);
-    expect(OMADA_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(210);
-    expect(OMADA_CLIENTS.length).toBeGreaterThanOrEqual(245);
-    expect(OMADA_PRODUCTS.length).toBeGreaterThanOrEqual(108);
+    expect(OMADA_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(320);
+    expect(OMADA_CLIENTS.length).toBeGreaterThanOrEqual(310);
+    expect(OMADA_PRODUCTS.length).toBeGreaterThanOrEqual(1100);
+    expect(new Set(OMADA_PRODUCTS.map((entry) => entry.name)).size).toBeGreaterThanOrEqual(580);
     expect(OMADA_BRAND_ASSETS.length).toBeGreaterThanOrEqual(75);
+    expect(Object.keys(OMADA_GENERIC_TOPOLOGY_ICONS)).toHaveLength(18);
+    expect(GENERIC_TOPOLOGY_ICON_NAMES).toHaveLength(18);
 
     const illThemes = new Set(OMADA_ILLUSTRATIONS.map((entry) => entry.theme));
     expect(illThemes.has('light')).toBe(true);
@@ -92,6 +104,81 @@ describe('Omada Figma Asset Library', () => {
         expect(fs.statSync(fullPath).size, `Empty ${dir} file: ${fullPath}`).toBeGreaterThan(0);
       }
     }
+
+    for (const genericName of GENERIC_TOPOLOGY_ICON_NAMES) {
+      const fullPath = path.join(ASSETS_ROOT, 'generic', `${genericName}.svg`);
+      expect(fs.existsSync(fullPath), `Missing generic icon file: ${fullPath}`).toBe(true);
+      expect(fs.statSync(fullPath).size, `Empty generic icon file: ${fullPath}`).toBeGreaterThan(0);
+      expect(getGenericTopologyIconMeta(genericName).name).toBe(genericName);
+      expect(getGenericTopologyIconSvg(genericName)).toContain('<svg');
+      expect(getGenericTopologyIconUrl(genericName)).toBeTruthy();
+    }
+  });
+
+  it('resolves Controller 6.4 product SKUs via resolveOmadaProductSlug and renders online CDN fallback for unknown models', () => {
+    expect(OMADA_ASSET_CDN_BASE).toBe('https://assets.omada.ink');
+    expect(resolveOmadaProductSlug('ER8411')).toBe('er8411');
+    expect(resolveOmadaProductSlug('SX3016F')).toBe('sx3016f');
+    expect(resolveOmadaProductSlug('SG3428XMP')).toBe('sg3428xmp');
+    expect(resolveOmadaProductSlug('EAP783')).toBe('eap783');
+    expect(resolveOmadaProductSlug('EAP775-Outdoor')).toBe('eap775-outdoor-v1');
+    expect(resolveOmadaProductSlug('NVR4032H')).toBe('vigi-nvr4032');
+    expect(resolveOmadaProductSlug('DS-P7001-08')).toBe('ds-p7001-08');
+    expect(resolveOmadaProductSlug('EAP9999-X')).toBeUndefined();
+    expect(resolveOmadaOnlineModelUrl('EAP9999-X', 'light')).toBe(
+      'https://assets.omada.ink/model/EAP9999-X?theme=light',
+    );
+    expect(resolveOmadaOnlineModelUrl('EAP9999-X', 'dark')).toBe(
+      'https://assets.omada.ink/model/EAP9999-X?theme=dark',
+    );
+
+    const { container: localBox, unmount: unmountLocal } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        children: React.createElement(SProductImage, { model: 'ER8411', size: 40 }),
+      }),
+    );
+    const localImg = localBox.querySelector('img[data-omada-asset="er8411"]');
+    expect(localImg).not.toBeNull();
+    expect(localImg).not.toHaveAttribute('data-omada-online-asset');
+    unmountLocal();
+
+    const { container: lightOnline, unmount: unmountOnlineLight } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        children: React.createElement(SProductImage, {
+          model: 'EAP9999-X',
+          onlineFallback: true,
+          size: 40,
+        }),
+      }),
+    );
+    const onlineLightImg = lightOnline.querySelector('img[data-omada-online-asset="true"]');
+    expect(onlineLightImg).not.toBeNull();
+    expect(onlineLightImg).toHaveAttribute(
+      'src',
+      'https://assets.omada.ink/model/EAP9999-X?theme=light',
+    );
+    expect(onlineLightImg).toHaveAttribute('data-asset-theme', 'light');
+    unmountOnlineLight();
+
+    const { container: darkOnline } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'dark',
+        children: React.createElement(SProductImage, {
+          model: 'EAP9999-X',
+          onlineFallback: true,
+          size: 40,
+        }),
+      }),
+    );
+    const onlineDarkImg = darkOnline.querySelector('img[data-omada-online-asset="true"]');
+    expect(onlineDarkImg).not.toBeNull();
+    expect(onlineDarkImg).toHaveAttribute(
+      'src',
+      'https://assets.omada.ink/model/EAP9999-X?theme=dark',
+    );
+    expect(onlineDarkImg).toHaveAttribute('data-asset-theme', 'dark');
   });
 
   it('renders monochrome <SIcon> inline SVG inheriting currentColor', () => {
@@ -134,15 +221,26 @@ describe('Omada Figma Asset Library', () => {
     expect(darkSrc).not.toBe(lightSrc);
   });
 
-  it('exposes theme-reactive inline animated SVGs for OMADA_ANIMATED_ILLUSTRATIONS via <SIllustration animated />', () => {
-    expect(OMADA_ANIMATED_ILLUSTRATIONS).toEqual([
-      'speed-test',
-      'deep-packet-inspection',
-      'intellirecover-64',
-    ]);
-    expect(hasAnimatedOmadaIllustration('no-data')).toBe(false);
+  it('exposes theme-reactive inline animated SVGs for all SVG slugs in OMADA_ANIMATED_ILLUSTRATIONS via <SIllustration animated />', () => {
+    const svgSlugs = Array.from(
+      new Set(
+        OMADA_ILLUSTRATIONS.filter((entry) => entry.format === 'svg').map((entry) => entry.name),
+      ),
+    );
+    const pngSlugs = Array.from(
+      new Set(
+        OMADA_ILLUSTRATIONS.filter((entry) => entry.format === 'png').map((entry) => entry.name),
+      ),
+    );
 
-    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+    expect(OMADA_ANIMATED_ILLUSTRATIONS).toEqual(svgSlugs);
+    expect(OMADA_ANIMATED_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(169);
+    for (const pngSlug of pngSlugs) {
+      expect(hasAnimatedOmadaIllustration(pngSlug)).toBe(false);
+    }
+
+    const flagshipSlugs = ['speed-test', 'deep-packet-inspection', 'intellirecover-64'] as const;
+    for (const slug of flagshipSlugs) {
       expect(hasAnimatedOmadaIllustration(slug)).toBe(true);
       expect(hasOmadaIllustration(slug)).toBe(true);
       const themes = new Set(
@@ -183,9 +281,118 @@ describe('Omada Figma Asset Library', () => {
       expect(darkSvg?.innerHTML).toContain('#242424');
       unmountDark();
     }
-  });
 
-  it('produces unique mask/clipPath IDs across multiple mounted animated illustrations, freezes in deterministic motion mode, and falls back to static img for non-animated slugs', () => {
+    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+      expect(hasAnimatedOmadaIllustration(slug)).toBe(true);
+    }
+
+    // Batch-render all 170+ animated SVG slugs inside one <OmadaProvider> per mode:
+    // Live Light (two mounted instances per slug verify <defs> IDs never collide)
+    const { container: allLightBox, unmount: unmountAllLight } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        syncDocumentTheme: false,
+        children: React.createElement(
+          'div',
+          null,
+          OMADA_ANIMATED_ILLUSTRATIONS.map((slug) =>
+            React.createElement(
+              'div',
+              { key: slug, 'data-slug-group': slug },
+              React.createElement(SIllustration, {
+                name: slug as never,
+                animated: true,
+                width: 180,
+              }),
+              React.createElement(SIllustration, {
+                name: slug as never,
+                animated: true,
+                width: 180,
+              }),
+            ),
+          ),
+        ),
+      }),
+    );
+    const allLightDefsIds = Array.from(
+      allLightBox.querySelectorAll(
+        'defs [id], mask[id], clipPath[id], linearGradient[id], radialGradient[id], filter[id], pattern[id]',
+      ),
+    ).map((el) => el.id);
+    expect(new Set(allLightDefsIds).size).toBe(allLightDefsIds.length);
+    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+      const svgs = allLightBox.querySelectorAll(
+        `[data-slug-group="${slug}"] svg[role="img"]`,
+      );
+      expect(svgs, `Missing light animated svgs for ${slug}`).toHaveLength(2);
+      expect(svgs[0]).toHaveAttribute('data-omada-asset', slug);
+      expect(svgs[0]).toHaveAttribute('data-asset-theme', 'light');
+      expect(svgs[0]).toHaveAttribute('data-omada-animated', 'true');
+      expect(svgs[0].querySelector('style')?.textContent).toContain('@keyframes');
+    }
+    unmountAllLight();
+
+    // Live Dark
+    const { container: allDarkBox, unmount: unmountAllDark } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'dark',
+        syncDocumentTheme: false,
+        children: React.createElement(
+          'div',
+          null,
+          OMADA_ANIMATED_ILLUSTRATIONS.map((slug) =>
+            React.createElement(SIllustration, {
+              key: slug,
+              name: slug as never,
+              animated: true,
+              height: 100,
+            }),
+          ),
+        ),
+      }),
+    );
+    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+      const darkSvg = allDarkBox.querySelector(
+        `svg[role="img"][data-omada-asset="${slug}"]`,
+      );
+      expect(darkSvg, `Missing dark animated svg for ${slug}`).not.toBeNull();
+      expect(darkSvg).toHaveAttribute('data-asset-theme', 'dark');
+      expect(darkSvg).toHaveAttribute('data-omada-animated', 'true');
+      expect(darkSvg?.querySelector('style')?.textContent).toContain('@keyframes');
+    }
+    unmountAllDark();
+
+    // Deterministic motionMode freezes cleanly with style === null
+    const { container: allDetBox, unmount: unmountAllDet } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        motionMode: 'deterministic',
+        syncDocumentTheme: false,
+        children: React.createElement(
+          'div',
+          null,
+          OMADA_ANIMATED_ILLUSTRATIONS.map((slug) =>
+            React.createElement(SIllustration, {
+              key: slug,
+              name: slug as never,
+              animated: true,
+            }),
+          ),
+        ),
+      }),
+    );
+    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+      const detSvg = allDetBox.querySelector(
+        `svg[role="img"][data-omada-asset="${slug}"]`,
+      );
+      expect(detSvg, `Missing deterministic svg for ${slug}`).not.toBeNull();
+      expect(detSvg).toHaveAttribute('data-omada-animated', 'false');
+      expect(detSvg?.querySelector('style')).toBeNull();
+    }
+    unmountAllDet();
+  }, 30_000);
+
+  it('produces unique mask/clipPath IDs across multiple mounted animated illustrations, freezes in deterministic motion mode, and falls back to static img for raster PNG slugs', () => {
     const { container, unmount } = render(
       React.createElement(OmadaProvider, {
         defaultThemeMode: 'light',
@@ -196,7 +403,7 @@ describe('Omada Figma Asset Library', () => {
           React.createElement(SIllustration, { name: 'intellirecover-64', animated: true }),
           React.createElement(SIllustration, { name: 'deep-packet-inspection', animated: true }),
           React.createElement(SIllustration, { name: 'deep-packet-inspection', animated: true }),
-          React.createElement(SIllustration, { name: 'no-data', animated: true }),
+          React.createElement(SIllustration, { name: 'firmware-upgrade', animated: true }),
         ),
       }),
     );
@@ -208,7 +415,7 @@ describe('Omada Figma Asset Library', () => {
     expect(clipIds.length).toBe(2);
     expect(new Set(clipIds).size).toBe(2);
 
-    const fallbackImg = container.querySelector('img[data-omada-asset="no-data"]');
+    const fallbackImg = container.querySelector('img[data-omada-asset="firmware-upgrade"]');
     expect(fallbackImg).not.toBeNull();
     unmount();
 

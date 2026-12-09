@@ -13,6 +13,8 @@ export interface SEmptyProps {
   icon?: React.ReactNode;
   illustration?: OmadaIllustrationName | false;
   illustrationWidth?: number;
+  /** Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug. */
+  animated?: boolean;
   action?: React.ReactNode;
   className?: string;
 }
@@ -28,6 +30,7 @@ export const SEmpty: React.FC<SEmptyProps> = ({
   icon,
   illustration = 'no-data',
   illustrationWidth = 180,
+  animated = false,
   action,
   className = '',
 }) => {
@@ -39,6 +42,25 @@ export const SEmpty: React.FC<SEmptyProps> = ({
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--omada-bg-field)] text-[var(--omada-text-tertiary)]">
           {icon}
         </div>
+      ) : animated && illustration !== false ? (
+        <React.Suspense
+          fallback={
+            illustration === 'no-data' || illustration === 'upgrade' ? (
+              <SBuiltinIllustration
+                name={illustration}
+                width={illustrationWidth}
+                className="mb-3 max-w-full object-contain"
+              />
+            ) : null
+          }
+        >
+          <LazySIllustration
+            name={illustration}
+            width={illustrationWidth}
+            animated
+            className="mb-3 max-w-full object-contain"
+          />
+        </React.Suspense>
       ) : illustration === 'no-data' ? (
         <SBuiltinIllustration
           name="no-data"

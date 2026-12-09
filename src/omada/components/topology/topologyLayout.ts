@@ -37,10 +37,12 @@ export function buildLinkPath(
   if (isVertical) {
     if (Math.abs(tx - sx) < 1) {
       const tV = pillMode === 'aligned' ? alignedT : 0.5;
+      const pY = sy + (ty - sy) * tV;
       return {
         d: `M ${sx} ${sy} L ${tx} ${ty}`,
         midX: sx,
-        midY: sy + (ty - sy) * tV,
+        midY: pY,
+        verticalSpan: [Math.min(sy, ty), Math.max(sy, ty)],
       };
     }
     const midY = sy + (ty - sy) * ratio;
@@ -56,9 +58,19 @@ export function buildLinkPath(
       `L ${tx} ${ty}`,
     ].join(' ');
     if (pillMode === 'source') {
-      return { d: dV, midX: sx, midY: (sy + midY) * 0.5 };
+      return {
+        d: dV,
+        midX: sx,
+        midY: (sy + midY) * 0.5,
+        verticalSpan: [Math.min(sy, midY), Math.max(sy, midY)],
+      };
     }
-    return { d: dV, midX: tx, midY: (midY + ty) * 0.5 };
+    return {
+      d: dV,
+      midX: tx,
+      midY: (midY + ty) * 0.5,
+      verticalSpan: [Math.min(midY, ty), Math.max(midY, ty)],
+    };
   }
 
   if (Math.abs(ty - sy) < 1) {
@@ -209,20 +221,20 @@ export function nudgeOverlayPillsFromZoneHeaders(
   for (const pl of links) {
     if (!pl.verticalSpan) continue;
     const [y0, y1] = pl.verticalSpan;
-    const baseY = (y0 + y1) * 0.5;
+    const baseY = pl.midY;
     let bestY = baseY;
     const hit = hitsZoneChrome(pl.midX, baseY);
     if (hit) {
       const candidates = [
-        (hit.y + 38 + y1) * 0.5,
         (y0 + hit.y - 20) * 0.5,
+        (hit.y + 44 + y1) * 0.5,
         hit.y + 58,
-        y0 + (y1 - y0) * 0.28,
-        y0 + (y1 - y0) * 0.72,
+        y0 + (y1 - y0) * 0.25,
+        y0 + (y1 - y0) * 0.75,
       ];
       let bestDist = Infinity;
       for (const cy of candidates) {
-        if (cy < y0 + 24 || cy > y1 - 24) continue;
+        if (cy < y0 + 18 || cy > y1 - 18) continue;
         if (!hitsZoneChrome(pl.midX, cy)) {
           const d = Math.abs(cy - baseY);
           if (d < bestDist) {
@@ -257,7 +269,7 @@ export function computeTopologyLayout(
     options.collapsedIds instanceof Set ? options.collapsedIds : new Set<string>();
   const isVertical = layout === 'vertical';
 
-  const RANK_STEP = isVertical ? 244 : 328;
+  const RANK_STEP = isVertical ? 276 : 380;
   const SIBLING_STEP = isVertical ? 190 : 152;
   const PAD_X = 120;
   const PAD_Y = 112;
@@ -463,7 +475,7 @@ export function computeTopologyLayout(
         : (visOutCount.get(l.from) || 0) > 1 || (visInCount.get(l.to) || 0) > 1
           ? 'aligned'
           : 'default';
-      route = buildLinkPath(sx, sy, tx, ty, isVertical, 0.44, pMode);
+      route = buildLinkPath(sx, sy, tx, ty, isVertical, 0.36, pMode);
     }
 
     const srcNode = graph.nodeMap.get(l.from);

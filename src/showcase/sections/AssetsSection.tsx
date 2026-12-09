@@ -3,16 +3,19 @@ import {
   OMADA_ANIMATED_ILLUSTRATIONS,
   OMADA_BRAND_ASSETS,
   OMADA_CLIENTS,
+  OMADA_GENERIC_TOPOLOGY_ICONS,
   OMADA_ICONS,
   OMADA_ICON_CATEGORIES,
   OMADA_ILLUSTRATIONS,
   OMADA_PRODUCTS,
   SBrandAsset,
+  SButton,
   SCard,
   SClientIcon,
   SEmpty,
   SIcon,
   SIllustration,
+  SInput,
   SPageHeader,
   SProductImage,
   SSearchInput,
@@ -20,7 +23,10 @@ import {
   STabs,
   STag,
   hasAnimatedOmadaIllustration,
+  resolveOmadaOnlineModelUrl,
+  resolveOmadaProductSlug,
   useOmadaFeedback,
+  useOmadaTheme,
   type OmadaAssetMeta,
   type OmadaBrandAssetName,
   type OmadaClientIconName,
@@ -82,6 +88,26 @@ const GROUPED_ILLUSTRATIONS = groupThemedAssets(OMADA_ILLUSTRATIONS);
 const GROUPED_CLIENTS = groupThemedAssets(OMADA_CLIENTS);
 const GROUPED_PRODUCTS = groupThemedAssets(OMADA_PRODUCTS);
 const GROUPED_BRAND = groupThemedAssets(OMADA_BRAND_ASSETS);
+const GENERIC_TOPOLOGY_LIST = Object.values(OMADA_GENERIC_TOPOLOGY_ICONS);
+const FEATURED_ANIMATED_ILLUSTRATIONS: readonly OmadaIllustrationName[] = [
+  'speed-test',
+  'deep-packet-inspection',
+  'intellirecover-64',
+  'cable-test',
+  'threat-management',
+  'vpn-sever-client',
+  'electricity-lack',
+  'no-search',
+];
+const SKU_RESOLVER_PRESETS = [
+  'ER8411',
+  'EAP783',
+  'SX3016F',
+  'SG3428XMP',
+  'NVR4032H',
+  'DS-P7001-08',
+  'Custom-SKU-9000',
+] as const;
 const TOTAL_ASSET_FILES =
   OMADA_ICONS.length +
   OMADA_ILLUSTRATIONS.length +
@@ -97,11 +123,14 @@ function getVariantBadge(item: GroupedAssetEntry): { label: string; color: 'gree
 
 export const AssetsSection: React.FC = () => {
   const { toast } = useOmadaFeedback();
+  const { resolvedTheme } = useOmadaTheme();
   const [activeTab, setActiveTab] = useState<AssetTabKey>('icons');
   const [search, setSearch] = useState('');
   const [iconCategory, setIconCategory] = useState<string>('all');
   const [illustrationFilter, setIllustrationFilter] = useState<'all' | 'animated'>('all');
   const [animateIllustrations, setAnimateIllustrations] = useState(true);
+  const [showGenericSymbols, setShowGenericSymbols] = useState(true);
+  const [skuQuery, setSkuQuery] = useState('ER8411');
 
   const query = search.trim().toLowerCase();
 
@@ -150,6 +179,25 @@ export const AssetsSection: React.FC = () => {
         item.category.toLowerCase().includes(query),
     );
   }, [query]);
+
+  const filteredGenericSymbols = useMemo(() => {
+    if (!query) return GENERIC_TOPOLOGY_LIST;
+    return GENERIC_TOPOLOGY_LIST.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.label.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query),
+    );
+  }, [query]);
+
+  const resolvedPreviewSlug = useMemo(
+    () => (skuQuery.trim() ? resolveOmadaProductSlug(skuQuery) : undefined),
+    [skuQuery],
+  );
+  const resolvedPreviewOnlineUrl = useMemo(
+    () => resolveOmadaOnlineModelUrl(skuQuery || 'ER8411', resolvedTheme),
+    [skuQuery, resolvedTheme],
+  );
 
   const filteredBrand = useMemo(() => {
     if (!query) return OMADA_BRAND_ASSETS;
@@ -290,39 +338,81 @@ export const AssetsSection: React.FC = () => {
 
         {/* Illustrations Filter & Motion Strip */}
         {activeTab === 'illustrations' && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--omada-border-divider)] pb-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIllustrationFilter('all')}
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                  illustrationFilter === 'all'
-                    ? 'bg-[var(--omada-brand)] text-white'
-                    : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
-                }`}
-              >
-                All ({GROUPED_ILLUSTRATIONS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setIllustrationFilter('animated')}
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                  illustrationFilter === 'animated'
-                    ? 'bg-[var(--omada-brand)] text-white'
-                    : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
-                }`}
-              >
-                Animated ({OMADA_ANIMATED_ILLUSTRATIONS.length})
-              </button>
+          <div className="mb-4 space-y-3 border-b border-[var(--omada-border-divider)] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIllustrationFilter('all')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                    illustrationFilter === 'all'
+                      ? 'bg-[var(--omada-brand)] text-white'
+                      : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
+                  }`}
+                >
+                  All ({GROUPED_ILLUSTRATIONS.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIllustrationFilter('animated')}
+                  className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                    illustrationFilter === 'animated'
+                      ? 'bg-[var(--omada-brand)] text-white'
+                      : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
+                  }`}
+                >
+                  Animated ({OMADA_ANIMATED_ILLUSTRATIONS.length})
+                </button>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[var(--omada-text-secondary)]">
+                <span>Micro-motion</span>
+                <SSwitch
+                  agentId="assets.animateIllustrations"
+                  size="small"
+                  checked={animateIllustrations}
+                  onChange={setAnimateIllustrations}
+                />
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-xs text-[var(--omada-text-secondary)]">
-              <span>Micro-motion</span>
-              <SSwitch
-                agentId="assets.animateIllustrations"
-                size="small"
-                checked={animateIllustrations}
-                onChange={setAnimateIllustrations}
-              />
+
+            {/* Featured Animated Vector Illustrations Spotlight */}
+            <div className="rounded-lg border border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)]/60 p-3">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-[var(--omada-text-primary)]">
+                  Featured Animated Vector Illustrations Spotlight
+                </div>
+                <STag color="green" variant="subtle">
+                  {FEATURED_ANIMATED_ILLUSTRATIONS.length} Flagship Light/Dark SVGs
+                </STag>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+                {FEATURED_ANIMATED_ILLUSTRATIONS.map((slug) => (
+                  <button
+                    key={slug}
+                    type="button"
+                    onClick={() =>
+                      void copySnippet(
+                        animateIllustrations
+                          ? `<SIllustration name="${slug}" width={180} animated />`
+                          : `<SIllustration name="${slug}" width={180} />`,
+                      )
+                    }
+                    className="flex cursor-pointer flex-col items-center gap-1.5 rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-2 text-center transition-colors hover:border-[var(--omada-brand)]"
+                  >
+                    <div className="flex h-16 w-full items-center justify-center rounded bg-[var(--omada-bg-field)] p-1">
+                      <SIllustration
+                        name={slug}
+                        width={110}
+                        animated={animateIllustrations}
+                        className="max-h-14 w-auto object-contain"
+                      />
+                    </div>
+                    <span className="w-full truncate font-mono text-[10px] text-[var(--omada-text-primary)]">
+                      {slug}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -424,48 +514,141 @@ export const AssetsSection: React.FC = () => {
             </div>
           ))}
 
-        {/* Products Grid */}
-        {activeTab === 'products' &&
-          (filteredProducts.length === 0 ? (
-            <SEmpty
-              illustration="no-devices"
-              title="No matching products"
-              description={`No product images matched "${search}".`}
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
-              {filteredProducts.map((item) => {
-                const badge = getVariantBadge(item);
-                return (
-                  <button
-                    key={item.name}
-                    type="button"
-                    onClick={() =>
-                      void copySnippet(`<SProductImage name="${item.name}" size={40} />`)
-                    }
-                    className="flex cursor-pointer flex-col justify-between rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-3 text-left transition-colors hover:border-[var(--omada-brand)]"
-                  >
-                    <div className="mb-2 flex h-20 w-full items-center justify-center rounded bg-[var(--omada-bg-field)] p-2">
-                      <SProductImage name={item.name as OmadaProductName} size={56} />
-                    </div>
-                    <div className="flex items-start justify-between gap-1.5">
-                      <div className="min-w-0">
-                        <div className="truncate font-mono text-[11px] font-medium text-[var(--omada-text-primary)]">
-                          {item.name}
-                        </div>
-                        <div className="truncate text-[10px] text-[var(--omada-text-tertiary)]">
-                          {item.category}
-                        </div>
-                      </div>
-                      <STag color={badge.color} variant="subtle">
-                        {badge.label}
+        {/* Products Grid + Online SKU Resolver + Generic Topology Symbols (18) */}
+        {activeTab === 'products' && (
+          <div className="space-y-4">
+            {/* Online SKU Resolver Preview & Generic Symbols Toggle */}
+            <div className="rounded-lg border border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)]/60 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-1">
+                    <SProductImage model={skuQuery || 'ER8411'} size={40} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-[var(--omada-text-primary)]">
+                        Online SKU &amp; Model Resolver
+                      </span>
+                      <STag color={resolvedPreviewSlug ? 'green' : 'blue'} variant="subtle">
+                        {resolvedPreviewSlug
+                          ? `Local: ${resolvedPreviewSlug}`
+                          : 'Online CDN Fallback'}
                       </STag>
                     </div>
-                  </button>
-                );
-              })}
+                    <div className="mt-0.5 truncate font-mono text-[11px] text-[var(--omada-text-tertiary)]">
+                      {resolvedPreviewOnlineUrl}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SInput
+                    value={skuQuery}
+                    onChange={(e) => setSkuQuery(e.target.value)}
+                    placeholder="Enter model / SKU (e.g. ER8411)"
+                    style={{ width: 190 }}
+                  />
+                  <div className="flex items-center gap-2 text-xs text-[var(--omada-text-secondary)]">
+                    <span>Generic Topology Symbols ({GENERIC_TOPOLOGY_LIST.length})</span>
+                    <SSwitch
+                      size="small"
+                      checked={showGenericSymbols}
+                      onChange={setShowGenericSymbols}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {SKU_RESOLVER_PRESETS.map((preset) => (
+                  <SButton
+                    key={preset}
+                    size="small"
+                    variant={skuQuery === preset ? 'primary' : 'secondary'}
+                    onClick={() => setSkuQuery(preset)}
+                  >
+                    {preset}
+                  </SButton>
+                ))}
+              </div>
             </div>
-          ))}
+
+            {showGenericSymbols && (
+              <div className="rounded-lg border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-3">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--omada-text-primary)]">
+                    Generic Topology Symbols ({filteredGenericSymbols.length} / {GENERIC_TOPOLOGY_LIST.length})
+                  </span>
+                  <STag color="purple" variant="subtle">
+                    Vendor-Neutral currentColor SVG
+                  </STag>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-9">
+                  {filteredGenericSymbols.map((sym) => (
+                    <button
+                      key={sym.name}
+                      type="button"
+                      onClick={() =>
+                        void copySnippet(`OMADA_GENERIC_TOPOLOGY_ICONS['${sym.name}']`)
+                      }
+                      className="flex cursor-pointer flex-col items-center gap-1.5 rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-field)]/50 p-2 text-center transition-colors hover:border-[var(--omada-brand)]"
+                    >
+                      <span
+                        className="flex h-9 w-9 items-center justify-center text-[var(--omada-text-primary)] [&>svg]:h-7 [&>svg]:w-7"
+                        dangerouslySetInnerHTML={{ __html: sym.svg }}
+                      />
+                      <span className="w-full truncate font-mono text-[10px] font-medium text-[var(--omada-text-primary)]">
+                        {sym.name}
+                      </span>
+                      <span className="w-full truncate text-[9px] text-[var(--omada-text-tertiary)]">
+                        {sym.category}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredProducts.length === 0 ? (
+              <SEmpty
+                illustration="no-devices"
+                title="No matching products"
+                description={`No product images matched "${search}".`}
+              />
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+                {filteredProducts.map((item) => {
+                  const badge = getVariantBadge(item);
+                  return (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() =>
+                        void copySnippet(`<SProductImage name="${item.name}" size={40} />`)
+                      }
+                      className="flex cursor-pointer flex-col justify-between rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-3 text-left transition-colors hover:border-[var(--omada-brand)]"
+                    >
+                      <div className="mb-2 flex h-20 w-full items-center justify-center rounded bg-[var(--omada-bg-field)] p-2">
+                        <SProductImage name={item.name as OmadaProductName} size={56} />
+                      </div>
+                      <div className="flex items-start justify-between gap-1.5">
+                        <div className="min-w-0">
+                          <div className="truncate font-mono text-[11px] font-medium text-[var(--omada-text-primary)]">
+                            {item.name}
+                          </div>
+                          <div className="truncate text-[10px] text-[var(--omada-text-tertiary)]">
+                            {item.category}
+                          </div>
+                        </div>
+                        <STag color={badge.color} variant="subtle">
+                          {badge.label}
+                        </STag>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Brand Grid */}
         {activeTab === 'brand' &&

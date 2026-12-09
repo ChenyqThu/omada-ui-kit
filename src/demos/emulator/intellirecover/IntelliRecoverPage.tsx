@@ -598,6 +598,7 @@ export const IntelliRecoverPage: React.FC<IntelliRecoverPageProps> = ({
           <SIllustration
             name="intellirecover-3"
             width={176}
+            animated
             alt="IntelliRecover automated PoE healing"
           />
         </div>
@@ -733,6 +734,7 @@ export const IntelliRecoverPage: React.FC<IntelliRecoverPageProps> = ({
             <SIllustration
               name="intellirecover-2"
               width={560}
+              animated
               alt="IntelliRecover PoE recovery workflow"
               className="mx-auto block max-w-full"
             />

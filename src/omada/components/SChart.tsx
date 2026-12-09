@@ -79,6 +79,51 @@ export interface SChartProps {
   style?: React.CSSProperties;
 }
 
+function resolveCanvasColor(
+  color: string | undefined,
+  fallback: string,
+  tokens: {
+    brand: string;
+    brandHover: string;
+    error: string;
+    warning: string;
+    success: string;
+    info: string;
+    textTertiary: string;
+    textSecondary: string;
+    textPrimary: string;
+  },
+): string {
+  if (!color) return fallback;
+  const trimmed = color.trim();
+  const varMatch = trimmed.match(/^var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\s*\)$/);
+  if (!varMatch) return trimmed;
+  const varName = varMatch[1];
+  const inlineFallback = varMatch[2]?.trim();
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const computed = window
+      .getComputedStyle(document.documentElement)
+      .getPropertyValue(varName)
+      .trim();
+    if (computed && !computed.startsWith('var(')) return computed;
+  }
+  const tokenMap: Record<string, string> = {
+    '--omada-brand': tokens.brand,
+    '--omada-brand-hover': tokens.brandHover,
+    '--omada-color-error': tokens.error,
+    '--omada-color-warning': tokens.warning,
+    '--omada-color-success': tokens.success,
+    '--omada-color-info': tokens.info,
+    '--omada-text-tertiary': tokens.textTertiary,
+    '--omada-text-secondary': tokens.textSecondary,
+    '--omada-text-primary': tokens.textPrimary,
+  };
+  return (
+    tokenMap[varName] ??
+    (inlineFallback && !inlineFallback.startsWith('var(') ? inlineFallback : fallback)
+  );
+}
+
 function withAlpha(hexOrColor: string, alpha: number): string {
   const hex = hexOrColor.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
@@ -86,6 +131,16 @@ function withAlpha(hexOrColor: string, alpha: number): string {
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (/^#[0-9a-fA-F]{3}$/.test(hex)) {
+    const r = parseInt(hex[1] + hex[1], 16);
+    const g = parseInt(hex[2] + hex[2], 16);
+    const b = parseInt(hex[3] + hex[3], 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  const rgbMatch = hex.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
   }
   return hexOrColor;
 }
@@ -416,7 +471,7 @@ export const SLineChart: React.FC<SLineChartProps> = ({
   style,
   optionOverride,
 }) => {
-  const { resolvedTheme } = useOmadaTheme();
+  const { resolvedTheme, tokens } = useOmadaTheme();
   const palette = omadaChartPalette[resolvedTheme];
 
   const isAutoEmpty =
@@ -476,7 +531,7 @@ export const SLineChart: React.FC<SLineChartProps> = ({
             }),
       },
       series: series.map((s, idx) => {
-        const lineColor = s.color ?? palette[idx % palette.length];
+        const lineColor = resolveCanvasColor(s.color, palette[idx % palette.length], tokens);
         const useArea = s.area ?? area;
         return {
           name: s.name,
@@ -515,6 +570,7 @@ export const SLineChart: React.FC<SLineChartProps> = ({
     showLegend,
     legendPosition,
     palette,
+    tokens,
     optionOverride,
   ]);
 
@@ -582,7 +638,7 @@ export const SBarChart: React.FC<SBarChartProps> = ({
   style,
   optionOverride,
 }) => {
-  const { resolvedTheme } = useOmadaTheme();
+  const { resolvedTheme, tokens } = useOmadaTheme();
   const palette = omadaChartPalette[resolvedTheme];
   const isHorizontal = layout === 'horizontal';
   const resolvedShowLegend = showLegend ?? series.length > 1;
@@ -646,7 +702,7 @@ export const SBarChart: React.FC<SBarChartProps> = ({
       xAxis: isHorizontal ? (valueAxis as EChartsOption['xAxis']) : categoryAxis,
       yAxis: isHorizontal ? (categoryAxis as EChartsOption['yAxis']) : valueAxis,
       series: series.map((s, idx) => {
-        const barColor = s.color ?? palette[idx % palette.length];
+        const barColor = resolveCanvasColor(s.color, palette[idx % palette.length], tokens);
         const stackKey = s.stack ?? (stacked ? 'total' : undefined);
         const isTopOfStack = !stackKey || idx === series.length - 1;
         const borderRadius = isTopOfStack
@@ -679,6 +735,7 @@ export const SBarChart: React.FC<SBarChartProps> = ({
     resolvedShowLegend,
     legendPosition,
     palette,
+    tokens,
     optionOverride,
   ]);
 
@@ -741,7 +798,7 @@ export const SDonutChart: React.FC<SDonutChartProps> = ({
   style,
   optionOverride,
 }) => {
-  const { resolvedTheme } = useOmadaTheme();
+  const { resolvedTheme, tokens } = useOmadaTheme();
   const palette = omadaChartPalette[resolvedTheme];
 
   const isAutoEmpty = data.length === 0 || data.every((d) => d.value <= 0);
@@ -792,7 +849,7 @@ export const SDonutChart: React.FC<SDonutChartProps> = ({
             name: item.name,
             value: item.value,
             itemStyle: {
-              color: item.color ?? palette[idx % palette.length],
+              color: resolveCanvasColor(item.color, palette[idx % palette.length], tokens),
             },
           })),
         },
@@ -872,9 +929,9 @@ export const SSparkChart: React.FC<SSparkChartProps> = ({
   style,
   optionOverride,
 }) => {
-  const { resolvedTheme } = useOmadaTheme();
+  const { resolvedTheme, tokens } = useOmadaTheme();
   const palette = omadaChartPalette[resolvedTheme];
-  const resolvedColor = color ?? palette[0];
+  const resolvedColor = resolveCanvasColor(color, palette[0], tokens);
   const isEmpty = empty ?? data.length === 0;
 
   const option = useMemo<EChartsOption>(() => {

@@ -192,6 +192,9 @@ function classifySourcePath(relPath, symbolName) {
     'SOltPonOverview',
     'SVigiConvergenceStrip',
   ]);
+  if (normalized.includes('omada/components/topology/')) {
+    return 'emulator-v6';
+  }
   for (const name of emulatorFiles) {
     if (normalized.includes(`/${name}.tsx`) || symbolName.startsWith(name)) {
       return 'emulator-v6';
@@ -487,7 +490,8 @@ function buildComponentCatalog(pkgName) {
       sym.name.startsWith('OMADA_') ||
       sym.name.startsWith('omada') ||
       sym.name.startsWith('DEFAULT_') ||
-      sym.name.startsWith('EMULATOR_');
+      sym.name.startsWith('EMULATOR_') ||
+      /^[A-Z][A-Z0-9_]+$/.test(sym.name);
 
     let description = getJsDocSummary(checker, resolved);
     if (!description && ts.isVariableDeclaration(decl) && decl.parent?.parent) {
@@ -625,10 +629,10 @@ function buildRecipes(pkgName, pkgVersion) {
     },
     {
       id: 'topology-map',
-      title: 'Interactive Topology & Floorplan Map',
+      title: 'Interactive Declarative Topology & WebGL2 Traffic Flow',
       summary:
-        'Zoomable network hierarchy canvas with device status badges, link speeds, and layer filter toggles.',
-      components: ['STopologyCanvas', 'SCard', 'SDeviceIcon', 'SSelect', 'STag'],
+        'Zoomable hierarchical + overlay network topology canvas supporting declarative YAML/JSON seeds, WebGL2 SDF particle traffic flows, 4 color palettes, MC-LAG double-lines, STP-blocked rings, and Omada Hardware vs Generic Symbols.',
+      components: ['STopologyCanvas', 'SCard', 'SDeviceIcon', 'SSelect', 'STag', 'ENTERPRISE_HA_TOPOLOGY_SEED', 'TOPOLOGY_TRAFFIC_PALETTES'],
     },
     {
       id: 'settings-form',
@@ -765,6 +769,15 @@ function buildTemplatesMetadata() {
       components: ['SPageHeader', 'SCategoryKpiCarousel', 'SDonutSummaryCard', 'STag'],
       htmlFile: 'templates/analytics-logs.html',
       tsxFile: 'templates/analytics-logs.tsx',
+    },
+    {
+      id: 'topology',
+      title: 'Network Topology & Live Traffic Flow',
+      summary: 'Declarative campus/HA topology powered by STopologyCanvas with WebGL2 SDF particle traffic flows, MC-LAG aggregation, RSTP ring protection, 4 palettes, and SDetailInspectorDrawer.',
+      blocks: ['SEmulatorShell', 'STopologyCanvas', 'SDetailInspectorDrawer'],
+      components: ['OmadaAgentProvider', 'SDonutChart', 'SProductImage', 'SDeviceStatus', 'SDescriptions', 'SRadioGroup', 'SSwitch', 'STag', 'SButton'],
+      htmlFile: 'templates/topology.html',
+      tsxFile: 'templates/topology.tsx',
     },
   ];
 }
@@ -1150,11 +1163,12 @@ All 9 scenes stamp stable \`data-reel-scene\`, \`data-reel-step\`, and \`data-re
   - Search: \`node scripts/query-catalog.mjs search-icons <keyword> 25\`
 - **Products (${catalog.counts.products})** — Sample slugs: \`${sampleProducts.join('`, `')}\`
   - Search: \`node scripts/query-catalog.mjs search-assets products <keyword> 25\`
-- **Illustrations (${catalog.counts.illustrations})** — Sample slugs: \`${sampleIllustrations.join('`, `')}\`
+- **Illustrations (${catalog.counts.illustrations})** — Sample slugs: \`${sampleIllustrations.join('`, `')}\` (all SVG slugs support \`<SIllustration animated />\` via \`OMADA_ANIMATED_ILLUSTRATIONS\`)
   - Search: \`node scripts/query-catalog.mjs search-assets illustrations <keyword> 25\`
 - **Client Icons (${catalog.counts.clients})** — Sample slugs: \`${sampleClients.join('`, `')}\`
   - Search: \`node scripts/query-catalog.mjs search-assets clients <keyword> 25\`
-- **Brand Assets (${catalog.counts.brand})** — Slugs: \`${sampleBrand.join('`, `')}\``,
+- **Brand Assets (${catalog.counts.brand})** — Slugs: \`${sampleBrand.join('`, `')}\`
+- **Generic Topology Symbols & Online SKU Resolver** — \`OMADA_GENERIC_TOPOLOGY_ICONS\` (18 vendor-neutral \`currentColor\` SVGs), \`resolveOmadaProductSlug(sku)\`, \`resolveOmadaOnlineModelUrl(sku, theme)\` (\`https://assets.omada.ink\`)`,
     ),
     'agent.md': buildCategoryDoc(
       'Agent Bridge & WebMCP Runtime (`@chenyqthu/omada-ui-kit/agent`)',

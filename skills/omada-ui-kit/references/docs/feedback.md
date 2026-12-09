@@ -54,6 +54,7 @@ Clean Omada empty state placeholder for tables, drawers, and sub-panels. Default
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
 | `action` | `React.ReactNode` | No |  |
+| `animated` | `boolean` | No | Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug. |
 | `className` | `string` | No |  |
 | `description` | `React.ReactNode` | No |  |
 | `icon` | `React.ReactNode` | No |  |
@@ -68,6 +69,7 @@ Status/result information dialog using official Figma status icons or illustrati
 | :--- | :--- | :---: | :--- |
 | `actions` | `React.ReactNode` | No | Custom action nodes replacing the default footer buttons |
 | `agentId` | `string` | No | Optional deterministic Agent Bridge control ID. |
+| `animated` | `boolean` | No | Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug. |
 | `cancelButtonProps` | `SButtonProps` | No |  |
 | `cancelText` | `React.ReactNode \| null` | No | Optional secondary/stop action label (e.g., `'Stop'` or `'Cancel'`) |
 | `children` | `React.ReactNode` | No | Optional extra body content (e.g., progress bar, status metadata) |

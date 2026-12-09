@@ -32,12 +32,12 @@
     "blocks": 10,
     "scenes": 9,
     "antdPrimitives": 27,
-    "hooksAndHelpers": 33,
-    "templates": 5,
+    "hooksAndHelpers": 47,
+    "templates": 6,
     "icons": 610,
-    "products": 113,
-    "illustrations": 134,
-    "clients": 217,
+    "products": 585,
+    "illustrations": 180,
+    "clients": 275,
     "brand": 47
   },
   "components": [
@@ -341,6 +341,38 @@
       "description": ""
     },
     {
+      "name": "GENERIC_TOPOLOGY_ICON_NAMES",
+      "category": "assets",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": ""
+    },
+    {
+      "name": "getGenericTopologyIconMeta",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Returns metadata for a generic topology icon symbol."
+    },
+    {
+      "name": "getGenericTopologyIconSvg",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Returns the raw inline SVG string for a generic topology icon symbol."
+    },
+    {
+      "name": "getGenericTopologyIconUrl",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Returns the runtime or CDN URL for a generic topology icon symbol."
+    },
+    {
       "name": "hasAnimatedOmadaIllustration",
       "category": "assets",
       "kind": "helper",
@@ -370,7 +402,7 @@
       "kind": "helper",
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/SProductImage.tsx",
-      "description": "Checks whether a hardware product slug exists in the bundled Figma product library."
+      "description": "Checks whether a hardware product slug exists in the bundled product library."
     },
     {
       "name": "OMADA_ANIMATED_ILLUSTRATIONS",
@@ -378,7 +410,15 @@
       "kind": "data",
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/animatedIllustrations.tsx",
-      "description": "Slugs in `OMADA_ILLUSTRATIONS` with built-in Light/Dark semantic vector micro-animations (`<SIllustration animated />`)."
+      "description": "All SVG slugs in `OMADA_ILLUSTRATIONS` with built-in Light/Dark semantic vector micro-animations (`<SIllustration animated />`). Raster PNG entries are intentionally excluded."
+    },
+    {
+      "name": "OMADA_ASSET_CDN_BASE",
+      "category": "assets",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": ""
     },
     {
       "name": "OMADA_BRAND_ASSETS",
@@ -395,6 +435,14 @@
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/assetsManifest.ts",
       "description": ""
+    },
+    {
+      "name": "OMADA_GENERIC_TOPOLOGY_ICONS",
+      "category": "assets",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Metadata, inline SVG markup, and URL lookup table for the 18 vendor-neutral generic network topology symbols in `src/assets/generic/*.svg`."
     },
     {
       "name": "OMADA_ICON_CATEGORIES",
@@ -449,6 +497,22 @@
         }
       ],
       "acceptsDomProps": false
+    },
+    {
+      "name": "resolveOmadaOnlineModelUrl",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Resolves the cloud fallback URL for hardware models not present in the local bundled asset library (`/api/v2/cmd/devicemodelimg` style CDN endpoint)."
+    },
+    {
+      "name": "resolveOmadaProductSlug",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/deviceModelMap.ts",
+      "description": "Resolves a hardware model name, SKU, or legacy slug (e.g. `'ER8411'`, `'SX3016F'`, `'SG3428XMP'`, `'EAP783'`, `'NVR4032H'`, `'DS-P7001-08'`) to a bundled `OMADA_PRODUCTS` slug using Controller 6.4's `G` map, `getVMSModelIconName` rules, and normalized filename matching."
     },
     {
       "name": "SBrandAsset",
@@ -697,7 +761,7 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/SProductImage.tsx",
-      "description": "Theme-aware Omada hardware product thumbnail backed by `src/assets/products/{light,dark}/`.",
+      "description": "Theme-aware Omada hardware product thumbnail backed by `src/assets/products/{light,dark}/`, with automatic Controller 6.4 SKU/model resolution and optional online CDN fallback.",
       "propsType": "SProductImageProps",
       "props": [
         {
@@ -721,9 +785,27 @@
           "optional": true
         },
         {
+          "name": "model",
+          "type": "string",
+          "optional": true,
+          "description": "Optional hardware model/SKU (e.g. `'ER8411'`, `'SX3016F'`, `'NVR4032H'`)."
+        },
+        {
           "name": "name",
-          "type": "OmadaProductName",
-          "optional": false
+          "type": "OmadaProductName | (string & {})",
+          "optional": true
+        },
+        {
+          "name": "onlineFallback",
+          "type": "boolean | string",
+          "optional": true,
+          "description": "Controls online CDN fallback (`/model/{sku}?theme={theme}`) when no local bundled product image matches `name` or `model`. Pass `false` to disable, or a custom CDN base URL."
+        },
+        {
+          "name": "roleHint",
+          "type": "string",
+          "optional": true,
+          "description": "Optional device role hint used when resolving unknown model strings."
         },
         {
           "name": "size",
@@ -3358,6 +3440,38 @@
       "acceptsDomProps": false
     },
     {
+      "name": "buildLinkPath",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyLayout.ts",
+      "description": "Orthogonal rounded elbow SVG path builder (`r = 5`, `M -> L -> Q -> L`). Produces a single unified route with exact pill anchor coordinates."
+    },
+    {
+      "name": "buildOverlayRoute",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyLayout.ts",
+      "description": "Geometry-aware overlay router for STP-blocked, HA-sync, and cross-tier peer arcs."
+    },
+    {
+      "name": "computeTopologyLayout",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyLayout.ts",
+      "description": "Computes deterministic tidy hierarchical positions, orthogonal rounded link paths, collapsible subtree hubs, and initial zone boxes for a normalized topology graph."
+    },
+    {
+      "name": "decomposePath",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyTrafficRenderer.ts",
+      "description": "Decomposes an `M/L/Q` orthogonal SVG path into rectilinear SDF flow segments, reading adjacent `Q` control points `(qx, qy)` (`zeroBetweenQ`-compatible) and assigning `squareCorners: [TL, TR, BL, BR]` so 90° elbows have zero overlap/moiré."
+    },
+    {
       "name": "DEFAULT_CLIENT_OVERVIEW_ITEMS",
       "category": "emulator-v6",
       "kind": "data",
@@ -3398,6 +3512,22 @@
       "description": ""
     },
     {
+      "name": "ENTERPRISE_HA_TOPOLOGY_SEED",
+      "category": "emulator-v6",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/enterpriseTopologyPreset.ts",
+      "description": "Typed declarative object seed for Enterprise Campus 10G Wi-Fi 7 HA Topology."
+    },
+    {
+      "name": "ENTERPRISE_HA_TOPOLOGY_YAML",
+      "category": "emulator-v6",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/enterpriseTopologyPreset.ts",
+      "description": "Raw YAML preset matching `omada-design-system/samples/topology-enterprise-wan.yaml`."
+    },
+    {
       "name": "LagGlyph",
       "category": "emulator-v6",
       "kind": "component",
@@ -3417,6 +3547,30 @@
         }
       ],
       "acceptsDomProps": false
+    },
+    {
+      "name": "normalizeTopologyGraph",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologySeedParser.ts",
+      "description": "Normalizes a `TopologyGraphSeed`, `TopologyNodeData` tree, or JSON/YAML seed string into a rank-ordered BFS spanning forest plus overlay edges."
+    },
+    {
+      "name": "nudgeOverlayPillsFromZoneHeaders",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyLayout.ts",
+      "description": "Keeps vertical overlay link pills (such as STP Blocked in horizontal layout) clear of zone header labels and dashed borders."
+    },
+    {
+      "name": "parseTopologySeed",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologySeedParser.ts",
+      "description": "Parses a declarative topology seed from an object, JSON string, or YAML string (`schemaVersion: 1`)."
     },
     {
       "name": "PortBadgeTile",
@@ -4770,19 +4924,49 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/emulator",
       "sourcePath": "src/omada/components/STopologyCanvas.tsx",
-      "description": "Interactive Omada v6.3 Network Topology Canvas (`Dashboard -> Topology`). Renders hierarchical Gateway -> Switch -> AP -> Client connections with curved Bezier edges, port/speed badges, green collapsible subtree hubs, search/health dimming, horizontal/vertical layout toggle, zoom/pan, and node click-to-inspect callbacks.",
+      "description": "Interactive Omada v6.4 Network Topology Canvas (`Dashboard -> Topology`). Supports both legacy `TopologyNodeData` trees and declarative JSON/YAML `graph` seeds (`schemaVersion: 1`), deterministic tidy layout with orthogonal rounded SVG links, cased double-line MC-LAG trunks, DOM-fitted zones, dual-mode Omada/Generic icons, and a WebGL2 Instanced SDF micro-packet traffic flow engine (+ HiDPI Canvas 2D fallback).",
       "propsType": "STopologyCanvasProps",
       "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Deterministic agent control ID registered via `useOmadaAgentControl`."
+        },
         {
           "name": "className",
           "type": "string",
           "optional": true
         },
         {
+          "name": "defaultIconMode",
+          "type": "TopologyIconMode",
+          "optional": true,
+          "description": "Initial uncontrolled icon rendering mode."
+        },
+        {
+          "name": "defaultShowTrafficFlow",
+          "type": "boolean",
+          "optional": true,
+          "description": "Initial uncontrolled traffic flow toggle (defaults to `true` when links carry traffic)."
+        },
+        {
+          "name": "defaultTrafficPalette",
+          "type": "TopologyTrafficPalette",
+          "optional": true,
+          "description": "Initial uncontrolled SDF traffic palette preset."
+        },
+        {
           "name": "displayOptions",
           "type": "Partial<TopologyDisplayOptions>",
           "optional": true,
           "description": "Display toggles controlled from top-bar Display popover."
+        },
+        {
+          "name": "graph",
+          "type": "TopologyGraphSeed | string",
+          "optional": true,
+          "description": "Declarative graph seed object, JSON string, or YAML string (`schemaVersion: 1`)."
         },
         {
           "name": "healthFilter",
@@ -4794,7 +4978,13 @@
           "name": "height",
           "type": "number | string",
           "optional": true,
-          "description": "Height of canvas container (defaults to `580`)."
+          "description": "Height of canvas container (defaults to `576`)."
+        },
+        {
+          "name": "iconMode",
+          "type": "TopologyIconMode",
+          "optional": true,
+          "description": "Controlled icon rendering mode (`'auto' | 'omada' | 'generic'`)."
         },
         {
           "name": "layout",
@@ -4809,6 +4999,12 @@
           "description": "Optional network filter value (`'all'` shows all)."
         },
         {
+          "name": "onIconModeChange",
+          "type": "(mode: TopologyIconMode) => void",
+          "optional": true,
+          "description": "Invoked when icon rendering mode changes."
+        },
+        {
           "name": "onLayoutChange",
           "type": "(layout: TopologyLayoutMode) => void",
           "optional": true,
@@ -4821,10 +5017,28 @@
           "description": "Invoked when a device node is clicked (opens DevicePropertiesDrawer)."
         },
         {
+          "name": "onSelectLink",
+          "type": "(link: NormalizedTopologyLink) => void",
+          "optional": true,
+          "description": "Invoked when any link or link pill is clicked."
+        },
+        {
           "name": "onSelectNode",
           "type": "(node: TopologyNodeData) => void",
           "optional": true,
           "description": "Invoked when any node (device, client, controller, internet) is clicked."
+        },
+        {
+          "name": "onShowTrafficFlowChange",
+          "type": "(enabled: boolean) => void",
+          "optional": true,
+          "description": "Invoked when traffic flow visibility changes."
+        },
+        {
+          "name": "onTrafficPaletteChange",
+          "type": "(palette: TopologyTrafficPalette) => void",
+          "optional": true,
+          "description": "Invoked when traffic palette preset changes."
         },
         {
           "name": "root",
@@ -4839,13 +5053,57 @@
           "description": "Filter query matched against node name, IP, model, or MAC."
         },
         {
+          "name": "selectedId",
+          "type": "string | null",
+          "optional": true,
+          "description": "Controlled selected node or link ID."
+        },
+        {
+          "name": "showFooterTelemetry",
+          "type": "boolean",
+          "optional": true,
+          "description": "Show bottom traffic palette legend & aggregate telemetry bar (defaults to `true` in `graph` mode)."
+        },
+        {
+          "name": "showInspector",
+          "type": "boolean",
+          "optional": true,
+          "description": "Show embedded selection inspector overlay (defaults to `true` in `graph` mode)."
+        },
+        {
+          "name": "showTrafficFlow",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled WebGL2 SDF traffic particle flow toggle."
+        },
+        {
           "name": "ssidFilter",
           "type": "string",
           "optional": true,
           "description": "Optional SSID filter value (`'all'` shows all)."
+        },
+        {
+          "name": "trafficPalette",
+          "type": "TopologyTrafficPalette",
+          "optional": true,
+          "description": "Controlled SDF traffic color palette preset."
+        },
+        {
+          "name": "trafficTimeSec",
+          "type": "number",
+          "optional": true,
+          "description": "Deterministic simulation clock in seconds (`distance = trafficTimeSec * 28.8`)."
         }
       ],
       "acceptsDomProps": false
+    },
+    {
+      "name": "stripWidthForMbps",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyTrafficRenderer.ts",
+      "description": "Maps total throughput (Mbps) to exact multiples of the 4.0px SDF particle pitch: `<= 0 -> 0`, `< 10 -> 8`, `10..5000 -> 12`, `> 5000 -> 16`."
     },
     {
       "name": "SVigiConvergenceStrip",
@@ -4956,6 +5214,22 @@
         }
       ],
       "acceptsDomProps": false
+    },
+    {
+      "name": "TOPOLOGY_TRAFFIC_PALETTES",
+      "category": "emulator-v6",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologyTrafficRenderer.ts",
+      "description": "Wide-lightness 04 / 06 / 08 palettes aligned with Omada Topology v4.3.0 & UniFi 11.1.61."
+    },
+    {
+      "name": "treeToTopologyGraph",
+      "category": "emulator-v6",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/topology/topologySeedParser.ts",
+      "description": "Converts a legacy `TopologyNodeData` hierarchy into a declarative `TopologyGraphSeed`."
     },
     {
       "name": "SAlert",
@@ -5190,6 +5464,12 @@
           "optional": true
         },
         {
+          "name": "animated",
+          "type": "boolean",
+          "optional": true,
+          "description": "Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug."
+        },
+        {
           "name": "className",
           "type": "string",
           "optional": true
@@ -5243,6 +5523,12 @@
           "type": "string",
           "optional": true,
           "description": "Optional deterministic Agent Bridge control ID."
+        },
+        {
+          "name": "animated",
+          "type": "boolean",
+          "optional": true,
+          "description": "Enables Light/Dark vector micro-motion when `illustration` is an animated SVG slug."
         },
         {
           "name": "cancelButtonProps",
@@ -9825,7 +10111,7 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/scenes",
       "sourcePath": "src/omada/scenes/TopologyBlastRadiusScene.tsx",
-      "description": "Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene. Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges and anomaly callouts.",
+      "description": "Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene. Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges, frame-scrubbable SDF traffic flows, and anomaly callouts.",
       "propsType": "TopologyBlastRadiusSceneProps",
       "extends": "extends OmadaSceneBaseProps",
       "props": [
@@ -9871,6 +10157,12 @@
           "description": "Currently selected node ID shown in the bottom telemetry callout card."
         },
         {
+          "name": "showTrafficFlow",
+          "type": "boolean",
+          "optional": true,
+          "description": "Enable or disable WebGL2 SDF particle traffic flows (defaults to `true`)."
+        },
+        {
           "name": "siteName",
           "type": "string",
           "optional": true,
@@ -9880,6 +10172,18 @@
           "name": "style",
           "type": "React.CSSProperties",
           "optional": true
+        },
+        {
+          "name": "trafficPalette",
+          "type": "TopologySceneTrafficPalette",
+          "optional": true,
+          "description": "Active traffic flow color preset."
+        },
+        {
+          "name": "trafficTimeSec",
+          "type": "number",
+          "optional": true,
+          "description": "Deterministic particle displacement time in seconds for frame-scrubbed reels."
         },
         {
           "name": "withShell",
@@ -10340,6 +10644,29 @@
       ],
       "htmlFile": "templates/analytics-logs.html",
       "tsxFile": "templates/analytics-logs.tsx"
+    },
+    {
+      "id": "topology",
+      "title": "Network Topology & Live Traffic Flow",
+      "summary": "Declarative campus/HA topology powered by STopologyCanvas with WebGL2 SDF particle traffic flows, MC-LAG aggregation, RSTP ring protection, 4 palettes, and SDetailInspectorDrawer.",
+      "blocks": [
+        "SEmulatorShell",
+        "STopologyCanvas",
+        "SDetailInspectorDrawer"
+      ],
+      "components": [
+        "OmadaAgentProvider",
+        "SDonutChart",
+        "SProductImage",
+        "SDeviceStatus",
+        "SDescriptions",
+        "SRadioGroup",
+        "SSwitch",
+        "STag",
+        "SButton"
+      ],
+      "htmlFile": "templates/topology.html",
+      "tsxFile": "templates/topology.tsx"
     }
   ],
   "tokens": {
@@ -15475,6 +15802,17 @@
     ],
     "products": [
       {
+        "name": "ac11-compatible",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "all-in-one",
         "category": "Product 设备",
         "themes": [
@@ -15528,6 +15866,28 @@
         "format": "svg"
       },
       {
+        "name": "ap7650-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap8635-e",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "ap8635-e-eu-1-20",
         "category": "Product 设备",
         "themes": [
@@ -15535,6 +15895,94 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "ap8635-e-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap8635-i-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap8668-e",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ap9635-v2-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap9665-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap9670-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ap9770-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ap9788-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -15546,6 +15994,28 @@
         "width": 40,
         "height": 40,
         "format": "png"
+      },
+      {
+        "name": "beam-bridge-7-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "block-blue",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
       },
       {
         "name": "camera-1",
@@ -15610,6 +16080,17 @@
         "format": "svg"
       },
       {
+        "name": "check",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 24,
+        "height": 24,
+        "format": "svg"
+      },
+      {
         "name": "child-ipc",
         "category": "topo设备",
         "themes": [
@@ -15618,6 +16099,17 @@
         ],
         "width": 88,
         "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "client-ap",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
         "format": "svg"
       },
       {
@@ -15630,6 +16122,39 @@
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "cloud-square",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "compatible-failed",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 16,
+        "height": 16,
+        "format": "svg"
+      },
+      {
+        "name": "compatible-warn",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 16,
+        "height": 16,
+        "format": "svg"
       },
       {
         "name": "computer",
@@ -15654,6 +16179,61 @@
         "format": "svg"
       },
       {
+        "name": "dad-link",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 13,
+        "height": 12,
+        "format": "svg"
+      },
+      {
+        "name": "disconnected",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
+        "name": "download",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 17,
+        "height": 16,
+        "format": "svg"
+      },
+      {
+        "name": "dr3150-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "dr3220v-4g",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "dr3220v-4g-eu-1",
         "category": "Product 设备",
         "themes": [
@@ -15664,6 +16244,50 @@
         "format": "png"
       },
       {
+        "name": "dr3220v-4g-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "dr3650v",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "dr3650v-4g",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "dr3650v-4g-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "dr3650v-eu-1-0",
         "category": "Product 设备",
         "themes": [
@@ -15671,6 +16295,39 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "dr3650v-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ds-mcua",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 48,
+        "height": 64,
+        "format": "svg"
+      },
+      {
+        "name": "ds-p7001-01",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15707,7 +16364,73 @@
         "format": "png"
       },
       {
+        "name": "ds-p7002-01",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7002-01-v1",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7002-01-v2",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7500-08-v1",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "ds-p7500-16",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7500-16-v1",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7501-08-v1",
         "category": "olt",
         "themes": [
           "light",
@@ -15726,6 +16449,39 @@
         ],
         "width": 352,
         "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ds-p8000-x2-v1",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap-bridge",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap100-bridge-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -15759,6 +16515,72 @@
         "format": "png"
       },
       {
+        "name": "eap110-outdoor-v3-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap110-v4-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap115-v4-3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap118-lr-kit",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap2115-bridge-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap220-bridge-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap221-lr-kit",
         "category": "Product 设备",
         "themes": [
@@ -15766,6 +16588,50 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap223-v2-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap225-outdoor-v3-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap225-v4-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap230-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15779,6 +16645,61 @@
         "format": "png"
       },
       {
+        "name": "eap235-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap603-outdoor-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap603gp-desktop",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap603gp-desktop-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap605gp-desktop-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap610-outdoor-un-1-30",
         "category": "Product 设备",
         "themes": [
@@ -15786,6 +16707,105 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap610-outdoor-v1-3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap610-outdoor-v1-3-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap610gp-desktop",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap610gp-desktop-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap613-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap615-wall-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap615-we",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap615-we-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap615gp-wall",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15799,6 +16819,61 @@
         "format": "png"
       },
       {
+        "name": "eap615gp-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap620-hd-v3-3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap625-outdoor-hd-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap625gp-wall",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap625gp-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap650",
         "category": "Product 设备",
         "themes": [
@@ -15806,6 +16881,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap650-d120-outdoor-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -15819,6 +16905,28 @@
         "format": "png"
       },
       {
+        "name": "eap650-d30-outdoor",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap650-d30-outdoor-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "eap650-desktop-eu-1-20",
         "category": "Product 设备",
         "themes": [
@@ -15826,6 +16934,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap650-desktop-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -15839,6 +16958,72 @@
         "format": "png"
       },
       {
+        "name": "eap650-outdoor-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap650-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap650-v3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap650-wall",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap650-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap650-wall-v2-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap650gp-desktop-un-1-0",
         "category": "Product 设备",
         "themes": [
@@ -15846,6 +17031,83 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap650gp-desktop-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap650gp-desktop-v1-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap653-ur-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap653-ur-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap653-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap653-v3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap655-wall",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15859,6 +17121,105 @@
         "format": "png"
       },
       {
+        "name": "eap655-wall-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap655-wall-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap655-wall-v1-2-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap655-we",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap655-we-ac",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap655-we-ac-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap655-we-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap660-hd-v2-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap660-hd-v2-2-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "eap668-outdoor-hd-un-1-2",
         "category": "Product 设备",
         "themes": [
@@ -15866,6 +17227,171 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap668-outdoor-hd-v1-2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap668-outdoor-hd-v1-2-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap670-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap670-v3",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap670-v3-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap673-extender",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap673-extender-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap673-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap673-v2",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap673-v2-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap683-ur-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap720-wall-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap720-we-ac-v1-2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap720-we-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap720-we-v1-2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15880,6 +17406,28 @@
         "format": "png"
       },
       {
+        "name": "eap723-v2-2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap725-outdoor-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap725-wall",
         "category": "wifi7-ap",
         "themes": [
@@ -15891,6 +17439,17 @@
         "format": "png"
       },
       {
+        "name": "eap725-wall-v2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "eap727-eu-1-0",
         "category": "Product 设备",
         "themes": [
@@ -15898,6 +17457,28 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap727-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap770-v2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -15923,7 +17504,62 @@
         "format": "png"
       },
       {
+        "name": "eap772-outdoor-v1-2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap772-v2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap772-v2-2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap772-v3",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "eap773",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap773-v2",
         "category": "wifi7-ap",
         "themes": [
           "light",
@@ -15941,6 +17577,28 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap775-outdoor-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap775-wall",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15966,6 +17624,28 @@
         "format": "png"
       },
       {
+        "name": "eap787-v1",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap787-v2",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "er",
         "category": "Product 设备",
         "themes": [
@@ -15973,6 +17653,182 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "er603wp-4g-outdoor-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er605-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er605-v2-3",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er605w",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er605w-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er701-5g-outdoor-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er701-5g-outdoor-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er703wp-4g-outdoor",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er703wp-4g-outdoor-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w-4g",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w-4g-v1-3",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w-4g-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w-4g-v2-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706w-v1-3",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er706wp-4g",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -15986,7 +17842,51 @@
         "format": "png"
       },
       {
+        "name": "er706wp-4g-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "er707-m2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er707-m2-v1-3",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7206-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7206-v2-3",
         "category": "gateway",
         "themes": [
           "light",
@@ -16007,7 +17907,73 @@
         "format": "png"
       },
       {
+        "name": "er7212pc",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7212pc-v-2-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7212pc-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7406",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7406-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "er7412-m2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "er7412-m2-v1-3",
         "category": "gateway",
         "themes": [
           "light",
@@ -16028,8 +17994,74 @@
         "format": "png"
       },
       {
+        "name": "er8411-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "er8411c-m2",
         "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es205g",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es205g-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es205g-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es205g-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es205gp",
+        "category": "switch",
         "themes": [
           "light",
           "dark"
@@ -16049,6 +18081,61 @@
         "format": "png"
       },
       {
+        "name": "es205gp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es205gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es206gp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es206gp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es206gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "es206x-m2-un-1-0",
         "category": "Product 设备",
         "themes": [
@@ -16056,6 +18143,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "es206x-m2-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -16069,6 +18167,336 @@
         "format": "png"
       },
       {
+        "name": "es206xpp-m2-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es208g",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es208g-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es208g-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es208g-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es208gp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es208gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210gmp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es210gmp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210gmp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210gmp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210gp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es210gp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es210gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210x-m2-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es210xpp-m2-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es216g",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es216g-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es220gmp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es220gmp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es220gmp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es220gp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es220gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es224g",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es224g-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es228gmp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es228gmp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es228gmp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "es228gp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "es228gp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "flex-bridge-5",
         "category": "Product 设备",
         "themes": [
@@ -16079,7 +18507,183 @@
         "format": "png"
       },
       {
+        "name": "flex-bridge-5-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-2-5g-poe-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-2-5g-poe-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-2-5g-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-2-5g-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-2-5g-v2-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-g-plus-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-g-plus-v2-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-gplus-v2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-max-10g-poe-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-max-10g-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-pro-2-5g-poe-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-pro-2-5g-poe-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-pro-2-5g-v1",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "fusion-pro-2-5g-v1-2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "g36",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "g36w-4g",
         "category": "gateway",
         "themes": [
           "light",
@@ -16122,6 +18726,17 @@
         "format": "png"
       },
       {
+        "name": "gateway-temp",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "harddisk",
         "category": "topo设备",
         "themes": [
@@ -16131,6 +18746,72 @@
         "width": 88,
         "height": 60,
         "format": "svg"
+      },
+      {
+        "name": "hd620",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "hd620-outdoor",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ies206g-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ies206gpp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ies208g-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ies210gpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
       },
       {
         "name": "imac",
@@ -16162,6 +18843,17 @@
         ],
         "width": 88,
         "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "internet-grey",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 88,
+        "height": 64,
         "format": "svg"
       },
       {
@@ -16208,6 +18900,28 @@
         "format": "svg"
       },
       {
+        "name": "link-disconnect",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
+        "name": "loop",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
         "name": "macbook",
         "category": "topo设备",
         "themes": [
@@ -16217,6 +18931,28 @@
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "main-ap",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
+        "name": "mlag",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 34,
+        "height": 14,
+        "format": "svg"
       },
       {
         "name": "multi-ap",
@@ -16257,6 +18993,17 @@
         "width": 40,
         "height": 40,
         "format": "svg"
+      },
+      {
+        "name": "n11-uk",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
       },
       {
         "name": "network",
@@ -16310,6 +19057,28 @@
         "format": "png"
       },
       {
+        "name": "oc300-v1-2",
+        "category": "controller",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "oc400-v1-2",
+        "category": "controller",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "onu-xn020-g3v",
         "category": "onu",
         "themes": [
@@ -16342,6 +19111,28 @@
         "format": "svg"
       },
       {
+        "name": "outdoor-new",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "outdoor-old",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "pad",
         "category": "topo设备",
         "themes": [
@@ -16351,6 +19142,39 @@
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "partial-disconnected",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
+        "name": "peer-link",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 13,
+        "height": 12,
+        "format": "svg"
+      },
+      {
+        "name": "poe",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
       },
       {
         "name": "router",
@@ -16364,6 +19188,358 @@
         "format": "svg"
       },
       {
+        "name": "s4500-16g2f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s4500-16gp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s4500-8g",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s4500-8ghp2f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s4500-8gp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s4500-8gp2f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-16xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-24f4xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-24gp4f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-24gp4xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-24mpp4xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-32xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-48gp4f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-48gp4xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-4xhpp2xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-8mhp2xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s5500-8xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-24g4xf",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-24gp4xf",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-24m4y",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-24mpp4y",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-48g6xf",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-48gp6xf",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-48m6y",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s6500-48mpp6y",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-24y4c",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-24y4c-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "s7500-26xf6y",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-32c",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-32c-v1",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-48xf4c",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "s7500-48y8c-v1",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "scanner",
         "category": "topo设备",
         "themes": [
@@ -16375,6 +19551,28 @@
         "format": "svg"
       },
       {
+        "name": "sector-bridge-5-v1",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sector-bridge-5-v1-topo",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sg2005p-pd-un-2-0",
         "category": "Product 设备",
         "themes": [
@@ -16382,6 +19580,61 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "sg2005p-pd-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2005p-pd-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2008",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2008-v4-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2008p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -16395,6 +19648,215 @@
         "format": "png"
       },
       {
+        "name": "sg2008p-v3-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2016p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2016p-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2206mp-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2210mp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2210mp-v5",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2210mp-v5-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2210p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2210p-v5-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2210xmp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2210xmp-m2-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2218",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2218-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2218p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2218p-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2218p-v2-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2428lp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2428lp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2428p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "sg2428p-un-5-40",
         "category": "Product 设备",
         "themes": [
@@ -16405,8 +19867,382 @@
         "format": "png"
       },
       {
+        "name": "sg2428p-v5-4",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg2452lp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg2452lp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3210",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3210-v3-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3210x-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3210x-m2-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3210xhp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3210xhp-m2-v3-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3218xp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3218xp-m2-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428-v2-4",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428-v3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428-v3-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428-v3-8",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428mp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428mp-v6-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428x",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428x-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428x-m2-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428x-v1-4",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428x-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xf-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sg3428xmp",
         "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xmp-v3-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xmpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xmpp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xmpp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xpp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3428xpp-m2-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3452",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3452-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3452p",
+        "category": "switch",
         "themes": [
           "light",
           "dark"
@@ -16426,6 +20262,270 @@
         "format": "png"
       },
       {
+        "name": "sg3452p-v3-4",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3452x",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3452x-v1-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3452xmpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3452xmpp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg3452xp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg3452xp-v2-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg5428x",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5428x-un-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg5428x-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg5428xf-un-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg5428xf-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5428xf-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg5428xmpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5428xmpp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5452x",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5452x-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5452xmpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg5452xmpp-v1-2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg6428x",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg6428x-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg6428xhp",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg6428xhp-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sg6428xhp-v1-20-topo",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sg6654x",
         "category": "switch-10g",
         "themes": [
@@ -16437,6 +20537,17 @@
         "format": "png"
       },
       {
+        "name": "sg6654x-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sg6654xhp",
         "category": "switch-10g",
         "themes": [
@@ -16445,6 +20556,39 @@
         ],
         "width": 352,
         "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg6654xhp-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sl2428p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sl2428p-v6-3",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -16500,6 +20644,28 @@
         "format": "png"
       },
       {
+        "name": "sx3008f",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx3008f-v2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sx3016f",
         "category": "switch-10g",
         "themes": [
@@ -16511,8 +20677,470 @@
         "format": "png"
       },
       {
+        "name": "sx3016f-v1-3",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sx3032f",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx3032f-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sx3206hpp",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx3832",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx3832-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "sx3832mpp",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx3832mpp-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "sx6632yf",
         "category": "switch-25g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx6632yf-v1-2",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "third-gateway",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 264,
+        "height": 249,
+        "format": "png"
+      },
+      {
+        "name": "tl-er7206",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-er8411",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2005p-pd",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2008",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2008p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2016p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg205e-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg205pe-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg208e-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg208pe-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg216e-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg220pe-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2210mp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2210p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2218p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg228pe-v1-6",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg2428p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3210",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3210xhp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3218xp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428mp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428mp-v2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428x",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428x-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428x-ups-v1",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428xf",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428xmp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3428xpp-m2",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3452",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3452p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sg3452x",
+        "category": "switch",
         "themes": [
           "light",
           "dark"
@@ -16532,6 +21160,83 @@
         "format": "png"
       },
       {
+        "name": "tl-sg3452xp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sl2428p",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sx3008f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sx3016f",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "tl-sx3206hpp",
+        "category": "switch",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "topo-block",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
+        "name": "topo-fiber",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 20,
+        "height": 20,
+        "format": "svg"
+      },
+      {
         "name": "tv",
         "category": "topo设备",
         "themes": [
@@ -16541,6 +21246,17 @@
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "upload",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 17,
+        "height": 16,
+        "format": "svg"
       },
       {
         "name": "usb",
@@ -16584,6 +21300,28 @@
         "format": "svg"
       },
       {
+        "name": "vigi-child-ipc",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "vigi-ipc-c385",
         "category": "vigi-ipc",
         "themes": [
@@ -16617,7 +21355,656 @@
         "format": "png"
       },
       {
+        "name": "vigi-ipc220i",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc230",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc230im",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc245",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc245zi",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc300hp",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc320i",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc330",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc340s",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc340w",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc3454g",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc345s",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc345zi",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc385",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc385pi",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc400hp",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc420i",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc430",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc440w",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc445s",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc445zi",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc485",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc485pi",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc540",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc5404g",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc540s",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc540v",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc540w",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc655i",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcb50",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipce320",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipce420",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcob5",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcob8",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcot5",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcot8",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcptz5425",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcs225",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcs325",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcs385dps",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcs425",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipcsp6030",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 121,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipct50",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 360,
+        "height": 360,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1004h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1004h4p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1008",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1008h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1008h8mp",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1008h8p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1016h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1104h4p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1108hw",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr1108w",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr2008h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "vigi-nvr2016h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr2016h16mp",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr2016h16p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr4016h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr4032",
         "category": "vigi-nvr",
         "themes": [
           "light",
@@ -16639,6 +22026,50 @@
         "format": "png"
       },
       {
+        "name": "vigi-nvro116p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvro16h8p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvro24h16p",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-sight-cast",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "vigi-solar",
         "category": "vigi-solar",
         "themes": [
@@ -16650,6 +22081,50 @@
         "format": "png"
       },
       {
+        "name": "vigi-solarsp18090",
+        "category": "vigi-solar",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-solarsp6020",
+        "category": "vigi-solar",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 360,
+        "height": 360,
+        "format": "png"
+      },
+      {
+        "name": "vigi-solarsp6030",
+        "category": "vigi-solar",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 121,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-solarsp9030",
+        "category": "vigi-solar",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "vrrp-3",
         "category": "topo设备",
         "themes": [
@@ -16657,6 +22132,50 @@
         ],
         "width": 88,
         "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "vrrp-three",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "vrrp-two",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "wave",
+        "category": "ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "wifi",
+        "category": "topo-icon",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 16,
+        "height": 16,
         "format": "svg"
       }
     ],
@@ -16674,6 +22193,17 @@
       {
         "name": "account",
         "category": "空状态_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "account-error",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -16701,6 +22231,17 @@
         ],
         "width": 160,
         "height": 120,
+        "format": "svg"
+      },
+      {
+        "name": "account-success",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
         "format": "svg"
       },
       {
@@ -16840,6 +22381,17 @@
         "format": "svg"
       },
       {
+        "name": "app-warning",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "auth-account-rate-limit",
         "category": "状态插图_300*160",
         "themes": [
@@ -16939,7 +22491,29 @@
         "format": "svg"
       },
       {
+        "name": "config-disable",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "config-security",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "config-warning",
         "category": "omada-6.4",
         "themes": [
           "light",
@@ -16983,6 +22557,61 @@
         "format": "svg"
       },
       {
+        "name": "dashboard-ap",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 33,
+        "height": 32,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-client",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 33,
+        "height": 32,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-gateway",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 32,
+        "height": 32,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-go-to",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 17,
+        "height": 16,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-guest",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 33,
+        "height": 32,
+        "format": "svg"
+      },
+      {
         "name": "dashboard-ipc",
         "category": "omada-6.4",
         "themes": [
@@ -17013,6 +22642,17 @@
         ],
         "width": 44,
         "height": 44,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-switch",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 33,
+        "height": 32,
         "format": "svg"
       },
       {
@@ -17147,6 +22787,17 @@
         "format": "svg"
       },
       {
+        "name": "email-normal",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "email-success",
         "category": "状态插图_300*160",
         "themes": [
@@ -17162,6 +22813,171 @@
         "category": "功能插图_300*160",
         "themes": [
           "light"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-ap",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-bridge",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-client",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-controller",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-data",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-device",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-gateway",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-license",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-search",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-sim-card",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-site",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-switch",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-usb",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-user",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "empty-wlan",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
         ],
         "width": 300,
         "height": 160,
@@ -17190,8 +23006,30 @@
         "format": "svg"
       },
       {
+        "name": "feedback-error",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 161,
+        "format": "svg"
+      },
+      {
         "name": "feedback-failed",
         "category": "状态插图_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "feedback-normal",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -17266,10 +23104,54 @@
         "format": "svg"
       },
       {
+        "name": "general-permission",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "guard-service-paused",
         "category": "general",
         "themes": [
           "light"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "hardware-add-cloud",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "hardware-add-device",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "hardware-error",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
         ],
         "width": 300,
         "height": 160,
@@ -17427,6 +23309,72 @@
         "format": "svg"
       },
       {
+        "name": "license-change",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "license-error",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "license-success",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "license-warning",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "map-error",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "map-normal",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "map-unavailable",
         "category": "状态插图_300*160",
         "themes": [
@@ -17486,6 +23434,17 @@
           "light"
         ],
         "width": 244,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "mode-extend",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
         "height": 160,
         "format": "svg"
       },
@@ -17803,8 +23762,74 @@
         "format": "svg"
       },
       {
+        "name": "password-expired",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "password-security-needed",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "password-success",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "password-warning",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "payment-error",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "payment-failed",
         "category": "状态插图_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "permission-denied",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -18178,6 +24203,16 @@
         "format": "png"
       },
       {
+        "name": "air-conditioner-compa",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "air-conditioner-companion",
         "category": "client-type",
         "themes": [
@@ -18185,6 +24220,16 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "air-conditioning-companion",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
         "format": "png"
       },
       {
@@ -18215,6 +24260,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "android",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
         "format": "png"
       },
       {
@@ -18301,6 +24357,16 @@
         "format": "png"
       },
       {
+        "name": "audio-player",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "audio-video",
         "category": "client-type",
         "themes": [
@@ -18308,6 +24374,26 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "audiovideo",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "av-receiver",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -18351,6 +24437,16 @@
         "format": "svg"
       },
       {
+        "name": "cable-box",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "camera",
         "category": "client-type",
         "themes": [
@@ -18364,11 +24460,22 @@
         "name": "camera-group",
         "category": "topo设备 dark",
         "themes": [
-          "dark"
+          "dark",
+          "light"
         ],
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "camera-group-bg",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
       },
       {
         "name": "car",
@@ -18495,10 +24602,31 @@
         "name": "client-group",
         "category": "topo设备 dark",
         "themes": [
-          "dark"
+          "dark",
+          "light"
         ],
         "width": 88,
         "height": 60,
+        "format": "png"
+      },
+      {
+        "name": "client-group-bg",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "clock",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -18510,6 +24638,16 @@
         "width": 40,
         "height": 40,
         "format": "svg"
+      },
+      {
+        "name": "combi-steam-oven",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
       },
       {
         "name": "combi-steam-oven-smart-kitchenware",
@@ -18588,6 +24726,16 @@
         "category": "topo设备 dark",
         "themes": [
           "dark",
+          "light"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
+      },
+      {
+        "name": "controller-bg",
+        "category": "omada-6.4",
+        "themes": [
           "light"
         ],
         "width": 88,
@@ -18765,6 +24913,26 @@
         "format": "png"
       },
       {
+        "name": "doorbell",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "ebook-reader",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "educational-device",
         "category": "client-type",
         "themes": [
@@ -18772,6 +24940,16 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "electric-pressure-cooker",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
         "format": "png"
       },
       {
@@ -18905,6 +25083,16 @@
         "format": "svg"
       },
       {
+        "name": "garage-door",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "gateway",
         "category": "clients",
         "themes": [
@@ -18934,6 +25122,17 @@
         "width": 40,
         "height": 40,
         "format": "svg"
+      },
+      {
+        "name": "generic",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
       },
       {
         "name": "group",
@@ -19018,6 +25217,16 @@
         "format": "png"
       },
       {
+        "name": "hvac",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "imac",
         "category": "clients",
         "themes": [
@@ -19087,6 +25296,17 @@
         "width": 88,
         "height": 60,
         "format": "svg"
+      },
+      {
+        "name": "ipad",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
       },
       {
         "name": "ipc",
@@ -19167,10 +25387,21 @@
         "name": "laptop",
         "category": "client-type",
         "themes": [
-          "light"
+          "light",
+          "dark"
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "light",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19235,6 +25466,16 @@
         "format": "png"
       },
       {
+        "name": "manager",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 32,
+        "height": 32,
+        "format": "png"
+      },
+      {
         "name": "massage-equipment",
         "category": "client-type",
         "themes": [
@@ -19255,6 +25496,16 @@
         "format": "svg"
       },
       {
+        "name": "mic",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "microphone-smart-microwave",
         "category": "client-type",
         "themes": [
@@ -19262,6 +25513,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "mobile",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19305,6 +25567,16 @@
         "format": "png"
       },
       {
+        "name": "mp3-player",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "music",
         "category": "client-type",
         "themes": [
@@ -19325,6 +25597,16 @@
         "format": "png"
       },
       {
+        "name": "network",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 208,
+        "height": 208,
+        "format": "png"
+      },
+      {
         "name": "network-device",
         "category": "client_大类别",
         "themes": [
@@ -19333,6 +25615,27 @@
         "width": 40,
         "height": 40,
         "format": "svg"
+      },
+      {
+        "name": "network-monitor",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "notebook",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
       },
       {
         "name": "nvr",
@@ -19357,6 +25660,17 @@
         "format": "svg"
       },
       {
+        "name": "office",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "office-pc",
         "category": "client_大类别",
         "themes": [
@@ -19364,6 +25678,17 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "omada-controller",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 160,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19406,6 +25731,17 @@
         ],
         "width": 88,
         "height": 60,
+        "format": "png"
+      },
+      {
+        "name": "pc",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19459,6 +25795,16 @@
         "format": "png"
       },
       {
+        "name": "photo-display",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "photos",
         "category": "client-type",
         "themes": [
@@ -19489,6 +25835,16 @@
         "format": "svg"
       },
       {
+        "name": "point-of-sale",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "pool-fitness",
         "category": "client-type",
         "themes": [
@@ -19516,6 +25872,16 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "printer",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19660,6 +26026,16 @@
         "format": "png"
       },
       {
+        "name": "scale",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "scale-smart-scale",
         "category": "client-type",
         "themes": [
@@ -19701,6 +26077,16 @@
         "format": "png"
       },
       {
+        "name": "sensor",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "sensor-smart-sensor",
         "category": "client-type",
         "themes": [
@@ -19731,6 +26117,16 @@
         "format": "png"
       },
       {
+        "name": "sleep-tech",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "slow-cooker",
         "category": "client-type",
         "themes": [
@@ -19751,6 +26147,16 @@
         "format": "png"
       },
       {
+        "name": "smart-appliance",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "smart-bed",
         "category": "client-type",
         "themes": [
@@ -19758,6 +26164,16 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "smart-cleaner",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -19871,6 +26287,16 @@
         "format": "png"
       },
       {
+        "name": "smart-fridge",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "smart-gadgets",
         "category": "client-type",
         "themes": [
@@ -19941,6 +26367,16 @@
         "format": "png"
       },
       {
+        "name": "smart-lock",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "smart-meter",
         "category": "client-type",
         "themes": [
@@ -19948,6 +26384,16 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "smart-plug",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -20001,6 +26447,37 @@
         "format": "png"
       },
       {
+        "name": "smart-washer",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "smart-watch",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "smarthome",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "smoke",
         "category": "client-type",
         "themes": [
@@ -20008,6 +26485,26 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "smoke-detector",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "solar",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -20029,6 +26526,16 @@
         "width": 40,
         "height": 40,
         "format": "svg"
+      },
+      {
+        "name": "speaker-amp",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
       },
       {
         "name": "sprinkler",
@@ -20103,6 +26610,17 @@
         "format": "svg"
       },
       {
+        "name": "tablet",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "tablet-tablet",
         "category": "client-type",
         "themes": [
@@ -20123,6 +26641,17 @@
         "format": "png"
       },
       {
+        "name": "television",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "thermostat",
         "category": "client-type",
         "themes": [
@@ -20130,6 +26659,26 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "third-gateway",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "touch-panel",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -20163,6 +26712,27 @@
         "width": 88,
         "height": 60,
         "format": "png"
+      },
+      {
+        "name": "unknown",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "unknown-bg",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 88,
+        "height": 60,
+        "format": "svg"
       },
       {
         "name": "usb",
@@ -20226,6 +26796,16 @@
         "format": "png"
       },
       {
+        "name": "voip",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "wall-mounted-gas-stove",
         "category": "client-type",
         "themes": [
@@ -20266,6 +26846,16 @@
         "format": "png"
       },
       {
+        "name": "water-purifier",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 160,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "water-purifier-dispenser",
         "category": "client-type",
         "themes": [
@@ -20276,10 +26866,21 @@
         "format": "png"
       },
       {
+        "name": "water-sensor",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
         "name": "wearable",
         "category": "client_大类别",
         "themes": [
-          "light"
+          "light",
+          "dark"
         ],
         "width": 40,
         "height": 40,
@@ -20293,6 +26894,26 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "weather-station",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
+        "format": "png"
+      },
+      {
+        "name": "wi-fi-extender",
+        "category": "omada-6.4",
+        "themes": [
+          "light"
+        ],
+        "width": 161,
+        "height": 160,
         "format": "png"
       },
       {
@@ -20887,14 +27508,16 @@
     },
     {
       "id": "topology-map",
-      "title": "Interactive Topology & Floorplan Map",
-      "summary": "Zoomable network hierarchy canvas with device status badges, link speeds, and layer filter toggles.",
+      "title": "Interactive Declarative Topology & WebGL2 Traffic Flow",
+      "summary": "Zoomable hierarchical + overlay network topology canvas supporting declarative YAML/JSON seeds, WebGL2 SDF particle traffic flows, 4 color palettes, MC-LAG double-lines, STP-blocked rings, and Omada Hardware vs Generic Symbols.",
       "components": [
         "STopologyCanvas",
         "SCard",
         "SDeviceIcon",
         "SSelect",
-        "STag"
+        "STag",
+        "ENTERPRISE_HA_TOPOLOGY_SEED",
+        "TOPOLOGY_TRAFFIC_PALETTES"
       ]
     },
     {

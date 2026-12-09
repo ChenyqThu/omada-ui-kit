@@ -668,6 +668,7 @@ export const FeedbackOverlaysSection: React.FC = () => {
         open={infoIllustrationOpen}
         size="centered"
         illustration="email-success"
+        animated
         title="Invitation Sent to Site Administrators"
         description="Administrators will receive a secure activation link valid for 24 hours."
         okText="Done"

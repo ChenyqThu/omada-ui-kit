@@ -247,8 +247,14 @@ export default function Demo() {
       {/* Table */}
       <SCard title="AP List" subtitle="默认按健康分升序（问题优先）" padding="none">
         <div className="flex flex-wrap items-center gap-3 px-5 py-3">
-          <SSearchInput placeholder="搜索名称 / IP / 型号" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <SSearchInput
+            aria-label="Search APs by name, IP, or model"
+            placeholder="搜索名称 / IP / 型号"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <SSelect
+            aria-label="Filter by band"
             style={{ width: 160 }}
             value={band}
             onChange={(v) => setBand(v as string)}
@@ -260,6 +266,7 @@ export default function Demo() {
             ]}
           />
           <SSelect
+            aria-label="Filter by health level"
             style={{ width: 160 }}
             value={levelFilter}
             onChange={(v) => setLevelFilter(v as HealthLevel | 'all')}

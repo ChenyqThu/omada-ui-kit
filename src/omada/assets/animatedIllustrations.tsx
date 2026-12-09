@@ -1,16 +1,45 @@
 import React, { useId } from 'react';
+import { OMADA_ILLUSTRATIONS, type OmadaIllustrationName } from './assetsManifest';
+import { EMPTY_SVG_RECIPES } from './animated/recipesEmpty';
+import { FEATURE_SETTINGS_SVG_RECIPES } from './animated/recipesFeatureSettings';
+import { GENERAL_LICENSE_SVG_RECIPES } from './animated/recipesGeneralLicense';
+import { STATUS_SVG_RECIPES } from './animated/recipesStatus';
+import { TOOLS_64_WLAN_SVG_RECIPES } from './animated/recipesTools64Wlan';
+import {
+  SvgMotionIllustration,
+  hasRawIllustrationSvg,
+  type SvgMotionRecipe,
+} from './animated/svgMotionEngine';
 
-/**
- * Slugs in `OMADA_ILLUSTRATIONS` with built-in Light/Dark semantic vector micro-animations
- * (`<SIllustration animated />`).
- */
-export const OMADA_ANIMATED_ILLUSTRATIONS = [
+const FLAGSHIP_ANIMATED_SLUGS = new Set<string>([
   'speed-test',
   'deep-packet-inspection',
   'intellirecover-64',
-] as const;
+]);
 
-export type OmadaAnimatedIllustrationName = (typeof OMADA_ANIMATED_ILLUSTRATIONS)[number];
+const CURATED_SVG_RECIPES: Record<string, SvgMotionRecipe> = {
+  ...TOOLS_64_WLAN_SVG_RECIPES,
+  ...STATUS_SVG_RECIPES,
+  ...EMPTY_SVG_RECIPES,
+  ...FEATURE_SETTINGS_SVG_RECIPES,
+  ...GENERAL_LICENSE_SVG_RECIPES,
+};
+
+/**
+ * All SVG slugs in `OMADA_ILLUSTRATIONS` with built-in Light/Dark semantic vector micro-animations
+ * (`<SIllustration animated />`). Raster PNG entries are intentionally excluded.
+ */
+export const OMADA_ANIMATED_ILLUSTRATIONS: readonly string[] = Array.from(
+  new Set(
+    OMADA_ILLUSTRATIONS.filter(
+      (entry) =>
+        entry.format === 'svg' &&
+        (FLAGSHIP_ANIMATED_SLUGS.has(entry.name) || hasRawIllustrationSvg(entry.name)),
+    ).map((entry) => entry.name),
+  ),
+);
+
+export type OmadaAnimatedIllustrationName = OmadaIllustrationName;
 
 const ANIMATED_SET = new Set<string>(OMADA_ANIMATED_ILLUSTRATIONS);
 
@@ -641,6 +670,22 @@ export const AnimatedOmadaIllustration: React.FC<AnimatedOmadaIllustrationProps>
           isDark={isDark}
           motionActive={motionActive}
           svgProps={svgProps}
+        />
+      );
+    default:
+      return (
+        <SvgMotionIllustration
+          name={name}
+          targetTheme={targetTheme}
+          motionActive={motionActive}
+          recipe={CURATED_SVG_RECIPES[name]}
+          width={width}
+          height={height}
+          intrinsicWidth={intrinsicWidth}
+          intrinsicHeight={intrinsicHeight}
+          alt={alt}
+          className={className}
+          style={style}
         />
       );
   }

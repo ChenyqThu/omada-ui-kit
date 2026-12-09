@@ -688,7 +688,7 @@ export const SiteDashboardPage: React.FC<SiteDashboardPageProps> = ({
                 </button>
               </div>
               <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
-                <SIllustration name="no-data" width={142} alt="No Pending Alerts" />
+                <SIllustration name="no-data" width={142} animated alt="No Pending Alerts" />
                 <span className="mt-1 text-[13px] text-[var(--omada-text-tertiary)]">
                   No Pending Alerts.
                 </span>

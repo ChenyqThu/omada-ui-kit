@@ -9,6 +9,7 @@ import * as chartsEntry from '../lib/charts';
 import * as coreEntry from '../lib/core';
 import * as emulatorEntry from '../lib/emulator';
 import * as scenesEntry from '../lib/scenes';
+import * as standaloneEntry from '../lib/standalone';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..', '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -74,6 +75,20 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(chartsEntry.SChannelUtilization).toBeDefined();
 
     expect(emulatorEntry.STopologyCanvas).toBeDefined();
+    expect(emulatorEntry.DEFAULT_TOPOLOGY_DISPLAY_OPTIONS).toBeDefined();
+    expect(emulatorEntry.DEFAULT_TOPOLOGY_TREE).toBeDefined();
+    expect(emulatorEntry.ENTERPRISE_HA_TOPOLOGY_SEED).toBeDefined();
+    expect(emulatorEntry.ENTERPRISE_HA_TOPOLOGY_YAML).toBeDefined();
+    expect(emulatorEntry.TOPOLOGY_TRAFFIC_PALETTES).toBeDefined();
+    expect(emulatorEntry.parseTopologySeed).toBeDefined();
+    expect(emulatorEntry.normalizeTopologyGraph).toBeDefined();
+    expect(emulatorEntry.treeToTopologyGraph).toBeDefined();
+    expect(emulatorEntry.computeTopologyLayout).toBeDefined();
+    expect(emulatorEntry.buildLinkPath).toBeDefined();
+    expect(emulatorEntry.buildOverlayRoute).toBeDefined();
+    expect(emulatorEntry.nudgeOverlayPillsFromZoneHeaders).toBeDefined();
+    expect(emulatorEntry.decomposePath).toBeDefined();
+    expect(emulatorEntry.stripWidthForMbps).toBeDefined();
     expect(emulatorEntry.SAclRuleBuilder).toBeDefined();
     expect(emulatorEntry.SSettingsPageShell).toBeDefined();
     expect(emulatorEntry.STerminalConsole).toBeDefined();
@@ -96,15 +111,39 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
 
     expect(assetsEntry.SIcon).toBeDefined();
     expect(assetsEntry.SProductImage).toBeDefined();
+    expect(assetsEntry.hasOmadaProductImage).toBeDefined();
     expect(assetsEntry.SIllustration).toBeDefined();
     expect(assetsEntry.hasAnimatedOmadaIllustration).toBeDefined();
-    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).toEqual([
-      'speed-test',
-      'deep-packet-inspection',
-      'intellirecover-64',
-    ]);
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).toContain('speed-test');
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).toContain('deep-packet-inspection');
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).toContain('intellirecover-64');
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(169);
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).not.toContain('firmware-upgrade');
     expect(assetsEntry.SClientIcon).toBeDefined();
     expect(assetsEntry.SBrandAsset).toBeDefined();
+    expect(assetsEntry.GENERIC_TOPOLOGY_ICON_NAMES).toHaveLength(18);
+    expect(assetsEntry.OMADA_ASSET_CDN_BASE).toBe('https://assets.omada.ink');
+    expect(Object.keys(assetsEntry.OMADA_GENERIC_TOPOLOGY_ICONS)).toHaveLength(18);
+    expect(assetsEntry.getGenericTopologyIconMeta).toBeDefined();
+    expect(assetsEntry.getGenericTopologyIconSvg).toBeDefined();
+    expect(assetsEntry.getGenericTopologyIconUrl).toBeDefined();
+    expect(assetsEntry.resolveOmadaOnlineModelUrl).toBeDefined();
+    expect(assetsEntry.resolveOmadaProductSlug).toBeDefined();
+
+    // Standalone entrypoint re-exports topology engine & asset helpers
+    expect(standaloneEntry.render).toBeDefined();
+    expect(standaloneEntry.STopologyCanvas).toBeDefined();
+    expect(standaloneEntry.ENTERPRISE_HA_TOPOLOGY_SEED).toBeDefined();
+    expect(standaloneEntry.ENTERPRISE_HA_TOPOLOGY_YAML).toBeDefined();
+    expect(standaloneEntry.parseTopologySeed).toBeDefined();
+    expect(standaloneEntry.normalizeTopologyGraph).toBeDefined();
+    expect(standaloneEntry.computeTopologyLayout).toBeDefined();
+    expect(standaloneEntry.decomposePath).toBeDefined();
+    expect(standaloneEntry.stripWidthForMbps).toBeDefined();
+    expect(standaloneEntry.OMADA_GENERIC_TOPOLOGY_ICONS).toBeDefined();
+    expect(standaloneEntry.resolveOmadaProductSlug).toBeDefined();
+    expect(standaloneEntry.resolveOmadaOnlineModelUrl).toBeDefined();
+    expect(standaloneEntry.OMADA_ANIMATED_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(169);
 
     expect(agentEntry.OmadaAgentProvider).toBeDefined();
     expect(agentEntry.useOmadaAgent).toBeDefined();

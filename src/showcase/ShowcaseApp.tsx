@@ -17,7 +17,16 @@ import {
   Server,
   SlidersHorizontal,
 } from 'lucide-react';
-import { SAppShell, useOmadaFeedback, type SNavGroup } from '@/omada';
+import {
+  OMADA_BRAND_ASSETS,
+  OMADA_CLIENTS,
+  OMADA_ICONS,
+  OMADA_ILLUSTRATIONS,
+  OMADA_PRODUCTS,
+  SAppShell,
+  useOmadaFeedback,
+  type SNavGroup,
+} from '@/omada';
 import { BlocksSection } from './sections/BlocksSection';
 
 const AgentSkillSection = React.lazy(() =>
@@ -116,6 +125,14 @@ function parseShowcaseSubroute(): ShowcaseRoute {
   return 'blocks';
 }
 
+const TOTAL_SHOWCASE_ASSETS = (
+  OMADA_ICONS.length +
+  OMADA_ILLUSTRATIONS.length +
+  OMADA_CLIENTS.length +
+  OMADA_PRODUCTS.length +
+  OMADA_BRAND_ASSETS.length
+).toLocaleString();
+
 const NAV_GROUPS: SNavGroup[] = [
   {
     key: 'getting-started',
@@ -137,7 +154,7 @@ const NAV_GROUPS: SNavGroup[] = [
         key: 'blocks',
         label: 'Blocks',
         icon: <Blocks size={16} />,
-        badge: '10',
+        badge: '11',
       },
       {
         key: 'scenes',
@@ -149,7 +166,7 @@ const NAV_GROUPS: SNavGroup[] = [
         key: 'templates',
         label: 'Page Templates',
         icon: <FileCode2 size={16} />,
-        badge: '5',
+        badge: '6',
       },
       {
         key: 'devices-demo',
@@ -172,7 +189,7 @@ const NAV_GROUPS: SNavGroup[] = [
         key: 'assets',
         label: 'Icons & Assets',
         icon: <Images size={16} />,
-        badge: '1,059',
+        badge: TOTAL_SHOWCASE_ASSETS,
       },
       {
         key: 'nav-shell',

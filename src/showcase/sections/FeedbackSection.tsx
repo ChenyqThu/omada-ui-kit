@@ -187,6 +187,7 @@ export const FeedbackSection: React.FC = () => {
         </SCard>
 
         <SEmpty
+          animated
           title="No Rogue Access Points Detected"
           description="Wireless IDS/IPS continuously scans 2.4 GHz, 5 GHz, and 6 GHz channels."
           action={

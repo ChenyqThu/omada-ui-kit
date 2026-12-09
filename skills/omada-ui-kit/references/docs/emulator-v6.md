@@ -2,6 +2,18 @@
 
 Topology canvas, AI Incident attribution (`SIncidentCard`), IntelliRecover PoE self-healing (`SIntelliRecoverPanel`), AI WLAN RF optimization (`SAiRfChannelPlanCard`), GPON/XGS-PON OLT DDM optical overview (`SOltPonOverview`), VIGI surveillance convergence (`SVigiConvergenceStrip`), ACL rule builder, settings shells, CLI terminal, AP distribution ruler, and port graphics.
 
+### `buildLinkPath` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Orthogonal rounded elbow SVG path builder (`r = 5`, `M -> L -> Q -> L`). Produces a single unified route with exact pill anchor coordinates.
+
+### `buildOverlayRoute` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Geometry-aware overlay router for STP-blocked, HA-sync, and cross-tier peer arcs.
+
+### `computeTopologyLayout` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Computes deterministic tidy hierarchical positions, orthogonal rounded link paths, collapsible subtree hubs, and initial zone boxes for a normalized topology graph.
+
+### `decomposePath` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Decomposes an `M/L/Q` orthogonal SVG path into rectilinear SDF flow segments, reading adjacent `Q` control points `(qx, qy)` (`zeroBetweenQ`-compatible) and assigning `squareCorners: [TL, TR, BL, BR]` so 90° elbows have zero overlap/moiré.
+
 ### `LagGlyph` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
 Link Aggregation (LAG) stacked-port badge glyph.
 
@@ -9,6 +21,15 @@ Link Aggregation (LAG) stacked-port badge glyph.
 | :--- | :--- | :---: | :--- |
 | `className` | `string` | No |  |
 | `size` | `number` | No |  |
+
+### `normalizeTopologyGraph` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Normalizes a `TopologyGraphSeed`, `TopologyNodeData` tree, or JSON/YAML seed string into a rank-ordered BFS spanning forest plus overlay edges.
+
+### `nudgeOverlayPillsFromZoneHeaders` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Keeps vertical overlay link pills (such as STP Blocked in horizontal layout) clear of zone header labels and dashed borders.
+
+### `parseTopologySeed` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Parses a declarative topology seed from an object, JSON string, or YAML string (`schemaVersion: 1`).
 
 ### `PortBadgeTile` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
 Single physical port square tile used in port graphics, connection rows, and port tables.
@@ -331,22 +352,41 @@ Reusable Omada v6.3 split diagnostic terminal console featuring: - Header bar wi
 | `title` | `React.ReactNode` | No | Section title on the left of the header bar (e.g. `'Device Output'` or `'Sessions'`). |
 
 ### `STopologyCanvas` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
-Interactive Omada v6.3 Network Topology Canvas (`Dashboard -> Topology`). Renders hierarchical Gateway -> Switch -> AP -> Client connections with curved Bezier edges, port/speed badges, green collapsible subtree hubs, search/health dimming, horizontal/vertical layout toggle, zoom/pan, and node click-to-inspect callbacks.
+Interactive Omada v6.4 Network Topology Canvas (`Dashboard -> Topology`). Supports both legacy `TopologyNodeData` trees and declarative JSON/YAML `graph` seeds (`schemaVersion: 1`), deterministic tidy layout with orthogonal rounded SVG links, cased double-line MC-LAG trunks, DOM-fitted zones, dual-mode Omada/Generic icons, and a WebGL2 Instanced SDF micro-packet traffic flow engine (+ HiDPI Canvas 2D fallback).
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Deterministic agent control ID registered via `useOmadaAgentControl`. |
 | `className` | `string` | No |  |
+| `defaultIconMode` | `TopologyIconMode` | No | Initial uncontrolled icon rendering mode. |
+| `defaultShowTrafficFlow` | `boolean` | No | Initial uncontrolled traffic flow toggle (defaults to `true` when links carry traffic). |
+| `defaultTrafficPalette` | `TopologyTrafficPalette` | No | Initial uncontrolled SDF traffic palette preset. |
 | `displayOptions` | `Partial<TopologyDisplayOptions>` | No | Display toggles controlled from top-bar Display popover. |
+| `graph` | `TopologyGraphSeed \| string` | No | Declarative graph seed object, JSON string, or YAML string (`schemaVersion: 1`). |
 | `healthFilter` | `TopologyHealthFilter` | No | Optional health bucket highlight filter. |
-| `height` | `number \| string` | No | Height of canvas container (defaults to `580`). |
+| `height` | `number \| string` | No | Height of canvas container (defaults to `576`). |
+| `iconMode` | `TopologyIconMode` | No | Controlled icon rendering mode (`'auto' \| 'omada' \| 'generic'`). |
 | `layout` | `TopologyLayoutMode` | No | Layout orientation (`'horizontal'` left-to-right or `'vertical'` top-to-bottom). |
 | `networkFilter` | `string` | No | Optional network filter value (`'all'` shows all). |
+| `onIconModeChange` | `(mode: TopologyIconMode) => void` | No | Invoked when icon rendering mode changes. |
 | `onLayoutChange` | `(layout: TopologyLayoutMode) => void` | No | Invoked when user toggles layout mode via bottom-left control. |
 | `onOpenDeviceByName` | `(deviceName: string) => void` | No | Invoked when a device node is clicked (opens DevicePropertiesDrawer). |
+| `onSelectLink` | `(link: NormalizedTopologyLink) => void` | No | Invoked when any link or link pill is clicked. |
 | `onSelectNode` | `(node: TopologyNodeData) => void` | No | Invoked when any node (device, client, controller, internet) is clicked. |
+| `onShowTrafficFlowChange` | `(enabled: boolean) => void` | No | Invoked when traffic flow visibility changes. |
+| `onTrafficPaletteChange` | `(palette: TopologyTrafficPalette) => void` | No | Invoked when traffic palette preset changes. |
 | `root` | `TopologyNodeData` | No | Root topology tree node (defaults to Headquarters Building hierarchy). |
 | `searchQuery` | `string` | No | Filter query matched against node name, IP, model, or MAC. |
+| `selectedId` | `string \| null` | No | Controlled selected node or link ID. |
+| `showFooterTelemetry` | `boolean` | No | Show bottom traffic palette legend & aggregate telemetry bar (defaults to `true` in `graph` mode). |
+| `showInspector` | `boolean` | No | Show embedded selection inspector overlay (defaults to `true` in `graph` mode). |
+| `showTrafficFlow` | `boolean` | No | Controlled WebGL2 SDF traffic particle flow toggle. |
 | `ssidFilter` | `string` | No | Optional SSID filter value (`'all'` shows all). |
+| `trafficPalette` | `TopologyTrafficPalette` | No | Controlled SDF traffic color palette preset. |
+| `trafficTimeSec` | `number` | No | Deterministic simulation clock in seconds (`distance = trafficTimeSec * 28.8`). |
+
+### `stripWidthForMbps` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Maps total throughput (Mbps) to exact multiples of the 4.0px SDF particle pitch: `<= 0 -> 0`, `< 10 -> 8`, `10..5000 -> 12`, `> 5000 -> 16`.
 
 ### `SVigiConvergenceStrip` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
 Omada Controller v6.4 Unified Network + VIGI Surveillance Convergence Strip (`ipc_settings` / `nvr_settings`). Summarizes IPC/NVR online health, Surveillance VLAN, 802.3x Flow Control, PoE Extend ports, Port Isolation for IPCs toggle, and Omada Guard VMS launch actions.
@@ -370,3 +410,6 @@ Omada Controller v6.4 Unified Network + VIGI Surveillance Convergence Strip (`ip
 | `style` | `React.CSSProperties` | No |  |
 | `surveillanceVlan` | `number` | No | Dedicated surveillance VLAN ID (e.g. `40`). |
 | `title` | `React.ReactNode` | No | Header title (defaults to `'Omada Guard · Surveillance Convergence'`). |
+
+### `treeToTopologyGraph` (`helper` · `@chenyqthu/omada-ui-kit/emulator`)
+Converts a legacy `TopologyNodeData` hierarchy into a declarative `TopologyGraphSeed`.

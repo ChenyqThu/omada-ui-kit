@@ -775,7 +775,6 @@ const TopologyContent: React.FC = () => {
                 variant="secondary"
                 size="small"
                 icon={<SIcon name={panelCollapsed ? 'arrow-right' : 'arrow-left'} size={12} />}
-                aria-label={panelCollapsed ? 'Expand topology sidebar' : 'Collapse topology sidebar'}
                 onClick={() => setPanelCollapsed((c) => !c)}
               >
                 {panelCollapsed ? 'Show Controls' : 'Hide Controls'}

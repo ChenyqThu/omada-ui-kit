@@ -85,7 +85,7 @@ Deterministic Omada Controller v6.4 Site Health Hero Dashboard scene for `omada-
 | `withShell` | `boolean` | No | When `true` (default), renders inside `<SEmulatorShell>` with proper `<\|\|` quick-drawer clearance. Set `false` for bare canvas/card macro crops. |
 
 ### `TopologyBlastRadiusScene` (`component` · `@chenyqthu/omada-ui-kit/scenes`)
-Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene. Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges and anomaly callouts.
+Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene. Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges, frame-scrubbable SDF traffic flows, and anomaly callouts.
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
@@ -96,8 +96,11 @@ Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolati
 | `focusRegion` | `string` | No | Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots. |
 | `layout` | `TopologyLayoutMode` | No | Horizontal or vertical tree orientation. |
 | `selectedNodeId` | `string` | No | Currently selected node ID shown in the bottom telemetry callout card. |
+| `showTrafficFlow` | `boolean` | No | Enable or disable WebGL2 SDF particle traffic flows (defaults to `true`). |
 | `siteName` | `string` | No | Displayed site name in `<SEmulatorShell>` when `withShell={true}`. |
 | `style` | `React.CSSProperties` | No |  |
+| `trafficPalette` | `TopologySceneTrafficPalette` | No | Active traffic flow color preset. |
+| `trafficTimeSec` | `number` | No | Deterministic particle displacement time in seconds for frame-scrubbed reels. |
 | `withShell` | `boolean` | No | When `true` (default), renders inside `<SEmulatorShell>` with proper `<\|\|` quick-drawer clearance. Set `false` for bare canvas/card macro crops. |
 
 ### `VigiOpenApiEcosystemScene` (`component` · `@chenyqthu/omada-ui-kit/scenes`)
