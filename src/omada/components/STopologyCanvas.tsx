@@ -1,42 +1,98 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Popover } from 'antd';
+import { useOmadaAgentControl } from '../agent';
 import { SClientIcon } from '../assets/SClientIcon';
 import { SIcon } from '../assets/SIcon';
 import { SProductImage } from '../assets/SProductImage';
-import type { OmadaClientIconName, OmadaProductName } from '../assets/assetsManifest';
+import { useControllableState } from '../behaviors/useControllableState';
+import { useOmadaTheme } from '../theme/OmadaProvider';
+import {
+  ENTERPRISE_HA_TOPOLOGY_SEED,
+  ENTERPRISE_HA_TOPOLOGY_YAML,
+} from './topology/enterpriseTopologyPreset';
+import {
+  GenericTopologyIcon,
+  buildLinkPath,
+  buildOverlayRoute,
+  computeTopologyLayout,
+  nudgeOverlayPillsFromZoneHeaders,
+  syncZoneBoxesFromDom,
+} from './topology/topologyLayout';
+import {
+  normalizeTopologyGraph,
+  parseTopologySeed,
+  treeToTopologyGraph,
+} from './topology/topologySeedParser';
+import {
+  TOPOLOGY_TRAFFIC_PALETTES,
+  TRAFFIC_FLOW_SPEED_PX_PER_SEC,
+  createTrafficRenderer,
+  decomposePath,
+  formatRate,
+  hashString01,
+  resolvePaletteColors,
+  stripWidthForMbps,
+  type TrafficRendererHandle,
+} from './topology/topologyTrafficRenderer';
+import type {
+  FlowSegment,
+  NormalizedTopologyGraph,
+  NormalizedTopologyLink,
+  NormalizedTopologyNode,
+  PositionedTopologyZone,
+  TopologyDisplayOptions,
+  TopologyGraphSeed,
+  TopologyHealthFilter,
+  TopologyIconMode,
+  TopologyLayoutBounds,
+  TopologyLayoutMode,
+  TopologyLinkMedium,
+  TopologyNodeData,
+  TopologySelection,
+  TopologyTrafficInfo,
+  TopologyTrafficPalette,
+} from './topology/topologyTypes';
 
-export type TopologyLayoutMode = 'horizontal' | 'vertical';
-export type TopologyHealthFilter = 'good' | 'fair' | 'poor' | 'no-data' | null;
+export {
+  ENTERPRISE_HA_TOPOLOGY_SEED,
+  ENTERPRISE_HA_TOPOLOGY_YAML,
+  TOPOLOGY_TRAFFIC_PALETTES,
+  buildLinkPath,
+  buildOverlayRoute,
+  computeTopologyLayout,
+  decomposePath,
+  normalizeTopologyGraph,
+  nudgeOverlayPillsFromZoneHeaders,
+  parseTopologySeed,
+  stripWidthForMbps,
+  treeToTopologyGraph,
+};
 
-export interface TopologyNodeData {
-  id: string;
-  name: string;
-  kind: 'internet' | 'device' | 'client' | 'controller';
-  category?: 'gateway' | 'switch' | 'ap' | 'olt';
-  productSlug?: OmadaProductName;
-  clientIcon?: OmadaClientIconName;
-  status: 'connected' | 'disconnected' | 'pending';
-  healthBucket?: 'good' | 'fair' | 'poor' | 'no-data';
-  statusDotTone?: 'good' | 'poor' | 'no-data';
-  ip?: string;
-  mac?: string;
-  model?: string;
-  network?: string;
-  ssid?: string;
-  portLabel?: string;
-  speedLabel?: string;
-  linkDashed?: boolean;
-  showLinkAlertBadge?: boolean;
-  collapsible?: boolean;
-  children?: TopologyNodeData[];
-}
-
-export interface TopologyDisplayOptions {
-  showLinkLabels: boolean;
-  showClients: boolean;
-  showController: boolean;
-  showHealthStatus: boolean;
-}
+export type {
+  FlowSegment,
+  NormalizedTopologyGraph,
+  NormalizedTopologyLink,
+  NormalizedTopologyNode,
+  PositionedTopologyZone,
+  TopologyDisplayOptions,
+  TopologyGraphSeed,
+  TopologyHealthFilter,
+  TopologyIconMode,
+  TopologyLayoutMode,
+  TopologyLinkMedium,
+  TopologyNodeData,
+  TopologySelection,
+  TopologyTrafficInfo,
+  TopologyTrafficPalette,
+};
 
 export const DEFAULT_TOPOLOGY_DISPLAY_OPTIONS: TopologyDisplayOptions = {
   showLinkLabels: true,
@@ -266,6 +322,8 @@ export const DEFAULT_TOPOLOGY_TREE: TopologyNodeData = {
 export interface STopologyCanvasProps {
   /** Root topology tree node (defaults to Headquarters Building hierarchy). */
   root?: TopologyNodeData;
+  /** Declarative graph seed object, JSON string, or YAML string (`schemaVersion: 1`). */
+  graph?: TopologyGraphSeed | string;
   /** Layout orientation (`'horizontal'` left-to-right or `'vertical'` top-to-bottom). */
   layout?: TopologyLayoutMode;
   /** Invoked when user toggles layout mode via bottom-left control. */
@@ -280,352 +338,193 @@ export interface STopologyCanvasProps {
   ssidFilter?: string;
   /** Display toggles controlled from top-bar Display popover. */
   displayOptions?: Partial<TopologyDisplayOptions>;
+  /** Controlled WebGL2 SDF traffic particle flow toggle. */
+  showTrafficFlow?: boolean;
+  /** Initial uncontrolled traffic flow toggle (defaults to `true` when links carry traffic). */
+  defaultShowTrafficFlow?: boolean;
+  /** Invoked when traffic flow visibility changes. */
+  onShowTrafficFlowChange?: (enabled: boolean) => void;
+  /** Controlled SDF traffic color palette preset. */
+  trafficPalette?: TopologyTrafficPalette;
+  /** Initial uncontrolled SDF traffic palette preset. */
+  defaultTrafficPalette?: TopologyTrafficPalette;
+  /** Invoked when traffic palette preset changes. */
+  onTrafficPaletteChange?: (palette: TopologyTrafficPalette) => void;
+  /** Controlled icon rendering mode (`'auto' | 'omada' | 'generic'`). */
+  iconMode?: TopologyIconMode;
+  /** Initial uncontrolled icon rendering mode. */
+  defaultIconMode?: TopologyIconMode;
+  /** Invoked when icon rendering mode changes. */
+  onIconModeChange?: (mode: TopologyIconMode) => void;
+  /** Deterministic simulation clock in seconds (`distance = trafficTimeSec * 28.8`). */
+  trafficTimeSec?: number;
+  /** Controlled selected node or link ID. */
+  selectedId?: string | null;
   /** Invoked when a device node is clicked (opens DevicePropertiesDrawer). */
   onOpenDeviceByName?: (deviceName: string) => void;
   /** Invoked when any node (device, client, controller, internet) is clicked. */
   onSelectNode?: (node: TopologyNodeData) => void;
-  /** Height of canvas container (defaults to `580`). */
+  /** Invoked when any link or link pill is clicked. */
+  onSelectLink?: (link: NormalizedTopologyLink) => void;
+  /** Show embedded selection inspector overlay (defaults to `true` in `graph` mode). */
+  showInspector?: boolean;
+  /** Show bottom traffic palette legend & aggregate telemetry bar (defaults to `true` in `graph` mode). */
+  showFooterTelemetry?: boolean;
+  /** Deterministic agent control ID registered via `useOmadaAgentControl`. */
+  agentId?: string;
+  /** Height of canvas container (defaults to `576`). */
   height?: number | string;
   className?: string;
 }
 
-interface PositionedNode {
-  node: TopologyNodeData;
-  x: number;
-  y: number;
-  depth: number;
-  hasVisibleChildren: boolean;
-  isCollapsed: boolean;
-  hiddenChildCount: number;
-  hubX?: number;
-  hubY?: number;
+function getStatusDotColor(node: NormalizedTopologyNode): string {
+  if (node.statusDotTone === 'good') return 'var(--omada-brand-hover)';
+  if (node.statusDotTone === 'poor') return 'var(--omada-color-error)';
+  if (node.statusDotTone === 'no-data') return 'var(--omada-border-strong)';
+  if (node.status === 'connected') return 'var(--omada-brand-hover)';
+  if (node.status === 'warning') return 'var(--omada-color-warning)';
+  if (node.status === 'disconnected' || node.status === 'error') {
+    return 'var(--omada-color-error)';
+  }
+  return 'var(--omada-border-strong)';
 }
 
-interface PositionedEdge {
-  id: string;
-  fromX: number;
-  fromY: number;
-  toX: number;
-  toY: number;
-  dashed: boolean;
-  portLabel?: string;
-  speedLabel?: string;
-  childX: number;
-  childY: number;
-}
-
-function filterTreeByVisibility(
-  node: TopologyNodeData,
+function filterGraphByVisibility(
+  graph: NormalizedTopologyGraph,
   opts: TopologyDisplayOptions,
-): TopologyNodeData | null {
-  if (!opts.showClients && node.kind === 'client') return null;
-  if (!opts.showController && node.kind === 'controller') return null;
-
-  const filteredChildren = (node.children ?? [])
-    .map((child) => filterTreeByVisibility(child, opts))
-    .filter((child): child is TopologyNodeData => child !== null);
-
-  return {
-    ...node,
-    children: filteredChildren,
-  };
-}
-
-function countDescendants(node: TopologyNodeData): number {
-  const children = node.children ?? [];
-  return children.length + children.reduce((sum, c) => sum + countDescendants(c), 0);
-}
-
-function computeTreeLayout(
-  root: TopologyNodeData,
-  collapsedIds: Set<string>,
-  layout: TopologyLayoutMode,
-): {
-  nodes: PositionedNode[];
-  edges: PositionedEdge[];
-  stageWidth: number;
-  stageHeight: number;
-} {
-  // Depth-first leaf slot calculation for balanced horizontal/vertical spacing
-  const leafSpanMap = new Map<string, number>();
-
-  const measureLeafSpan = (node: TopologyNodeData): number => {
-    const children = node.children ?? [];
-    const isCollapsed = Boolean(node.collapsible && collapsedIds.has(node.id));
-    if (children.length === 0 || isCollapsed) {
-      leafSpanMap.set(node.id, 1);
-      return 1;
-    }
-    const total = children.reduce((acc, child) => acc + measureLeafSpan(child), 0);
-    leafSpanMap.set(node.id, Math.max(1, total));
-    return Math.max(1, total);
-  };
-
-  const totalLeaves = measureLeafSpan(root);
-  const nodes: PositionedNode[] = [];
-  const edges: PositionedEdge[] = [];
-
-  if (layout === 'horizontal') {
-    const X_BY_DEPTH = [46, 174, 330, 502, 682, 836];
-    const HUB_OFFSET = 64;
-    const rowStep = 82;
-    const topPad = 68;
-
-    // Group nodes by depth with parent center alignment when siblings fit cleanly,
-    // and ensure minimum vertical separation per column.
-    const nodesByDepth = new Map<number, Array<{ node: TopologyNodeData; y: number }>>();
-
-    const assignY = (node: TopologyNodeData, depth: number, centerY: number): number => {
-      const children = node.children ?? [];
-      const isCollapsed = Boolean(node.collapsible && collapsedIds.has(node.id));
-      const list = nodesByDepth.get(depth) ?? [];
-      nodesByDepth.set(depth, list);
-
-      if (children.length === 0 || isCollapsed) {
-        list.push({ node, y: centerY });
-        return centerY;
-      }
-
-      if (children.length === 1) {
-        const childY = assignY(children[0], depth + 1, centerY);
-        list.push({ node, y: childY });
-        return childY;
-      }
-
-      const spanHeight = (children.length - 1) * rowStep;
-      const startY = centerY - spanHeight / 2;
-      const childYs: number[] = [];
-      children.forEach((child, idx) => {
-        const cy = assignY(child, depth + 1, startY + idx * rowStep);
-        childYs.push(cy);
-      });
-      const avgY = (childYs[0] + childYs[childYs.length - 1]) / 2;
-      list.push({ node, y: avgY });
-      return avgY;
-    };
-
-    assignY(root, 0, 286);
-
-    // Resolve any vertical collisions per depth and shift to positive viewport
-    let minY = Infinity;
-    let maxY = -Infinity;
-    const finalPos = new Map<string, { x: number; y: number }>();
-
-    for (const [depth, items] of nodesByDepth.entries()) {
-      items.sort((a, b) => a.y - b.y);
-      for (let i = 1; i < items.length; i++) {
-        if (items[i].y - items[i - 1].y < 76) {
-          items[i].y = items[i - 1].y + 76;
-        }
-      }
-      const x = X_BY_DEPTH[depth] ?? 46 + depth * 156;
-      for (const item of items) {
-        finalPos.set(item.node.id, { x, y: item.y });
-        minY = Math.min(minY, item.y);
-        maxY = Math.max(maxY, item.y);
-      }
-    }
-
-    const shiftY = Number.isFinite(minY) ? topPad - minY : 0;
-    for (const pos of finalPos.values()) {
-      pos.y += shiftY;
-    }
-
-    const buildHorizontalGraph = (node: TopologyNodeData, depth: number) => {
-      const pos = finalPos.get(node.id) ?? { x: 46, y: 280 };
-      const children = node.children ?? [];
-      const isCollapsed = Boolean(node.collapsible && collapsedIds.has(node.id));
-
-      if (children.length === 0 || isCollapsed) {
-        const hubX = node.collapsible ? pos.x + HUB_OFFSET : undefined;
-        nodes.push({
-          node,
-          x: pos.x,
-          y: pos.y,
-          depth,
-          hasVisibleChildren: false,
-          isCollapsed,
-          hiddenChildCount: isCollapsed ? countDescendants(node) : 0,
-          hubX,
-          hubY: node.collapsible ? pos.y : undefined,
-        });
-        return;
-      }
-
-      const hasHub = Boolean(node.collapsible && children.length > 0);
-      const hubX = hasHub ? pos.x + HUB_OFFSET : pos.x + 30;
-      const hubY = pos.y;
-
-      nodes.push({
-        node,
-        x: pos.x,
-        y: pos.y,
-        depth,
-        hasVisibleChildren: true,
-        isCollapsed: false,
-        hiddenChildCount: 0,
-        hubX: hasHub ? hubX : undefined,
-        hubY: hasHub ? hubY : undefined,
-      });
-
-      if (hasHub) {
-        edges.push({
-          id: `${node.id}-to-hub`,
-          fromX: pos.x + 28,
-          fromY: pos.y,
-          toX: hubX - 9,
-          toY: hubY,
-          dashed: false,
-          childX: hubX,
-          childY: hubY,
-        });
-      }
-
-      for (const child of children) {
-        const cPos = finalPos.get(child.id) ?? { x: pos.x + 150, y: pos.y };
-        edges.push({
-          id: `${node.id}->${child.id}`,
-          fromX: hasHub ? hubX + 9 : pos.x + 26,
-          fromY: hubY,
-          toX: cPos.x - 26,
-          toY: cPos.y,
-          dashed: Boolean(child.linkDashed),
-          portLabel: child.portLabel,
-          speedLabel: child.speedLabel,
-          childX: cPos.x,
-          childY: cPos.y,
-        });
-        buildHorizontalGraph(child, depth + 1);
-      }
-    };
-
-    buildHorizontalGraph(root, 0);
-    const totalHeight = Number.isFinite(maxY) ? maxY + shiftY + 64 : 560;
-    return {
-      nodes,
-      edges,
-      stageWidth: 896,
-      stageHeight: Math.max(540, totalHeight),
-    };
+): NormalizedTopologyGraph {
+  const hiddenIds = new Set<string>();
+  for (const n of graph.nodes) {
+    if (!opts.showClients && n.kind === 'client') hiddenIds.add(n.id);
+    if (!opts.showController && n.kind === 'controller') hiddenIds.add(n.id);
   }
+  if (hiddenIds.size === 0) return graph;
 
-  // Vertical layout (top-to-bottom)
-  const Y_BY_DEPTH = [48, 146, 250, 366, 486, 594];
-  const colStep = 114;
-  const leftPad = 68;
+  const nodes = graph.nodes.filter((n) => !hiddenIds.has(n.id));
+  const nodeMap = new Map<string, NormalizedTopologyNode>();
+  nodes.forEach((n) => nodeMap.set(n.id, n));
 
-  const placeVertical = (
-    node: TopologyNodeData,
-    depth: number,
-    slotStart: number,
-  ): { x: number; y: number } => {
-    const span = leafSpanMap.get(node.id) ?? 1;
-    const children = node.children ?? [];
-    const isCollapsed = Boolean(node.collapsible && collapsedIds.has(node.id));
-    const y = Y_BY_DEPTH[depth] ?? 48 + depth * 110;
+  const links = graph.links.filter(
+    (l) => !hiddenIds.has(l.from) && !hiddenIds.has(l.to),
+  );
 
-    if (children.length === 0 || isCollapsed) {
-      const x = leftPad + (slotStart + (span - 1) / 2) * colStep;
-      const hubY = node.collapsible ? y + 46 : undefined;
-      nodes.push({
-        node,
-        x,
-        y,
-        depth,
-        hasVisibleChildren: false,
-        isCollapsed,
-        hiddenChildCount: isCollapsed ? countDescendants(node) : 0,
-        hubX: node.collapsible ? x : undefined,
-        hubY,
-      });
-      return { x, y };
+  const childrenOf = new Map<string, string[]>();
+  nodes.forEach((n) => {
+    const kids = (graph.childrenOf.get(n.id) || []).filter((k) => !hiddenIds.has(k));
+    childrenOf.set(n.id, kids);
+  });
+
+  const parentOf = new Map<string, string>();
+  graph.parentOf.forEach((p, c) => {
+    if (!hiddenIds.has(p) && !hiddenIds.has(c)) {
+      parentOf.set(c, p);
     }
+  });
 
-    let cursor = slotStart;
-    const childCoords: Array<{ child: TopologyNodeData; x: number; y: number }> = [];
-    for (const child of children) {
-      const childSpan = leafSpanMap.get(child.id) ?? 1;
-      const pos = placeVertical(child, depth + 1, cursor);
-      childCoords.push({ child, x: pos.x, y: pos.y });
-      cursor += childSpan;
-    }
+  const rootIds = graph.rootIds.filter((r) => !hiddenIds.has(r));
 
-    const x = (childCoords[0].x + childCoords[childCoords.length - 1].x) / 2;
-    const hasHub = Boolean(node.collapsible && childCoords.length > 0);
-    const hubX = x;
-    const hubY = hasHub ? y + 46 : y + 28;
-
-    nodes.push({
-      node,
-      x,
-      y,
-      depth,
-      hasVisibleChildren: true,
-      isCollapsed: false,
-      hiddenChildCount: 0,
-      hubX: hasHub ? hubX : undefined,
-      hubY: hasHub ? hubY : undefined,
-    });
-
-    if (hasHub) {
-      edges.push({
-        id: `${node.id}-to-hub`,
-        fromX: x,
-        fromY: y + 26,
-        toX: hubX,
-        toY: hubY - 9,
-        dashed: false,
-        childX: hubX,
-        childY: hubY,
-      });
-    }
-
-    for (const item of childCoords) {
-      edges.push({
-        id: `${node.id}->${item.child.id}`,
-        fromX: hubX,
-        fromY: hasHub ? hubY + 9 : y + 26,
-        toX: item.x,
-        toY: item.y - 26,
-        dashed: Boolean(item.child.linkDashed),
-        portLabel: item.child.portLabel,
-        speedLabel: item.child.speedLabel,
-        childX: item.x,
-        childY: item.y,
-      });
-    }
-
-    return { x, y };
-  };
-
-  placeVertical(root, 0, 0);
   return {
+    ...graph,
     nodes,
-    edges,
-    stageWidth: Math.max(880, leftPad * 2 + totalLeaves * colStep),
-    stageHeight: 650,
+    nodeMap,
+    links,
+    rootIds,
+    parentOf,
+    childrenOf,
   };
 }
 
-function getStatusDotColor(tone?: TopologyNodeData['statusDotTone']): string {
-  switch (tone) {
-    case 'good':
-      return 'var(--omada-brand-hover)';
-    case 'poor':
-      return 'var(--omada-color-error)';
-    default:
-      return 'var(--omada-border-strong)';
+function indexTreeNodesById(
+  node: TopologyNodeData,
+  out = new Map<string, TopologyNodeData>(),
+): Map<string, TopologyNodeData> {
+  out.set(node.id, node);
+  for (const child of node.children ?? []) {
+    indexTreeNodesById(child, out);
   }
+  return out;
+}
+
+function toTopologyNodeData(node: NormalizedTopologyNode): TopologyNodeData {
+  const status: TopologyNodeData['status'] =
+    node.status === 'disconnected'
+      ? 'disconnected'
+      : node.status === 'pending'
+        ? 'pending'
+        : 'connected';
+  return {
+    id: node.id,
+    name: node.label,
+    kind: node.kind,
+    category: node.category,
+    productSlug: node.productSlug,
+    clientIcon: node.clientIcon,
+    status,
+    healthBucket: node.healthBucket,
+    statusDotTone: node.statusDotTone,
+    ip: node.ip || undefined,
+    mac: node.mac || undefined,
+    model: node.model || undefined,
+    network: node.network,
+    ssid: node.ssid,
+    zone: node.zone || undefined,
+    poeBudget: node.poeBudget || undefined,
+    stackCount: node.stackCount > 0 ? node.stackCount : undefined,
+    count: node.count > 0 ? node.count : undefined,
+    badges: node.badges.length > 0 ? node.badges : undefined,
+    notes: node.notes || undefined,
+    pin: node.pin ?? undefined,
+    collapsible: node.collapsible,
+    showLinkAlertBadge: node.showLinkAlertBadge,
+  };
+}
+
+function formatCompactRate(mbps: number): string {
+  return formatRate(mbps).replace(/\s*Gbps/i, 'G').replace(/\s*Mbps/i, 'M');
+}
+
+function useReducedMotionPref(): boolean {
+  const [reduced, setReduced] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+    const docReduced = document.documentElement.getAttribute('data-motion') === 'off';
+    const mqReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return docReduced || mqReduced;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      const docReduced =
+        typeof document !== 'undefined' &&
+        document.documentElement.getAttribute('data-motion') === 'off';
+      setReduced(docReduced || mq.matches);
+    };
+    update();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    return undefined;
+  }, []);
+
+  return reduced;
 }
 
 /**
- * Interactive Omada v6.3 Network Topology Canvas (`Dashboard -> Topology`).
- * Renders hierarchical Gateway -> Switch -> AP -> Client connections with curved Bezier
- * edges, port/speed badges, green collapsible subtree hubs, search/health dimming,
- * horizontal/vertical layout toggle, zoom/pan, and node click-to-inspect callbacks.
+ * Interactive Omada v6.4 Network Topology Canvas (`Dashboard -> Topology`).
+ * Supports both legacy `TopologyNodeData` trees and declarative JSON/YAML `graph` seeds
+ * (`schemaVersion: 1`), deterministic tidy layout with orthogonal rounded SVG links,
+ * cased double-line MC-LAG trunks, DOM-fitted zones, dual-mode Omada/Generic icons,
+ * and a WebGL2 Instanced SDF micro-packet traffic flow engine (+ HiDPI Canvas 2D fallback).
  */
 export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
   root = DEFAULT_TOPOLOGY_TREE,
+  graph,
   layout: controlledLayout,
   onLayoutChange,
   searchQuery = '',
@@ -633,19 +532,111 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
   networkFilter = 'all',
   ssidFilter = 'all',
   displayOptions: displayOverrides,
+  showTrafficFlow: controlledShowTrafficProp,
+  defaultShowTrafficFlow,
+  onShowTrafficFlowChange,
+  trafficPalette: controlledPaletteProp,
+  defaultTrafficPalette,
+  onTrafficPaletteChange,
+  iconMode: controlledIconModeProp,
+  defaultIconMode,
+  onIconModeChange,
+  trafficTimeSec,
+  selectedId: controlledSelectedId,
   onOpenDeviceByName,
   onSelectNode,
+  onSelectLink,
+  showInspector,
+  showFooterTelemetry,
+  agentId,
   height = 576,
   className = '',
 }) => {
-  const [innerLayout, setInnerLayout] = useState<TopologyLayoutMode>('horizontal');
-  const layout = controlledLayout ?? innerLayout;
+  const { resolvedTheme, isDeterministicMotion } = useOmadaTheme();
+  const isDark = resolvedTheme === 'dark';
+  const reducedMotion = useReducedMotionPref();
+  const gridPatternId = useId().replace(/:/g, '');
+
+  const treeNodeMap = useMemo(
+    () => (graph !== undefined ? new Map<string, TopologyNodeData>() : indexTreeNodesById(root)),
+    [graph, root],
+  );
+
+  const baseGraph = useMemo<NormalizedTopologyGraph>(() => {
+    return normalizeTopologyGraph(graph !== undefined ? graph : root);
+  }, [graph, root]);
+
+  const hasTrafficRates = useMemo(
+    () => baseGraph.links.some((l) => l.totalMbps > 0),
+    [baseGraph],
+  );
+
+  const [layout, setLayout] = useControllableState<TopologyLayoutMode>({
+    value: controlledLayout,
+    defaultValue: baseGraph.meta.layout,
+    onChange: onLayoutChange,
+  });
+
+  const controlledTrafficValue =
+    controlledShowTrafficProp !== undefined
+      ? controlledShowTrafficProp
+      : displayOverrides?.showTrafficFlow;
+
+  const [innerShowTrafficFlow, setInnerShowTrafficFlow] = useControllableState<boolean>({
+    value: controlledTrafficValue,
+    defaultValue: defaultShowTrafficFlow ?? hasTrafficRates,
+    onChange: onShowTrafficFlowChange,
+  });
+
+  const prevTrafficSourceRef = useRef(hasTrafficRates);
+  useEffect(() => {
+    if (
+      prevTrafficSourceRef.current !== hasTrafficRates &&
+      controlledTrafficValue === undefined &&
+      defaultShowTrafficFlow === undefined
+    ) {
+      setInnerShowTrafficFlow(hasTrafficRates);
+    }
+    prevTrafficSourceRef.current = hasTrafficRates;
+  }, [
+    hasTrafficRates,
+    controlledTrafficValue,
+    defaultShowTrafficFlow,
+    setInnerShowTrafficFlow,
+  ]);
+
+  const effectiveShowTrafficFlow =
+    controlledTrafficValue !== undefined ? controlledTrafficValue : innerShowTrafficFlow;
+
+  const [trafficPalette, setTrafficPalette] = useControllableState<TopologyTrafficPalette>({
+    value: controlledPaletteProp,
+    defaultValue: defaultTrafficPalette ?? baseGraph.meta.palette,
+    onChange: onTrafficPaletteChange,
+  });
+
+  const [iconMode, setIconMode] = useControllableState<TopologyIconMode>({
+    value: controlledIconModeProp,
+    defaultValue: defaultIconMode ?? baseGraph.meta.iconMode,
+    onChange: onIconModeChange,
+  });
 
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [legendOpen, setLegendOpen] = useState<boolean>(false);
+  const [innerSelection, setInnerSelection] = useState<TopologySelection>(null);
+  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+  const [rendererBackend, setRendererBackend] = useState<'WebGL2' | 'Canvas2D'>('Canvas2D');
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rendererRef = useRef<TrafficRendererHandle | null>(null);
+  const nodeRefsMap = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const pillRefsMap = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const distanceRef = useRef<number>((trafficTimeSec ?? 0) * TRAFFIC_FLOW_SPEED_PX_PER_SEC);
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -662,15 +653,86 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
     [displayOverrides],
   );
 
-  const visibleRoot = useMemo(
-    () => filterTreeByVisibility(root, resolvedDisplay) ?? root,
-    [root, resolvedDisplay],
+  const filteredGraph = useMemo(
+    () => filterGraphByVisibility(baseGraph, resolvedDisplay),
+    [baseGraph, resolvedDisplay],
   );
 
-  const { nodes, edges, stageWidth, stageHeight } = useMemo(
-    () => computeTreeLayout(visibleRoot, collapsedIds, layout),
-    [visibleRoot, collapsedIds, layout],
+  const activeSelection = useMemo<TopologySelection>(() => {
+    if (controlledSelectedId === undefined) return innerSelection;
+    if (controlledSelectedId === null) return null;
+    if (filteredGraph.nodeMap.has(controlledSelectedId)) {
+      return { kind: 'node', id: controlledSelectedId };
+    }
+    if (filteredGraph.links.some((l) => l.id === controlledSelectedId)) {
+      return { kind: 'link', id: controlledSelectedId };
+    }
+    return null;
+  }, [controlledSelectedId, innerSelection, filteredGraph]);
+
+  const layoutResult = useMemo(
+    () => computeTopologyLayout(filteredGraph, { layout, collapsedIds }),
+    [filteredGraph, layout, collapsedIds],
   );
+
+  const [domSyncedZones, setDomSyncedZones] = useState<PositionedTopologyZone[] | null>(
+    null,
+  );
+  const [domSyncedBounds, setDomSyncedBounds] = useState<TopologyLayoutBounds | null>(null);
+
+  useEffect(() => {
+    setDomSyncedZones(null);
+    setDomSyncedBounds(null);
+  }, [layoutResult]);
+
+  const runDomZoneSync = useCallback(() => {
+    if (layoutResult.zones.length === 0) return;
+    const nodeSizes = new Map<string, { width: number; height: number }>();
+    layoutResult.nodes.forEach((pn) => {
+      const el = nodeRefsMap.current.get(pn.node.id);
+      if (el && el.offsetWidth > 0 && el.offsetHeight > 0) {
+        nodeSizes.set(pn.node.id, {
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+        });
+      }
+    });
+    if (nodeSizes.size === 0) return;
+    const synced = syncZoneBoxesFromDom(layoutResult, nodeSizes);
+    setDomSyncedZones(synced.zones);
+    setDomSyncedBounds(synced.bounds);
+    layoutResult.links.forEach((pl) => {
+      const pillEl = pillRefsMap.current.get(pl.link.id);
+      if (pillEl) {
+        pillEl.style.top = `${pl.midY}px`;
+      }
+    });
+  }, [layoutResult]);
+
+  useLayoutEffect(() => {
+    runDomZoneSync();
+  }, [runDomZoneSync]);
+
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || typeof ResizeObserver === 'undefined') return;
+    const updateStageSize = () => {
+      const rect = stageEl.getBoundingClientRect();
+      setStageSize({
+        width: rect.width || stageEl.clientWidth || 0,
+        height: rect.height || stageEl.clientHeight || 0,
+      });
+      runDomZoneSync();
+    };
+    updateStageSize();
+    const ro = new ResizeObserver(updateStageSize);
+    ro.observe(stageEl);
+    nodeRefsMap.current.forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [runDomZoneSync, layoutResult.nodes]);
+
+  const effectiveZones = domSyncedZones ?? layoutResult.zones;
+  const effectiveBounds = domSyncedBounds ?? layoutResult.bounds;
 
   const hasActiveFilter = Boolean(
     searchQuery.trim() ||
@@ -679,62 +741,360 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
       (ssidFilter && ssidFilter !== 'all'),
   );
 
-  const doesNodeMatch = (node: TopologyNodeData): boolean => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      const hay = `${node.name} ${node.ip ?? ''} ${node.mac ?? ''} ${node.model ?? ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    if (healthFilter !== null) {
-      if (node.kind !== 'device' && node.kind !== 'controller') return false;
-      if (node.healthBucket !== healthFilter) return false;
-    }
-    if (networkFilter && networkFilter !== 'all') {
-      if (node.network && node.network !== 'All' && node.network.toLowerCase() !== networkFilter.toLowerCase()) {
-        return false;
+  const doesNodeMatch = useCallback(
+    (node: NormalizedTopologyNode): boolean => {
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        const hay = [
+          node.label,
+          node.model,
+          node.ip,
+          node.mac,
+          node.role,
+          node.zone,
+          node.badges.join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
       }
-    }
-    if (ssidFilter && ssidFilter !== 'all') {
-      if (node.ssid && node.ssid.toLowerCase() !== ssidFilter.toLowerCase()) {
-        return false;
+      if (healthFilter !== null) {
+        if (node.kind !== 'device' && node.kind !== 'controller') return false;
+        const bucket =
+          node.healthBucket ??
+          (node.status === 'connected'
+            ? 'good'
+            : node.status === 'warning'
+              ? 'fair'
+              : node.status === 'disconnected'
+                ? 'poor'
+                : 'no-data');
+        if (bucket !== healthFilter) return false;
       }
-      if (!node.ssid && node.category === 'ap') return false;
-      if (!node.ssid && node.kind === 'client') return false;
-    }
-    return true;
-  };
+      if (networkFilter && networkFilter !== 'all') {
+        if (
+          node.network &&
+          node.network !== 'All' &&
+          node.network.toLowerCase() !== networkFilter.toLowerCase()
+        ) {
+          return false;
+        }
+      }
+      if (ssidFilter && ssidFilter !== 'all') {
+        if (node.ssid && node.ssid.toLowerCase() !== ssidFilter.toLowerCase()) {
+          return false;
+        }
+        if (!node.ssid && node.category === 'ap') return false;
+        if (!node.ssid && node.kind === 'client') return false;
+      }
+      return true;
+    },
+    [searchQuery, healthFilter, networkFilter, ssidFilter],
+  );
 
-  const toggleCollapseNode = (nodeId: string) => {
+  const flowSegments = useMemo<FlowSegment[]>(() => {
+    if (!effectiveShowTrafficFlow) return [];
+    const segs: FlowSegment[] = [];
+    for (const pl of layoutResult.links) {
+      const l = pl.link;
+      const fn = filteredGraph.nodeMap.get(l.from);
+      const tn = filteredGraph.nodeMap.get(l.to);
+      const matched =
+        !hasActiveFilter || (fn && doesNodeMatch(fn)) || (tn && doesNodeMatch(tn));
+      const flowW =
+        l.totalMbps > 0 && l.medium !== 'stp-blocked'
+          ? stripWidthForMbps(l.totalMbps)
+          : 0;
+      if (flowW <= 0 || !matched) continue;
+
+      const dStr = pl.paths[0].d;
+      const parts = decomposePath(dStr, flowW);
+      const seed = hashString01(l.id) * 1000;
+      const isHot =
+        l.status === 'congested' ||
+        l.status === 'warning' ||
+        (trafficPalette === 'thermal-load' && l.utilization >= 0.55);
+      parts.forEach((seg, si) => {
+        seg.seed = seed;
+        seg.rxRatio = l.rxRatio;
+        seg.softSourceCap = pl.softSourceCap && si === 0;
+        seg.heatSlot = isHot;
+        segs.push(seg);
+      });
+    }
+    return segs;
+  }, [
+    effectiveShowTrafficFlow,
+    layoutResult.links,
+    filteredGraph.nodeMap,
+    hasActiveFilter,
+    doesNodeMatch,
+    trafficPalette,
+  ]);
+
+  const viewportW = stageSize.width || Math.max(896, Math.ceil(effectiveBounds.width + 64));
+  const viewportH =
+    stageSize.height || (typeof height === 'number' ? height : 576);
+  const camX =
+    (viewportW - effectiveBounds.width * zoom) * 0.5 - effectiveBounds.minX * zoom + pan.x;
+  const camY =
+    (viewportH - effectiveBounds.height * zoom) * 0.5 - effectiveBounds.minY * zoom + pan.y;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const renderer = createTrafficRenderer(canvas);
+    rendererRef.current = renderer;
+    setRendererBackend(renderer.backend);
+    return () => {
+      renderer.dispose();
+      if (rendererRef.current === renderer) {
+        rendererRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    rendererRef.current?.setInstances(flowSegments);
+  }, [flowSegments]);
+
+  const drawTrafficFrame = useCallback(
+    (dist: number) => {
+      const renderer = rendererRef.current;
+      if (!renderer) return;
+      const pal = resolvePaletteColors(trafficPalette, isDark, stageRef.current);
+      renderer.render({
+        width: viewportW,
+        height: viewportH,
+        panX: camX,
+        panY: camY,
+        zoom,
+        distance: dist,
+        enabled: effectiveShowTrafficFlow,
+        palette: pal,
+      });
+    },
+    [
+      trafficPalette,
+      isDark,
+      viewportW,
+      viewportH,
+      camX,
+      camY,
+      zoom,
+      effectiveShowTrafficFlow,
+    ],
+  );
+
+  const isDeterministic =
+    trafficTimeSec !== undefined || isDeterministicMotion || reducedMotion;
+
+  useEffect(() => {
+    if (isDeterministic || !effectiveShowTrafficFlow) {
+      if (trafficTimeSec !== undefined || isDeterministicMotion || reducedMotion) {
+        distanceRef.current = (trafficTimeSec ?? 0) * TRAFFIC_FLOW_SPEED_PX_PER_SEC;
+      }
+      drawTrafficFrame(distanceRef.current);
+      return undefined;
+    }
+
+    let rafId = 0;
+    let lastNow = 0;
+    const tick = (now: number) => {
+      const dt = lastNow ? Math.max(0, (now - lastNow) / 1000) : 0;
+      lastNow = now;
+      if (dt > 0) {
+        distanceRef.current += Math.min(TRAFFIC_FLOW_SPEED_PX_PER_SEC * dt, 2.0);
+      }
+      drawTrafficFrame(distanceRef.current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    drawTrafficFrame(distanceRef.current);
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      rafId = window.requestAnimationFrame(tick);
+    }
+    return () => {
+      if (rafId && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [
+    isDeterministic,
+    effectiveShowTrafficFlow,
+    trafficTimeSec,
+    isDeterministicMotion,
+    reducedMotion,
+    drawTrafficFrame,
+    flowSegments,
+  ]);
+
+  const toggleCollapseNode = useCallback((nodeId: string) => {
     setCollapsedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(nodeId)) {
-        next.delete(nodeId);
-      } else {
-        next.add(nodeId);
-      }
+      if (next.has(nodeId)) next.delete(nodeId);
+      else next.add(nodeId);
       return next;
     });
-  };
+  }, []);
 
-  const handleToggleLayout = () => {
+  const handleToggleLayout = useCallback(() => {
     const next: TopologyLayoutMode = layout === 'horizontal' ? 'vertical' : 'horizontal';
-    if (controlledLayout === undefined) {
-      setInnerLayout(next);
-    }
-    onLayoutChange?.(next);
+    setLayout(next);
     setPan({ x: 0, y: 0 });
-  };
+  }, [layout, setLayout]);
 
-  const handleZoomIn = () => setZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))));
-  const handleZoomOut = () => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))));
-  const handleRecenter = () => {
+  const handleZoomIn = useCallback(() => {
+    setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))));
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoom((z) => Math.max(0.42, Number((z - 0.15).toFixed(2))));
+  }, []);
+
+  const handleRecenter = useCallback(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
-  };
+  }, []);
+
+  const handleFitToView = useCallback(() => {
+    const pad = 36;
+    const zx = (viewportW - pad * 2) / Math.max(1, effectiveBounds.width);
+    const zy = (viewportH - pad * 2) / Math.max(1, effectiveBounds.height);
+    const nextZoom = Number(Math.max(0.45, Math.min(1.18, Math.min(zx, zy))).toFixed(2));
+    setZoom(nextZoom);
+    setPan({ x: 0, y: 0 });
+  }, [viewportW, viewportH, effectiveBounds]);
+
+  const handleSelectNode = useCallback(
+    (n: NormalizedTopologyNode) => {
+      if (controlledSelectedId === undefined) {
+        setInnerSelection({ kind: 'node', id: n.id });
+      }
+      const nodePayload = treeNodeMap.get(n.id) ?? toTopologyNodeData(n);
+      onSelectNode?.(nodePayload);
+      if (n.kind === 'device') {
+        onOpenDeviceByName?.(n.label);
+      }
+    },
+    [controlledSelectedId, treeNodeMap, onSelectNode, onOpenDeviceByName],
+  );
+
+  const handleSelectLink = useCallback(
+    (link: NormalizedTopologyLink) => {
+      if (controlledSelectedId === undefined) {
+        setInnerSelection({ kind: 'link', id: link.id });
+      }
+      onSelectLink?.(link);
+    },
+    [controlledSelectedId, onSelectLink],
+  );
+
+  const handleClearSelection = useCallback(() => {
+    if (controlledSelectedId === undefined) {
+      setInnerSelection(null);
+    }
+  }, [controlledSelectedId]);
+
+  const congestedLinks = useMemo(
+    () =>
+      filteredGraph.links
+        .filter((l) => l.status === 'congested' || l.status === 'warning')
+        .map((l) => l.id),
+    [filteredGraph.links],
+  );
+
+  const blockedLinks = useMemo(
+    () =>
+      filteredGraph.links
+        .filter((l) => l.medium === 'stp-blocked' || l.status === 'blocked')
+        .map((l) => l.id),
+    [filteredGraph.links],
+  );
+
+  useOmadaAgentControl(
+    agentId
+      ? {
+          id: agentId,
+          kind: 'custom',
+          label: baseGraph.meta.title || 'Network Topology Canvas',
+          value: {
+            nodeCount: filteredGraph.nodes.length,
+            linkCount: filteredGraph.links.length,
+            congestedLinks,
+            blockedLinks,
+            layout,
+            showTrafficFlow: effectiveShowTrafficFlow,
+            trafficPalette,
+            iconMode,
+            selected: activeSelection,
+            collapsedNodeIds: Array.from(collapsedIds),
+          },
+          actions: {
+            setLayout: (next: unknown) => {
+              const mode: TopologyLayoutMode =
+                next === 'vertical' ? 'vertical' : 'horizontal';
+              setLayout(mode);
+              setPan({ x: 0, y: 0 });
+              return mode;
+            },
+            setTrafficFlow: (next: unknown) => {
+              const enabled = Boolean(next);
+              setInnerShowTrafficFlow(enabled);
+              return enabled;
+            },
+            setTrafficPalette: (next: unknown) => {
+              const pal = String(next) as TopologyTrafficPalette;
+              if (pal in TOPOLOGY_TRAFFIC_PALETTES) {
+                setTrafficPalette(pal);
+                return pal;
+              }
+              return trafficPalette;
+            },
+            setIconMode: (next: unknown) => {
+              const m = String(next) as TopologyIconMode;
+              if (m === 'auto' || m === 'omada' || m === 'generic') {
+                setIconMode(m);
+                return m;
+              }
+              return iconMode;
+            },
+            selectNode: (id: unknown) => {
+              const node = filteredGraph.nodeMap.get(String(id));
+              if (node) {
+                handleSelectNode(node);
+                return node.id;
+              }
+              return null;
+            },
+            selectLink: (id: unknown) => {
+              const link = filteredGraph.links.find((l) => l.id === String(id));
+              if (link) {
+                handleSelectLink(link);
+                return link.id;
+              }
+              return null;
+            },
+            clearSelection: () => {
+              handleClearSelection();
+              return null;
+            },
+            toggleCollapse: (id: unknown) => {
+              toggleCollapseNode(String(id));
+              return String(id);
+            },
+            fitToView: () => {
+              handleFitToView();
+              return true;
+            },
+          },
+        }
+      : null,
+  );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    if (target.closest('button')) return;
+    if (target.closest('button, aside, input, select')) return;
     dragStateRef.current = {
       active: true,
       startX: e.clientX,
@@ -755,6 +1115,25 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
   const handlePointerUp = () => {
     dragStateRef.current.active = false;
   };
+
+  const paletteColors = useMemo(
+    () => resolvePaletteColors(trafficPalette, isDark, stageRef.current),
+    [trafficPalette, isDark],
+  );
+
+  const resolvedShowInspector =
+    showInspector !== undefined ? showInspector : graph !== undefined;
+  const resolvedShowFooter =
+    showFooterTelemetry !== undefined ? showFooterTelemetry : graph !== undefined;
+
+  const isRichTopology =
+    Boolean(graph) ||
+    hasTrafficRates ||
+    effectiveZones.length > 0 ||
+    filteredGraph.links.some((l) => l.medium === 'mclag' || l.medium === 'stp-blocked');
+
+  const totRx = filteredGraph.links.reduce((sum, l) => sum + l.rxMbps, 0);
+  const totTx = filteredGraph.links.reduce((sum, l) => sum + l.txMbps, 0);
 
   const legendContent = (
     <div className="w-[228px] space-y-2.5 text-[12px] text-[var(--omada-text-secondary)]">
@@ -782,14 +1161,18 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
           <span>No Health Data / Pending</span>
         </div>
       </div>
-      <div className="border-t border-[var(--omada-border-divider)] pt-2 space-y-1.5">
+      <div className="space-y-1.5 border-t border-[var(--omada-border-divider)] pt-2">
         <div className="flex items-center gap-2">
           <span className="inline-block h-[2px] w-5 bg-[var(--omada-border-strong)]" />
           <span>1000FDX Wired Uplink</span>
         </div>
         <div className="flex items-center gap-2">
+          <span className="omada-topo-double-swatch" />
+          <span>MC-LAG Trunk</span>
+        </div>
+        <div className="flex items-center gap-2">
           <span className="inline-block h-0 w-5 border-t border-dashed border-[var(--omada-border-strong)]" />
-          <span>WAN / External Link</span>
+          <span>WAN / External / Wireless</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[var(--omada-brand)] text-[10px] font-bold text-white">
@@ -798,137 +1181,357 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
           <span>Expand / Collapse Subtree</span>
         </div>
       </div>
+      {effectiveShowTrafficFlow && (
+        <div className="space-y-1.5 border-t border-[var(--omada-border-divider)] pt-2">
+          <div className="flex items-center gap-2">
+            <span
+              className="omada-topo-swatch"
+              style={{ backgroundColor: paletteColors.rx[1] }}
+            />
+            <span>{paletteColors.rxLabel}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className="omada-topo-swatch"
+              style={{ backgroundColor: paletteColors.tx[1] }}
+            />
+            <span>{paletteColors.txLabel}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className="omada-topo-swatch"
+              style={{ backgroundColor: paletteColors.warn[1] }}
+            />
+            <span>Congested / STP Blocked</span>
+          </div>
+        </div>
+      )}
     </div>
   );
+
+  const selectedNode =
+    activeSelection?.kind === 'node'
+      ? filteredGraph.nodeMap.get(activeSelection.id) ?? null
+      : null;
+  const selectedLink =
+    activeSelection?.kind === 'link'
+      ? filteredGraph.links.find((l) => l.id === activeSelection.id) ?? null
+      : null;
+
+  const worldTransform = `translate(${camX.toFixed(1)}px, ${camY.toFixed(1)}px) scale(${zoom})`;
+  const svgW = Math.ceil(effectiveBounds.minX + effectiveBounds.width + 480);
+  const svgH = Math.ceil(effectiveBounds.minY + effectiveBounds.height + 480);
 
   return (
     <div
       data-testid="topology-canvas"
       data-layout={layout}
       data-zoom={String(zoom)}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-      className={`relative w-full select-none overflow-hidden rounded-[8px] bg-[var(--omada-map-canvas-bg)] ${className}`.trim()}
-      style={{ height, cursor: dragStateRef.current.active ? 'grabbing' : 'grab' }}
+      data-traffic-flow={String(effectiveShowTrafficFlow)}
+      data-traffic-palette={trafficPalette}
+      data-icon-mode={iconMode}
+      className={`omada-topo-shell ${className}`.trim()}
     >
-      {/* Centered Zoomable & Pannable Tree Stage */}
-      <div className="flex h-full w-full items-center justify-center overflow-hidden">
-        <div
-          className="relative shrink-0 transition-transform duration-150 ease-out"
-          style={{
-            width: stageWidth,
-            height: stageHeight,
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            transformOrigin: 'center center',
-          }}
-        >
-          {/* Layer 1: Cubic Bezier Links & Port/Speed Edge Labels */}
+      <div
+        ref={stageRef}
+        role="region"
+        aria-label={`${baseGraph.meta.title} interactive topology canvas`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onClick={(e) => {
+          if (e.target === stageRef.current || (e.target as Element).tagName === 'rect') {
+            handleClearSelection();
+          }
+        }}
+        className="omada-topo-stage"
+        style={{
+          height,
+          cursor: dragStateRef.current.active ? 'grabbing' : 'grab',
+        }}
+      >
+        {/* Subtle Editorial Dot Grid */}
+        <svg className="omada-topo-grid-svg" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern
+              id={`topo-grid-${gridPatternId}`}
+              width={24}
+              height={24}
+              patternUnits="userSpaceOnUse"
+            >
+              <circle
+                cx={2}
+                cy={2}
+                r={1}
+                fill="var(--omada-border-strong)"
+                opacity={0.35}
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#topo-grid-${gridPatternId})`} />
+        </svg>
+
+        {/* Layer 1: Zones & Orthogonal Rounded SVG Links */}
+        <div className="omada-topo-world" style={{ transform: worldTransform }}>
+          {effectiveZones.map((z) => (
+            <div
+              key={z.id}
+              data-zone-id={z.id}
+              className="omada-topo-zone"
+              style={{
+                left: z.x,
+                top: z.y,
+                width: z.width,
+                height: z.height,
+              }}
+            >
+              <span className="omada-topo-zone-label">{z.label}</span>
+            </div>
+          ))}
+
           <svg
-            width={stageWidth}
-            height={stageHeight}
-            viewBox={`0 0 ${stageWidth} ${stageHeight}`}
-            className="pointer-events-none absolute inset-0 overflow-visible"
+            width={Math.max(896, svgW)}
+            height={Math.max(576, svgH)}
+            className="omada-topo-links-svg"
             aria-hidden="true"
+            focusable="false"
           >
-            {edges.map((edge) => {
-              let pathD: string;
-              if (layout === 'horizontal') {
-                const midX = (edge.fromX + edge.toX) / 2;
-                pathD = `M ${edge.fromX} ${edge.fromY} C ${midX} ${edge.fromY}, ${midX} ${edge.toY}, ${edge.toX} ${edge.toY}`;
-              } else {
-                const midY = (edge.fromY + edge.toY) / 2;
-                pathD = `M ${edge.fromX} ${edge.fromY} C ${edge.fromX} ${midY}, ${edge.toX} ${midY}, ${edge.toX} ${edge.toY}`;
+            {layoutResult.links.map((pl) => {
+              const l = pl.link;
+              const fn = filteredGraph.nodeMap.get(l.from);
+              const tn = filteredGraph.nodeMap.get(l.to);
+              const matched =
+                !hasActiveFilter ||
+                Boolean(fn && doesNodeMatch(fn)) ||
+                Boolean(tn && doesNodeMatch(tn));
+
+              let strokeColor = 'var(--omada-topo-link-dashed)';
+              let dash: string | undefined;
+              if (l.medium === 'stp-blocked') {
+                strokeColor = 'var(--omada-color-error)';
+                dash = '5 4';
+              } else if (l.medium === 'wireless') {
+                strokeColor = /6g/i.test(l.band)
+                  ? 'var(--omada-color-purple)'
+                  : 'var(--omada-color-info)';
+                dash = '6 4';
+              } else if (l.medium === 'ha-sync' || l.medium === 'vpn' || l.dashed) {
+                strokeColor = 'var(--omada-color-warning)';
+                dash = '5 3';
+              } else if (l.medium === 'fiber' || l.medium === 'mclag') {
+                strokeColor = 'var(--omada-brand)';
               }
 
-              const labelX = layout === 'horizontal' ? edge.childX - 28 : edge.childX - 24;
-              const labelY = layout === 'horizontal' ? edge.childY - 8 : edge.childY - 38;
+              const dStr = pl.paths[0].d;
+              const flowW =
+                l.totalMbps > 0 && l.medium !== 'stp-blocked'
+                  ? stripWidthForMbps(l.totalMbps)
+                  : 0;
+              const activeSolidFlow = effectiveShowTrafficFlow && flowW > 0 && !dash;
 
               return (
-                <g key={edge.id}>
-                  <path
-                    d={pathD}
-                    fill="none"
-                    stroke={
-                      edge.dashed
-                        ? 'var(--omada-topo-link-dashed)'
-                        : 'var(--omada-topo-link)'
-                    }
-                    strokeWidth={1.2}
-                    strokeDasharray={edge.dashed ? '4 4' : undefined}
-                  />
-                  {resolvedDisplay.showLinkLabels && (edge.portLabel || edge.speedLabel) && (
-                    <g transform={`translate(${labelX}, ${labelY})`}>
-                      {edge.portLabel && (
-                        <text
-                          x={0}
-                          y={0}
-                          textAnchor="end"
-                          fontSize={10}
-                          fill="var(--omada-text-tertiary)"
-                          style={{ fontFamily: 'var(--omada-font-sans)' }}
-                        >
-                          {edge.portLabel}
-                        </text>
-                      )}
-                      {edge.speedLabel && (
-                        <text
-                          x={0}
-                          y={12}
-                          textAnchor="end"
-                          fontSize={10}
-                          fill="var(--omada-text-tertiary)"
-                          style={{ fontFamily: 'var(--omada-font-sans)' }}
-                        >
-                          {edge.speedLabel}
-                        </text>
-                      )}
-                    </g>
+                <g key={l.id}>
+                  {pl.isDoubleLine ? (
+                    <>
+                      <path
+                        d={dStr}
+                        className="omada-topo-link-base"
+                        stroke={strokeColor}
+                        strokeWidth={
+                          effectiveShowTrafficFlow && flowW > 0 ? flowW + 5 : 4.8
+                        }
+                        strokeOpacity={
+                          matched
+                            ? effectiveShowTrafficFlow && flowW > 0
+                              ? 0.42
+                              : 0.88
+                            : 0.14
+                        }
+                      />
+                      <path
+                        d={dStr}
+                        className="omada-topo-link-knockout"
+                        stroke="var(--omada-bg-surface)"
+                        strokeWidth={
+                          effectiveShowTrafficFlow && flowW > 0 ? flowW + 2 : 1.8
+                        }
+                      />
+                    </>
+                  ) : (
+                    <path
+                      d={dStr}
+                      className="omada-topo-link-base"
+                      stroke={strokeColor}
+                      strokeWidth={activeSolidFlow ? 1 : 1.6}
+                      strokeDasharray={dash}
+                      strokeOpacity={
+                        matched
+                          ? l.medium === 'stp-blocked'
+                            ? 0.92
+                            : activeSolidFlow
+                              ? 0.18
+                              : 0.68
+                          : 0.16
+                      }
+                    />
                   )}
+                  <path
+                    d={dStr}
+                    className="omada-topo-link-hit"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      handleSelectLink(l);
+                    }}
+                  />
                 </g>
               );
             })}
           </svg>
+        </div>
 
-          {/* Layer 2: Interactive Nodes & Green Expand/Collapse Hubs */}
-          {nodes.map((item) => {
-            const { node, x, y, isCollapsed, hiddenChildCount, hubX, hubY } = item;
-            const matched = doesNodeMatch(node);
+        {/* Layer 2: WebGL2 Instanced SDF / Canvas 2D Traffic Particle Canvas */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          data-testid="topo-traffic-canvas"
+          data-renderer={rendererBackend}
+          className="omada-topo-traffic-canvas"
+        />
+
+        {/* Layer 3: Link Pills, Interactive Node Cards, and Collapsible Hubs */}
+        <div className="omada-topo-world-overlay" style={{ transform: worldTransform }}>
+          {resolvedDisplay.showLinkLabels &&
+            layoutResult.links.map((pl) => {
+              const l = pl.link;
+              const fn = filteredGraph.nodeMap.get(l.from);
+              const tn = filteredGraph.nodeMap.get(l.to);
+              const matched =
+                !hasActiveFilter ||
+                Boolean(fn && doesNodeMatch(fn)) ||
+                Boolean(tn && doesNodeMatch(tn));
+              const isSelected =
+                activeSelection?.kind === 'link' && activeSelection.id === l.id;
+
+              const shortSpeed = l.speed
+                ? l.speed.replace(/\s*Gbps/i, 'G').replace(/\s*Mbps/i, 'M')
+                : '';
+              const hasTreeLabels = Boolean(l.portLabel || l.speedLabel);
+
+              const pillTokens: string[] = [];
+              if (!hasTreeLabels) {
+                if (l.medium === 'stp-blocked') pillTokens.push('STP Blocked');
+                else if (l.medium === 'mclag') {
+                  pillTokens.push(`═ MC-LAG ${shortSpeed || '20G'}`);
+                } else if (l.medium === 'wireless') {
+                  pillTokens.push(l.band || 'Wi-Fi');
+                } else if (shortSpeed) {
+                  pillTokens.push(`${shortSpeed}${l.poe ? ' PoE' : ''}`);
+                }
+              }
+
+              const showFlowRate =
+                l.totalMbps > 0 && effectiveShowTrafficFlow && l.medium !== 'stp-blocked';
+              if (!hasTreeLabels && pillTokens.length === 0 && !showFlowRate) {
+                return null;
+              }
+
+              return (
+                <button
+                  key={`pill-${l.id}`}
+                  ref={(el) => {
+                    if (el) pillRefsMap.current.set(l.id, el);
+                    else pillRefsMap.current.delete(l.id);
+                  }}
+                  type="button"
+                  data-link-id={l.id}
+                  title={`Inspect link ${fn ? fn.label : l.from} → ${tn ? tn.label : l.to}`}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    handleSelectLink(l);
+                  }}
+                  className={`omada-topo-link-pill ${
+                    l.medium === 'stp-blocked' ? 'is-blocked' : ''
+                  } ${isSelected ? 'is-selected' : ''} ${
+                    !matched ? 'is-dimmed' : ''
+                  }`.trim()}
+                  style={{ left: pl.midX, top: pl.midY }}
+                >
+                  {hasTreeLabels ? (
+                    <>
+                      {l.portLabel && <span>{l.portLabel}</span>}
+                      {l.speedLabel && <span>{l.speedLabel}</span>}
+                      {showFlowRate && <span>{`↓${formatCompactRate(l.rxMbps)}`}</span>}
+                    </>
+                  ) : (
+                    <span>
+                      {[
+                        ...pillTokens,
+                        ...(showFlowRate ? [`↓${formatCompactRate(l.rxMbps)}`] : []),
+                      ].join(' · ')}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+          {layoutResult.nodes.map((pn) => {
+            const n = pn.node;
+            const matched = doesNodeMatch(n);
             const isDimmed = hasActiveFilter && !matched;
             const isHighlighted = hasActiveFilter && matched;
+            const isSelected =
+              activeSelection?.kind === 'node' && activeSelection.id === n.id;
+
+            const useGenericIcon =
+              iconMode === 'generic' ||
+              (iconMode === 'auto' && n.preferGenericInAuto) ||
+              (!n.productSlug && !n.clientIcon);
+
+            const subTxt = isRichTopology
+              ? [n.model, n.ip].filter(Boolean).join(' · ')
+              : '';
 
             return (
-              <React.Fragment key={node.id}>
+              <React.Fragment key={n.id}>
                 <button
-                  type="button"
-                  data-testid={`topo-node-${node.id}`}
-                  data-node-name={node.name}
-                  title={`${node.name}${node.model ? ` · ${node.model}` : ''}${node.ip ? ` (${node.ip})` : ''}`}
-                  onClick={() => {
-                    onSelectNode?.(node);
-                    if (node.kind === 'device') {
-                      onOpenDeviceByName?.(node.name);
-                    }
+                  ref={(el) => {
+                    if (el) nodeRefsMap.current.set(n.id, el);
+                    else nodeRefsMap.current.delete(n.id);
                   }}
-                  className={`omada-topo-node-btn absolute -translate-x-1/2 -translate-y-1/2 ${
-                    isHighlighted ? 'is-highlighted' : ''
-                  } ${isDimmed ? 'is-dimmed' : ''}`.trim()}
-                  style={{ left: x, top: y }}
+                  type="button"
+                  data-testid={`topo-node-${n.id}`}
+                  data-node-name={n.label}
+                  title={[n.label, n.model, n.ip, n.status].filter(Boolean).join(' · ')}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    handleSelectNode(n);
+                  }}
+                  className={`omada-topo-node-btn ${
+                    isSelected ? 'is-selected' : ''
+                  } ${isHighlighted ? 'is-highlighted' : ''} ${
+                    isDimmed ? 'is-dimmed' : ''
+                  }`.trim()}
+                  style={{ left: pn.x, top: pn.y }}
                 >
-                  <div className="relative flex h-[38px] w-[42px] items-center justify-center">
-                    {node.kind === 'client' && node.clientIcon ? (
-                      <SClientIcon name={node.clientIcon} size={32} alt={node.name} />
+                  <div className="omada-topo-node-icon">
+                    {useGenericIcon ? (
+                      <GenericTopologyIcon name={n.genericIcon} size={28} />
+                    ) : n.clientIcon ? (
+                      <SClientIcon name={n.clientIcon} size={32} alt={n.label} />
                     ) : (
                       <SProductImage
-                        name={node.productSlug ?? 'er8411'}
-                        size={node.kind === 'internet' ? 38 : 36}
-                        alt={node.name}
+                        name={n.productSlug ?? 'er8411'}
+                        size={n.kind === 'internet' ? 38 : 36}
+                        alt={n.label}
                       />
                     )}
-                    {node.showLinkAlertBadge && (
+                    {n.stackCount > 1 && (
+                      <span className="omada-topo-stack-badge">×{n.stackCount}</span>
+                    )}
+                    {n.showLinkAlertBadge && (
                       <span
-                        className="absolute -right-4 bottom-0 inline-flex h-[16px] w-[16px] items-center justify-center"
+                        className="absolute -right-2.5 bottom-0 inline-flex h-[16px] w-[16px] items-center justify-center"
                         aria-hidden="true"
                       >
                         <SIcon name="topo-icon-2" size={16} />
@@ -936,117 +1539,342 @@ export const STopologyCanvas: React.FC<STopologyCanvasProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-1 flex max-w-[146px] items-center gap-1">
+                  <div className="omada-topo-node-title">
                     {resolvedDisplay.showHealthStatus && (
                       <span
-                        className="h-[5px] w-[5px] shrink-0 rounded-full"
-                        style={{ backgroundColor: getStatusDotColor(node.statusDotTone) }}
+                        className="h-[6px] w-[6px] shrink-0 rounded-full"
+                        style={{ backgroundColor: getStatusDotColor(n) }}
                         aria-hidden="true"
                       />
                     )}
-                    <span className="truncate text-[11px] font-normal leading-[14px] text-[var(--omada-text-primary)]">
-                      {node.name}
-                    </span>
+                    <span className="truncate">{n.label}</span>
                   </div>
+
+                  {subTxt && <div className="omada-topo-node-sub">{subTxt}</div>}
+
+                  {n.badges.length > 0 && (
+                    <div className="omada-topo-node-badges">
+                      {n.badges.slice(0, 2).map((badge) => (
+                        <span key={badge} className="omada-topo-chip">
+                          {badge}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </button>
 
-                {/* Green Collapsible Subtree Hub (-) / (+N) */}
-                {node.collapsible && hubX !== undefined && hubY !== undefined && (
+                {pn.collapsible && pn.hubX !== null && pn.hubY !== null && (
                   <button
                     type="button"
-                    data-testid={`topo-hub-${node.id}`}
+                    data-testid={`topo-hub-${n.id}`}
                     aria-label={
-                      isCollapsed
-                        ? `Expand ${node.name} (${hiddenChildCount} hidden)`
-                        : `Collapse ${node.name} subtree`
+                      pn.isCollapsed
+                        ? `Expand ${n.label} (${pn.hiddenCount} hidden)`
+                        : `Collapse ${n.label} subtree`
                     }
-                    aria-expanded={!isCollapsed}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleCollapseNode(node.id);
+                    aria-expanded={!pn.isCollapsed}
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      toggleCollapseNode(n.id);
                     }}
-                    className="absolute z-10 flex h-[16px] min-w-[16px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--omada-brand)] px-1 text-[10px] font-semibold leading-none text-white shadow-2xs transition-transform hover:scale-110 hover:bg-[var(--omada-brand-hover)]"
-                    style={{ left: hubX, top: hubY }}
+                    className="omada-topo-hub"
+                    style={{ left: pn.hubX, top: pn.hubY }}
                   >
-                    {isCollapsed ? `+${hiddenChildCount}` : '−'}
+                    {pn.isCollapsed ? `+${pn.hiddenCount}` : '−'}
                   </button>
                 )}
               </React.Fragment>
             );
           })}
         </div>
-      </div>
 
-      {/* Bottom-Left Floating Controls: (i) Legend, Layout Toggle, Recenter / + / - */}
-      <div className="absolute bottom-3 left-3 z-20 flex flex-col gap-2.5">
-        <Popover
-          open={legendOpen}
-          onOpenChange={setLegendOpen}
-          trigger="click"
-          placement="rightBottom"
-          content={legendContent}
-        >
+        {/* Embedded Selection Inspector */}
+        {resolvedShowInspector && (selectedNode || selectedLink) && (
+          <aside
+            className="omada-topo-inspector"
+            aria-label="Selection details"
+            data-testid="topo-inspector"
+            onClick={(ev) => ev.stopPropagation()}
+          >
+            {selectedNode ? (
+              <>
+                <div className="omada-topo-insp-head">
+                  <h3>{selectedNode.label}</h3>
+                  <button
+                    type="button"
+                    aria-label="Close inspector"
+                    className="omada-topo-insp-close"
+                    onClick={handleClearSelection}
+                  >
+                    ×
+                  </button>
+                </div>
+                <dl className="omada-topo-kv">
+                  <dt>Role</dt>
+                  <dd>{selectedNode.role.toUpperCase()}</dd>
+                  <dt>Model</dt>
+                  <dd>{selectedNode.model || 'Generic Device'}</dd>
+                  <dt>Status</dt>
+                  <dd>{selectedNode.status.toUpperCase()}</dd>
+                  {selectedNode.ip && (
+                    <>
+                      <dt>IP</dt>
+                      <dd>{selectedNode.ip}</dd>
+                    </>
+                  )}
+                  {selectedNode.zone && (
+                    <>
+                      <dt>Zone</dt>
+                      <dd>{selectedNode.zone}</dd>
+                    </>
+                  )}
+                  {selectedNode.poeBudget && (
+                    <>
+                      <dt>PoE Budget</dt>
+                      <dd>{selectedNode.poeBudget}</dd>
+                    </>
+                  )}
+                  {selectedNode.stackCount > 1 && (
+                    <>
+                      <dt>Stack</dt>
+                      <dd>{selectedNode.stackCount} Units</dd>
+                    </>
+                  )}
+                  {selectedNode.count > 0 && (
+                    <>
+                      <dt>Clients</dt>
+                      <dd>{selectedNode.count}</dd>
+                    </>
+                  )}
+                  {selectedNode.badges.length > 0 && (
+                    <>
+                      <dt>Tags</dt>
+                      <dd>{selectedNode.badges.join(', ')}</dd>
+                    </>
+                  )}
+                  {selectedNode.notes && (
+                    <>
+                      <dt>Notes</dt>
+                      <dd>{selectedNode.notes}</dd>
+                    </>
+                  )}
+                </dl>
+                {(() => {
+                  const relLinks = filteredGraph.links.filter(
+                    (l) => l.from === selectedNode.id || l.to === selectedNode.id,
+                  );
+                  const sumRx = relLinks.reduce((a, l) => a + l.rxMbps, 0);
+                  const sumTx = relLinks.reduce((a, l) => a + l.txMbps, 0);
+                  if (sumRx + sumTx <= 0) return null;
+                  const rxPct = Math.round((sumRx / (sumRx + sumTx)) * 100);
+                  return (
+                    <div className="omada-topo-rate-bar">
+                      <div>
+                        Aggregate Traffic: ↓ {formatRate(sumRx)} · ↑ {formatRate(sumTx)}
+                      </div>
+                      <div className="omada-topo-bar-track">
+                        <div
+                          style={{
+                            width: `${rxPct}%`,
+                            backgroundColor: paletteColors.rx[1],
+                          }}
+                        />
+                        <div
+                          style={{
+                            width: `${100 - rxPct}%`,
+                            backgroundColor: paletteColors.tx[1],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+              </>
+            ) : (
+              selectedLink && (
+                <>
+                  <div className="omada-topo-insp-head">
+                    <h3>
+                      {(filteredGraph.nodeMap.get(selectedLink.from)?.label ??
+                        selectedLink.from) +
+                        ' → ' +
+                        (filteredGraph.nodeMap.get(selectedLink.to)?.label ??
+                          selectedLink.to)}
+                    </h3>
+                    <button
+                      type="button"
+                      aria-label="Close inspector"
+                      className="omada-topo-insp-close"
+                      onClick={handleClearSelection}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <dl className="omada-topo-kv">
+                    <dt>Medium</dt>
+                    <dd>{selectedLink.medium.toUpperCase()}</dd>
+                    {(selectedLink.fromPort || selectedLink.toPort) && (
+                      <>
+                        <dt>Ports</dt>
+                        <dd>
+                          {[selectedLink.fromPort, selectedLink.toPort]
+                            .filter(Boolean)
+                            .join(' → ')}
+                        </dd>
+                      </>
+                    )}
+                    <dt>Link Speed</dt>
+                    <dd>{selectedLink.speed || 'Auto'}</dd>
+                    {selectedLink.poe && (
+                      <>
+                        <dt>PoE</dt>
+                        <dd>Active</dd>
+                      </>
+                    )}
+                    {selectedLink.band && (
+                      <>
+                        <dt>RF Band</dt>
+                        <dd>{selectedLink.band}</dd>
+                      </>
+                    )}
+                    {selectedLink.ssid && (
+                      <>
+                        <dt>SSID</dt>
+                        <dd>{selectedLink.ssid}</dd>
+                      </>
+                    )}
+                    {selectedLink.vlan.length > 0 && (
+                      <>
+                        <dt>VLANs</dt>
+                        <dd>{selectedLink.vlan.join(', ')}</dd>
+                      </>
+                    )}
+                    <dt>Downlink</dt>
+                    <dd>{formatRate(selectedLink.rxMbps)}</dd>
+                    <dt>Uplink</dt>
+                    <dd>{formatRate(selectedLink.txMbps)}</dd>
+                    <dt>Utilization</dt>
+                    <dd>{Math.round(selectedLink.utilization * 100)}%</dd>
+                  </dl>
+                </>
+              )
+            )}
+          </aside>
+        )}
+
+        {/* Bottom-Left Floating Controls: (i) Legend, Layout Toggle, Recenter / + / - */}
+        <div className="absolute bottom-3 left-3 z-20 flex flex-col gap-2.5">
+          <Popover
+            open={legendOpen}
+            onOpenChange={setLegendOpen}
+            trigger="click"
+            placement="rightBottom"
+            content={legendContent}
+          >
+            <button
+              type="button"
+              aria-label="Topology legend"
+              data-testid="topo-legend-btn"
+              className="omada-map-floating-card flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[4px] text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
+            >
+              <SIcon name="topo-icon-property-1-9" size={16} />
+            </button>
+          </Popover>
+
           <button
             type="button"
-            aria-label="Topology legend"
-            data-testid="topo-legend-btn"
+            aria-label={
+              layout === 'horizontal'
+                ? 'Switch to vertical topology layout'
+                : 'Switch to horizontal topology layout'
+            }
+            data-testid="topo-layout-toggle-btn"
+            onClick={handleToggleLayout}
             className="omada-map-floating-card flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[4px] text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
           >
-            <SIcon name="topo-icon-property-1-9" size={16} />
+            <SIcon
+              name={
+                layout === 'horizontal' ? 'topo-icon-property-1' : 'topo-icon-property-1-2'
+              }
+              size={16}
+            />
           </button>
-        </Popover>
 
-        <button
-          type="button"
-          aria-label={
-            layout === 'horizontal'
-              ? 'Switch to vertical topology layout'
-              : 'Switch to horizontal topology layout'
-          }
-          data-testid="topo-layout-toggle-btn"
-          onClick={handleToggleLayout}
-          className="omada-map-floating-card flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[4px] text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
-        >
-          <SIcon
-            name={
-              layout === 'horizontal'
-                ? 'topo-icon-property-1'
-                : 'topo-icon-property-1-2'
-            }
-            size={16}
-          />
-        </button>
-
-        <div className="omada-map-floating-card flex w-[32px] flex-col overflow-hidden rounded-[4px]">
-          <button
-            type="button"
-            aria-label="Recenter topology"
-            data-testid="topo-recenter-btn"
-            onClick={handleRecenter}
-            className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 border-b border-[var(--omada-border-divider)] bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
-          >
-            <SIcon name="topo-icon-property-1-3" size={15} />
-          </button>
-          <button
-            type="button"
-            aria-label="Zoom in topology"
-            data-testid="topo-zoom-in-btn"
-            onClick={handleZoomIn}
-            className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 border-b border-[var(--omada-border-divider)] bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
-          >
-            <SIcon name="topo-icon-property-1-4" size={15} />
-          </button>
-          <button
-            type="button"
-            aria-label="Zoom out topology"
-            data-testid="topo-zoom-out-btn"
-            onClick={handleZoomOut}
-            className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
-          >
-            <SIcon name="topo-icon-property-1-5" size={15} />
-          </button>
+          <div className="omada-map-floating-card flex w-[32px] flex-col overflow-hidden rounded-[4px]">
+            <button
+              type="button"
+              aria-label="Recenter topology"
+              data-testid="topo-recenter-btn"
+              onClick={handleRecenter}
+              className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 border-b border-[var(--omada-border-divider)] bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
+            >
+              <SIcon name="topo-icon-property-1-3" size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in topology"
+              data-testid="topo-zoom-in-btn"
+              onClick={handleZoomIn}
+              className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 border-b border-[var(--omada-border-divider)] bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
+            >
+              <SIcon name="topo-icon-property-1-4" size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom out topology"
+              data-testid="topo-zoom-out-btn"
+              onClick={handleZoomOut}
+              className="flex h-[32px] w-[32px] cursor-pointer items-center justify-center border-0 bg-transparent text-[var(--omada-text-secondary)] transition-colors hover:text-[var(--omada-brand-text)]"
+            >
+              <SIcon name="topo-icon-property-1-5" size={15} />
+            </button>
+          </div>
         </div>
       </div>
+
+      {resolvedShowFooter && (
+        <div className="omada-topo-footer" data-testid="topo-footer-telemetry">
+          <div className="omada-topo-legend">
+            <span className="omada-topo-legend-item">
+              <span
+                className="omada-topo-swatch"
+                style={{ backgroundColor: paletteColors.rx[1] }}
+              />
+              {paletteColors.rxLabel}
+            </span>
+            <span className="omada-topo-legend-item">
+              <span
+                className="omada-topo-swatch"
+                style={{ backgroundColor: paletteColors.tx[1] }}
+              />
+              {paletteColors.txLabel}
+            </span>
+            <span className="omada-topo-legend-item">
+              <span
+                className="omada-topo-swatch"
+                style={{ backgroundColor: paletteColors.warn[1] }}
+              />
+              Congested / STP
+            </span>
+            <span className="omada-topo-legend-item">
+              <span className="omada-topo-double-swatch" />
+              MC-LAG Trunk
+            </span>
+            <span className="omada-topo-legend-item">
+              Rows: 8px (&lt;10M) · 12px (≤5G) · 16px (&gt;5G)
+            </span>
+          </div>
+          <div className="omada-topo-stats">
+            <span>
+              {filteredGraph.nodes.length} Nodes · {filteredGraph.links.length} Links
+            </span>
+            <span>
+              ↓ {formatRate(totRx)} ↑ {formatRate(totTx)}
+            </span>
+            <span>Engine: {rendererBackend}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
