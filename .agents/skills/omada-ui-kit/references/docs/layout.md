@@ -131,15 +131,17 @@ Omada Steps (`3:64441`) supporting horizontal, vertical, navigation, dot, and lo
 - **Inherited AntD props**: `className`, `classNames`, `current`, `ellipsis`, `iconRender`, `initial`, `maxCount`, `offset`, `onChange`, `percent`, `responsive`, `rootClassName`, `status`, `style`, `styles`, `variant`
 
 ### `buildOmadaAntdTheme` (`helper` · `@chenyqthu/omada-ui-kit/core`)
-Builds the Ant Design 5 ThemeConfig mapped from Omada semantic tokens.
+Builds the Ant Design 6 ThemeConfig mapped from Omada semantic tokens.
 
 ### `OmadaProvider` (`component` · `@chenyqthu/omada-ui-kit/core`)
-Root theme & styling provider for Omada UI Kit. Syncs Light / Dark / System mode to `<html data-theme>` + `.dark` (or local `.omada-scope` when `syncDocumentTheme={false}`) and wraps AntD 6 `<StyleProvider layer>`.
+Root theme & styling provider for Omada UI Kit. Syncs Light / Dark / System mode to `<html data-theme>` + `.dark` (or local `.omada-scope` when `syncDocumentTheme={false}`) and wraps AntD 6 `<StyleProvider layer>`. Supports `motionMode="deterministic"` for zero-flicker frame capture.
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
 | `children` | `React.ReactNode` | Yes |  |
 | `defaultThemeMode` | `ThemeMode` | No |  |
+| `disableTransitions` | `boolean` | No | Convenience boolean alias for `motionMode="deterministic"`. |
+| `motionMode` | `OmadaMotionMode` | No | Controls UI & chart motion behavior. Set to `'deterministic'` (for Remotion / `omada-reel` concurrent frame capture) to disable AntD `rc-motion`, CSS transitions/animations, and default ECharts `<SChart>` animations. |
 | `syncDocumentTheme` | `boolean` | No | When `true` (default), syncs `<html data-theme>` and `.dark` on `document.documentElement`. When `false`, isolates theme variables to a local `<div className="omada-scope" data-theme={resolvedTheme}>` container and mounts Ant Design popups inside that container so host apps are never mutated. |
 
 ### `useOmadaTheme` (`hook` · `@chenyqthu/omada-ui-kit/core`)

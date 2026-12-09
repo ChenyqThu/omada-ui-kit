@@ -52,7 +52,7 @@
   --omada-brand-text: #00A163;
   --omada-text-primary: rgba(255, 255, 255, 0.9);
   --omada-text-secondary: rgba(255, 255, 255, 0.65);
-  --omada-text-tertiary: rgba(255, 255, 255, 0.4);
+  --omada-text-tertiary: rgba(255, 255, 255, 0.56);
   --omada-border-divider: #353535;
 
   --omada-emu-topbar-bg: #2C2C2C;
@@ -67,7 +67,7 @@
   --omada-emu-site-pill-bg: #363636;
   --omada-emu-site-pill-hover: #424242;
   --omada-emu-site-pill-text: rgba(255, 255, 255, 0.9);
-  --omada-emu-section-label: rgba(255, 255, 255, 0.4);
+  --omada-emu-section-label: rgba(255, 255, 255, 0.56);
   --omada-emu-card-border: #353535;
   --omada-emu-beta-bg: rgba(240, 146, 66, 0.14);
   --omada-emu-beta-text: #F09242;

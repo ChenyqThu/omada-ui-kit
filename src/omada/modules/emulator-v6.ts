@@ -118,3 +118,37 @@ export {
   type SAclPolicy,
   type SAclRuleBuilderProps,
 } from '../components/SAclRuleBuilder';
+
+export {
+  SIncidentCard,
+  type SIncidentCardProps,
+  type SIncidentResolutionStatus,
+  type SIncidentSeverity,
+  type SIncidentTopologyHop,
+} from '../components/SIncidentCard';
+
+export {
+  SIntelliRecoverPanel,
+  type SIntelliRecoverDeviceItem,
+  type SIntelliRecoverPanelProps,
+  type SIntelliRecoverStage,
+} from '../components/SIntelliRecoverPanel';
+
+export {
+  SAiRfChannelPlanCard,
+  type SAiRfApPlanRow,
+  type SAiRfBandFilter,
+  type SAiRfChannelPlanCardProps,
+} from '../components/SAiRfChannelPlanCard';
+
+export {
+  SOltPonOverview,
+  type SOltPonOverviewProps,
+  type SOltPonPortRecord,
+} from '../components/SOltPonOverview';
+
+export {
+  SVigiConvergenceStrip,
+  type SVigiConvergenceStripProps,
+  type SVigiDeviceSummaryItem,
+} from '../components/SVigiConvergenceStrip';

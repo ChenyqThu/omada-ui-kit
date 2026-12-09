@@ -8,35 +8,36 @@ description: >-
   Controller UI page, or single-file HTML mockup.
 ---
 
-# Omada UI Kit (`@chenyqthu/omada-ui-kit@0.7.1`)
+# Omada UI Kit (`@chenyqthu/omada-ui-kit@0.8.0`)
 
-Build authentic **Omada Controller v6.3** interfaces under our **Dual Agent-UI Design Paradigm**:
-- **Build Pages Better**: Load **only** the progressive-disclosure slice needed below, compose verified `S*` Blocks/templates, and validate with `verify-demo.mjs --render` (Headless Chrome + `axe-core` WCAG 2.1 A/AA + `<||` overlap check).
-- **Read & Operate Pages Better**: Wrap pages with `<OmadaAgentProvider exposeWindowBridge>`, attach `agentId` to interactive controls/tables/drawers/modals (`[REDACTED]` secret masking), and expose 2–3 `useOmadaAgentAction` domain actions over `window.__OMADA_AGENT__` and WebMCP (`snapshot` / `query` / batch `act`).
+Build authentic **Omada Controller v6.4** UIs under the **Dual Agent-UI Paradigm**:
+- **Build Better**: Load only the needed slice below, compose verified `S*` Blocks/templates, and run `verify-demo.mjs --render` (Chromium + WCAG 2.1 AA + `<||` overlap check).
+- **Read & Operate Better**: Wrap pages with `<OmadaAgentProvider exposeWindowBridge>`, add `agentId` to interactive controls (`[REDACTED]` secret masking), and expose `useOmadaAgentAction` over `window.__OMADA_AGENT__` & WebMCP.
 
 ## 1. Progressive Disclosure Index (Read On Demand)
 
 | Task / Domain | Read File or Run Command |
 | :--- | :--- |
-| Fast overview & subpath map | `references/llms.txt` |
-| Single-file HTML (`window.OmadaUI`, offline `dist/assets/`) | `references/standalone.md` |
-| Page shells & reusable blocks (`SEmulatorShell`, `SFilterTableBlock`, drawers, wizards) | `references/docs/blocks.md` |
-| App layout & headers (`OmadaProvider`, `SAppShell`, `SPageHeader`) | `references/docs/layout.md` |
+| Overview & subpaths | `references/llms.txt` |
+| Single-file HTML (`window.OmadaUI`, `dist/assets/`) | `references/standalone.md` |
+| Shells & reusable blocks (`SEmulatorShell`, `SFilterTableBlock`, drawers, wizards) | `references/docs/blocks.md` |
+| Layout & headers (`OmadaProvider`, `SAppShell`, `SPageHeader`) | `references/docs/layout.md` |
 | Inputs, selects, switches, schedules, forms | `references/docs/input.md` |
-| Cards, KPIs, `STable`, `STabs` (`page`/`filter`/`capsule`/`line`), tags, port panels | `references/docs/data-display.md` |
+| Cards, KPIs, `STable`, `STabs`, tags, port panels | `references/docs/data-display.md` |
 | ECharts & health gauges/radars/rulers | `references/docs/charts.md` |
 | Alerts, modals, drawers, empty states, toasts | `references/docs/feedback.md` |
-| Controller v6.3 topology, ACL builder, settings shells, CLI console | `references/docs/emulator-v6.md` |
-| Verified `SIcon`, `SProductImage`, `SIllustration`, `SClientIcon`, `SBrandAsset` slugs | `references/docs/assets.md` or `node scripts/query-catalog.mjs search-icons <q>` |
-| Agent Bridge & WebMCP (`OmadaAgentProvider`, `agentId`, `window.__OMADA_AGENT__`, `snapshot`/`query`/`act`) | `references/docs/agent.md` |
-| Authoring custom widgets (`useControllableState`, `useSelection`, `useDragSelect`, `useRovingFocus`) | `references/docs/custom-component.md` |
-| Exact single-component props / starter template | `node scripts/query-catalog.mjs component <Name>` / `template <id> --html` |
+| v6.4 topology, AI RF, IntelliRecover, OLT PON, VIGI, ACL, settings, CLI | `references/docs/emulator-v6.md` |
+| Controlled Reel Scenes (`/scenes`, `motionMode="deterministic"`) | `references/docs/scenes.md` |
+| Verified `SIcon`/`SProductImage`/`SIllustration`/`SClientIcon`/`SBrandAsset` slugs | `references/docs/assets.md` or `query-catalog.mjs search-icons <q>` |
+| Agent Bridge & WebMCP (`OmadaAgentProvider`, `agentId`, `snapshot`/`query`/`act`) | `references/docs/agent.md` |
+| Custom widgets (`useControllableState`, `useSelection`, `useDragSelect`, `useRovingFocus`) | `references/docs/custom-component.md` |
+| Single-component props / starter template | `node scripts/query-catalog.mjs component <Name>` / `template <id> --html` |
 
 ## 2. Choose Output Mode
 
 ### Mode A — Single-File HTML Demo (Zero Build, `file://` Safe)
 
-Use classic `<script>` tags (never `<script type="module">`) and **always pin exact CDN versions** (`@0.7.1` + `@babel/standalone@7.28.4` — never `@latest` or unversioned Babel):
+Use classic `<script>` tags (never `<script type="module">`) and **always pin exact CDN versions** (`@0.8.0` + `@babel/standalone@7.28.4` — never `@latest` or unversioned Babel):
 
 ```html
 <!doctype html>
@@ -45,8 +46,8 @@ Use classic `<script>` tags (never `<script type="module">`) and **always pin ex
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Omada PRD Demo</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"></script>
   </head>
   <body style="margin: 0;">
@@ -95,7 +96,7 @@ Use classic `<script>` tags (never `<script type="module">`) and **always pin ex
 
 ### Mode B — React / Vite Project (ESM Subpaths)
 
-Import tree-shakeable subpaths (`/core`, `/blocks`, `/charts`, `/emulator`, `/assets`, `/agent`):
+Import tree-shakeable subpaths (`/core`, `/blocks`, `/charts`, `/emulator`, `/assets`, `/agent`, `/scenes`):
 
 ```tsx
 import '@chenyqthu/omada-ui-kit/style.css';
@@ -107,31 +108,20 @@ import { OmadaAgentProvider } from '@chenyqthu/omada-ui-kit/agent';
 
 ## 3. Universal Engineering Guardrails
 
-1. **No Hallucinated Components, Props, or Slugs**: Never invent `<S*>` components, prop names, `SIcon` slugs, or `SProductImage` slugs. Query `node scripts/query-catalog.mjs component <Name>` or `search-icons` / `search-assets` first.
-2. **Quick-Drawer `<||` Clearance (`44px` / `pr-9`)**: `<SEmulatorShell>` renders a fixed `36px` `<||` quick-drawer handle at top-right (`top: 12px, right: 0`).
-   - Top-level content wrappers inside `<SEmulatorShell>` MUST reserve right clearance via `style={{ padding: '20px 44px 24px 24px' }}` (or rely on `SFilterTableBlock` / `SSettingsPageShell` default `clearQuickDrawer={true}`).
-   - **NEVER** combine `className="pr-9"` with an inline shorthand `style={{ padding: 20 }}` — inline `padding` overwrites `padding-right` and causes button overlap!
-3. **Theme & Token Discipline**: Always wrap once with `<OmadaProvider>`. Use `var(--omada-*)` CSS custom properties (`--omada-bg-surface`, `--omada-text-primary`, `--omada-border-divider`, `--omada-brand`) instead of hardcoded hex colors so Light/Dark mode works automatically. For embedded micro-frontends, use `import '@chenyqthu/omada-ui-kit/style.scoped.css'` + `<OmadaProvider syncDocumentTheme={false}>`.
-4. **Ant Design 6 + Accessibility**:
-   - Use `<SButton variant="primary" | "secondary" | "outline" | "danger">` (never AntD `type="primary"`).
-   - Never use deprecated AntD v4/v5 props (`visible`, `destroyOnClose`, `overlayClassName`, `dropdownClassName`, `popupClassName`, `bodyStyle`, `headStyle`, `maskStyle`, `bordered={false}`).
-   - Icon-only buttons (`<SButton icon={...} />`) and standalone inputs/switches without visible labels MUST provide `aria-label`.
-5. **Agent-Ready Pages & External Browser Agent Fast-Path**:
-   - Wrap pages in `<OmadaAgentProvider exposeWindowBridge>` (enabled in all `templates/*.{html,tsx}`), attach `agentId="domain.control"` to interactive inputs/tables/tabs/drawers/modals, and register 2–3 high-value domain actions via `useOmadaAgentAction`.
-   - When operating a live Omada page as a browser agent, check `window.__OMADA_AGENT__` (or WebMCP tools `snapshot`, `query`, `act` on `document.modelContext`) **before** taking screenshots or clicking DOM selectors: read state via `window.__OMADA_AGENT__.snapshot()` / `query(...)` (`[REDACTED]` secrets) and run multi-step flows in 1 call via `await window.__OMADA_AGENT__.actAsync({ steps: [...] })`.
-6. **TypeScript Project Flag**: Never run bare `tsc` without `-p` in project roots (`tsconfig.json` is a solution-style `files: []` config). Always run `pnpm typecheck` or pass `-p tsconfig.app.json` / `-p tsconfig.templates.json`.
-7. **Custom Component 4-Layer Formula**: When building a novel domain widget not in the kit, reuse AntD shells (`Popover`/`SModal`/`SDrawer` — never custom `createPortal` or `mousedown` outside traps), compose `useControllableState` + `useSelection` + `useDragSelect` + `useRovingFocus` (`@chenyqthu/omada-ui-kit/core`), style with `var(--omada-*)`, and bind `useOmadaAgentControl` (see `references/docs/custom-component.md`).
+1. **No Hallucinated Symbols or Slugs**: Query `query-catalog.mjs component <Name>` / `search-icons` / `search-assets` before using any `<S*>` prop or asset slug.
+2. **Quick-Drawer `<||` Clearance (`44px` / `pr-9`)**: `<SEmulatorShell>` mounts a fixed `36px` `<||` handle at top-right. Reserve clearance via `style={{ padding: '20px 44px 24px 24px' }}` (or default `clearQuickDrawer={true}` on `SFilterTableBlock` / `SSettingsPageShell`). Never mix `className="pr-9"` with inline `style={{ padding: 20 }}`.
+3. **Theme & Token Discipline**: Wrap once with `<OmadaProvider>` (pass `motionMode="deterministic"` for Remotion/screenshot capture). Use `var(--omada-*)` tokens instead of hardcoded hex colors. For micro-frontends, use `style.scoped.css` + `<OmadaProvider syncDocumentTheme={false}>`.
+4. **No Duplicate Theme Toggle in `<SEmulatorShell>` / `<SAppShell>`**: Both `56px` Top Bars already include a native `Light / Dark / System` switcher. Never render a custom theme toggle button inside `<SPageHeader>` or page body when inside either shell.
+5. **Ant Design 6 + Accessibility**: Use `<SButton variant="primary" | "secondary" | "outline" | "danger">` (never `type="primary"`). Never use deprecated AntD v4/v5 props (`visible`, `destroyOnClose`, `overlayClassName`, `dropdownClassName`, `popupClassName`, `bodyStyle`, `headStyle`, `maskStyle`, `bordered={false}`). Provide `aria-label` on icon-only buttons and standalone controls.
+6. **Agent-Ready Pages & WebMCP Fast-Path**: Wrap pages in `<OmadaAgentProvider exposeWindowBridge>`, attach `agentId` to interactive controls, and register domain actions via `useOmadaAgentAction`. Browser agents should check `window.__OMADA_AGENT__` / WebMCP (`snapshot`, `query`, `actAsync({ steps })`) before DOM clicking.
+7. **TypeScript Project Flag**: Never run bare `tsc` without `-p`; run `pnpm typecheck` or `-p tsconfig.app.json` / `-p tsconfig.templates.json`.
+8. **Custom Component 4-Layer Formula**: Reuse AntD shells (`Popover`/`SModal`/`SDrawer`, never custom `createPortal` or `mousedown` outside traps), compose headless hooks (`@chenyqthu/omada-ui-kit/core`), style with `var(--omada-*)`, and bind `useOmadaAgentControl` (`references/docs/custom-component.md`).
 
 ## 4. Mandatory Verification Gate & Reporting
 
-Before declaring any HTML demo or TSX page complete:
-
-1. Run the bundled AST + lexical verifier on every generated/edited demo file (pass `--render` when Chromium is available to also run live runtime + WCAG 2.1 A/AA `axe` checks):
+1. Run the verifier on every generated/edited demo (`--render` adds Headless Chrome + `axe-core` WCAG 2.1 AA checks):
    ```bash
-   node scripts/verify-demo.mjs <path-to-demo.html-or-Demo.tsx>
-   # Optional headless Chromium + axe-core runtime verification:
-   node scripts/verify-demo.mjs --render <path-to-demo.html-or-Demo.tsx>
+   node scripts/verify-demo.mjs [--render] <path-to-demo.html-or-Demo.tsx>
    ```
-2. In React/TSX repositories, also run `pnpm typecheck` (or `npx tsc --noEmit -p <tsconfig.json>`).
-3. Fix all `[ERROR]` findings until exit code is `0`.
-4. **In your final response, explicitly report the exact verification command(s) executed and their exit code(s).**
+2. In React/TSX repos, also run `pnpm typecheck`.
+3. Fix all `[ERROR]` findings until exit code is `0`, and **report exact verification commands and exit codes in your final response.**

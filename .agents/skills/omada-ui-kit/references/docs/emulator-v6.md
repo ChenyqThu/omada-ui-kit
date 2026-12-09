@@ -1,6 +1,6 @@
-# Omada Controller v6.3 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)
+# Omada Controller v6.4 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)
 
-Topology canvas, ACL source-policy-destination rule builder, multi-tab settings page shell (`clearQuickDrawer`), interactive dark CLI terminal, AP distribution ruler, port graphics, and device/client status widgets.
+Topology canvas, AI Incident attribution (`SIncidentCard`), IntelliRecover PoE self-healing (`SIntelliRecoverPanel`), AI WLAN RF optimization (`SAiRfChannelPlanCard`), GPON/XGS-PON OLT DDM optical overview (`SOltPonOverview`), VIGI surveillance convergence (`SVigiConvergenceStrip`), ACL rule builder, settings shells, CLI terminal, AP distribution ruler, and port graphics.
 
 ### `LagGlyph` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
 Link Aggregation (LAG) stacked-port badge glyph.
@@ -53,6 +53,27 @@ Omada Controller v6.3 visual `Source → Policy Arrow → Destination` dual-card
 | `sourceError` | `boolean` | No | Marks Source type selector with validation error border when true. |
 | `sourceTooltip` | `string` | No | Optional tooltip shown next to the Source card heading (e.g., EAP ACL). |
 | `sourceTypeOptions` | `SAclEndpointTypeOption[]` | Yes | Selectable endpoint types for the Source card. |
+
+### `SAiRfChannelPlanCard` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
+Omada Controller v6.4 AI WLAN Optimization (`AIRFPlanning`) Channel & Power Comparison Card. Displays Previous vs. Optimized Experience Index, 2.4/5/6 GHz radio filter tabs, per-AP before/after channel & Tx power diffs, interference bars, and Apply/Rollback actions.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `applied` | `boolean` | No | Controlled applied state (`true` after recommended settings are provisioned). |
+| `className` | `string` | No |  |
+| `defaultApplied` | `boolean` | No |  |
+| `defaultBand` | `SAiRfBandFilter` | No |  |
+| `onAppliedChange` | `(applied: boolean) => void` | No |  |
+| `onApplyPrevious` | `() => void` | No | Invoked when clicking `Apply Previous Settings`. |
+| `onApplyRecommended` | `() => void` | No | Invoked when clicking `Apply Recommended Settings`. |
+| `onBandChange` | `(band: SAiRfBandFilter) => void` | No |  |
+| `optimizedIndex` | `number` | No | Projected or applied Experience Index after optimization (`0..100`). |
+| `previousIndex` | `number` | No | Site wireless Experience Index before optimization (`0..100`). |
+| `rows` | `readonly SAiRfApPlanRow[]` | No | Per-AP before/after channel, power, and interference comparison rows. |
+| `selectedBand` | `SAiRfBandFilter` | No | Controlled active radio band filter. |
+| `style` | `React.CSSProperties` | No |  |
+| `title` | `React.ReactNode` | No | Card title (defaults to `'AI WLAN Optimization'`). |
 
 ### `SApDistributionRuler` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
 RSSI AP Distribution ruler (`-90dBm` to `-30`) with rainbow signal-quality gradient bar, 5 dBm tick marks, and circular AP device cluster markers with green count badges.
@@ -142,6 +163,72 @@ Crisp white/monochrome SFP fiber transceiver module icon matching Omada Controll
 | :--- | :--- | :---: | :--- |
 | `className` | `string` | No |  |
 | `size` | `number` | No |  |
+
+### `SIncidentCard` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
+Omada Controller v6.4 Intelligent O&M Incident Attribution Card (`abnormal` / `IncidentDetailMsg`). Surfaces severity, root-cause diagnosis, blast-radius micro-topology chain, and one-click resolution controls.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `affectedClients` | `number` | No | Affected client count. |
+| `affectedDevices` | `number` | No | Affected managed device count. |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `category` | `string` | No | Domain category badge (e.g. `'Wireless'`, `'PoE & Switching'`, `'Optical GPON'`). |
+| `className` | `string` | No |  |
+| `defaultStatus` | `SIncidentResolutionStatus` | No |  |
+| `incidentId` | `string` | No | Stable incident reference ID (e.g. `'INC-6402'`). |
+| `lastOccurred` | `string` | No | Human-readable last seen timestamp. |
+| `occurrences` | `number` | No | Total occurrence count for this incident signature. |
+| `onAction` | `(action: 'resolve' \| 'ignore' \| 'reopen') => void` | No | Invoked on Resolve / Ignore / Reopen actions. |
+| `onInspectHop` | `(hopKey: string) => void` | No | Invoked when an operator selects or inspects a hop in the blast-radius chain. |
+| `onStatusChange` | `(next: SIncidentResolutionStatus) => void` | No |  |
+| `recommendation` | `React.ReactNode` | No | Recommended remediation guidance. |
+| `rootCause` | `React.ReactNode` | Yes | Primary root-cause attribution statement. |
+| `severity` | `SIncidentSeverity` | No | Severity tier determining the semantic accent indicator. |
+| `status` | `SIncidentResolutionStatus` | No | Controlled resolution lifecycle state. |
+| `style` | `React.CSSProperties` | No |  |
+| `title` | `React.ReactNode` | Yes | Incident summary headline. |
+| `topologyChain` | `readonly SIncidentTopologyHop[]` | No | Blast-radius micro-topology chain from gateway down to faulty edge node. |
+
+### `SIntelliRecoverPanel` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
+Omada Controller v6.4 IntelliRecover Self-Healing Panel (`INTELLI_RECOVER`). Pairs the official Light/Dark `intellirecover-64` illustration with PoE auto-reboot policy settings, a deterministic 4-stage self-healing state flow, and monitored PoE device recovery actions.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `activeStage` | `SIntelliRecoverStage` | No | Controlled 4-stage self-healing workflow phase. |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `autoRebootTimeoutSec` | `number` | No | Auto Reboot Timeout threshold in seconds (`INTELLI_RECOVER.AUTO_REBOOT_TIMEOUT`). |
+| `className` | `string` | No |  |
+| `defaultEnabled` | `boolean` | No |  |
+| `defaultStage` | `SIntelliRecoverStage` | No |  |
+| `description` | `React.ReactNode` | No | Brief feature explanation shown under the title. |
+| `devices` | `readonly SIntelliRecoverDeviceItem[]` | No | Monitored PoE-powered devices (EAPs, VIGI IPCs). |
+| `enabled` | `boolean` | No | Controlled global IntelliRecover enabled toggle. |
+| `maxRetries` | `number` | No | Maximum automatic PoE reboot retries per outage. |
+| `onEnabledChange` | `(enabled: boolean) => void` | No |  |
+| `onStageChange` | `(stage: SIntelliRecoverStage) => void` | No |  |
+| `onTriggerRecovery` | `(deviceKey?: string) => void` | No | Invoked when clicking `Trigger PoE Recovery`. |
+| `poeCycleIntervalSec` | `number` | No | Interval before PoE power re-application in seconds. |
+| `style` | `React.CSSProperties` | No |  |
+| `title` | `React.ReactNode` | No | Panel title (defaults to `'IntelliRecover'`). |
+
+### `SOltPonOverview` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
+Omada Controller v6.4 GPON / XGS-PON OLT Optical Overview & DDM Attenuation Ruler (`olt_settings` / `dpms` `DDMStatus`). Surfaces PON port splitter ratios, ONU online rates, DDM optical metrics, and a `-30..-5 dBm` Rx attenuation ruler.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `className` | `string` | No |  |
+| `defaultSelectedPortId` | `string` | No |  |
+| `maxRxDbm` | `number` | No | Maximum optical Rx ruler scale bound in dBm (default `-5`). |
+| `minRxDbm` | `number` | No | Minimum optical Rx ruler scale bound in dBm (default `-30`). |
+| `oltModel` | `string` | No | OLT hardware model string. |
+| `oltName` | `string` | No | Managed OLT display name. |
+| `onSelectPort` | `(portId: string) => void` | No |  |
+| `optimalRangeDbm` | `readonly [number, number]` | No | Optimal optical Rx power operating window `[low, high]` in dBm (default `[-25, -8]`). |
+| `ports` | `readonly SOltPonPortRecord[]` | No | PON port records with splitter ratio, ONU online counts, and DDM optical metrics. |
+| `productSlug` | `OmadaProductName` | No | Verified `SProductImage` hardware slug (defaults to `'ds-p7001-08'`). |
+| `selectedPortId` | `string` | No | Controlled selected PON port ID. |
+| `style` | `React.CSSProperties` | No |  |
 
 ### `SPortPanel` (`component` · `@chenyqthu/omada-ui-kit/core`)
 Interactive Switch / Gateway physical port matrix matching Omada Figma port speed colors (11 states). Supports single-row or double-row (odd top / even bottom) layout, port badges, tooltips, and selection.
@@ -260,3 +347,26 @@ Interactive Omada v6.3 Network Topology Canvas (`Dashboard -> Topology`). Render
 | `root` | `TopologyNodeData` | No | Root topology tree node (defaults to Headquarters Building hierarchy). |
 | `searchQuery` | `string` | No | Filter query matched against node name, IP, model, or MAC. |
 | `ssidFilter` | `string` | No | Optional SSID filter value (`'all'` shows all). |
+
+### `SVigiConvergenceStrip` (`component` · `@chenyqthu/omada-ui-kit/emulator`)
+Omada Controller v6.4 Unified Network + VIGI Surveillance Convergence Strip (`ipc_settings` / `nvr_settings`). Summarizes IPC/NVR online health, Surveillance VLAN, 802.3x Flow Control, PoE Extend ports, Port Isolation for IPCs toggle, and Omada Guard VMS launch actions.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `className` | `string` | No |  |
+| `defaultPortIsolationEnabled` | `boolean` | No |  |
+| `devices` | `readonly SVigiDeviceSummaryItem[]` | No | Representative converged VIGI IPC & NVR devices shown in the strip. |
+| `flowControlEnabled` | `boolean` | No | Indicates whether 802.3x Flow Control anti-frame-drop is enabled on camera switch ports. |
+| `ipcOnline` | `number` | No | Online IPC camera count. |
+| `ipcTotal` | `number` | No | Total managed IPC camera count. |
+| `nvrOnline` | `number` | No | Online NVR recorder count. |
+| `nvrTotal` | `number` | No | Total managed NVR recorder count. |
+| `onLaunchVms` | `() => void` | No | Invoked when clicking `Launch Omada Guard`. |
+| `onPortIsolationChange` | `(enabled: boolean) => void` | No |  |
+| `onRescanIpcs` | `() => void` | No | Invoked when clicking `Rescan for IPCs`. |
+| `poeExtendPorts` | `number` | No | Count of long-distance camera ports using PoE Extend Mode. |
+| `portIsolationEnabled` | `boolean` | No | Controlled `Port Isolation for IPCs` policy switch state. |
+| `style` | `React.CSSProperties` | No |  |
+| `surveillanceVlan` | `number` | No | Dedicated surveillance VLAN ID (e.g. `40`). |
+| `title` | `React.ReactNode` | No | Header title (defaults to `'Omada Guard · Surveillance Convergence'`). |

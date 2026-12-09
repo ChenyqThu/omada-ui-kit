@@ -148,6 +148,7 @@ export default defineConfig({
         emulator: path.resolve(import.meta.dirname, 'src/lib/emulator.ts'),
         assets: path.resolve(import.meta.dirname, 'src/lib/assets.ts'),
         agent: path.resolve(import.meta.dirname, 'src/lib/agent.ts'),
+        scenes: path.resolve(import.meta.dirname, 'src/lib/scenes.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

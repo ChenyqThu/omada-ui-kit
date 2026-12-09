@@ -1,6 +1,6 @@
 # Omada UI Kit — Complete Component & Asset Catalog (Ant Design 6 + React 19)
 
-All components, blocks, hooks, Agent Bridge primitives, asset helpers, theme utilities, design tokens, and standard Ant Design 6 primitives are exported from **`@chenyqthu/omada-ui-kit`** (or `@/omada` inside this repository) as well as tree-shakeable ESM subpaths (`/core`, `/blocks`, `/charts`, `/emulator`, `/assets`, `/agent`).
+All components, blocks, scenes, hooks, Agent Bridge primitives, asset helpers, theme utilities, design tokens, and standard Ant Design 6 primitives are exported from **`@chenyqthu/omada-ui-kit`** (or `@/omada` inside this repository) as well as tree-shakeable ESM subpaths (`/core`, `/blocks`, `/charts`, `/emulator`, `/assets`, `/agent`, `/scenes`).
 
 - **Stack**: React `19.3.1` · TypeScript `5.8` · Ant Design `6.7.1` · `@ant-design/cssinjs` · Tailwind CSS v4 · ECharts `5.6` · `@fontsource/manrope`
 - **Theming**: Full **Light / Dark / System** theme switching via `<OmadaProvider>` + `--omada-*` CSS variables, plus micro-frontend scoped mode (`syncDocumentTheme={false}` + `@chenyqthu/omada-ui-kit/style.scoped.css`)
@@ -42,7 +42,7 @@ import {
 
 | Symbol | Kind | Purpose | Key Props / API |
 |---|---|---|---|
-| `OmadaProvider` | Component | Root theme, Ant Design 6 token & CSS layer provider | `defaultThemeMode`, `syncDocumentTheme`, `children` |
+| `OmadaProvider` | Component | Root theme, Ant Design 6 token, CSS layer & deterministic motion provider | `defaultThemeMode`, `syncDocumentTheme`, `motionMode`, `disableTransitions`, `children` |
 | `useOmadaTheme` | Hook | Reads/updates active theme mode and semantic tokens | Returns `{ themeMode, resolvedTheme, tokens, setThemeMode }` |
 | `buildOmadaAntdTheme` | Helper | Builds Ant Design 6 `ThemeConfig` for Light or Dark mode | `(resolvedTheme: 'light' \| 'dark') => ThemeConfig` |
 | `useControllableState` | Hook | Headless controlled / uncontrolled state primitive (`Object.is` dedup, functional updater, stale-free `onChange`) | `value`, `defaultValue`, `onChange` → `[state, setState]` |
@@ -54,16 +54,16 @@ import {
 
 ---
 
-## 2. Official Figma Asset Library (`1,238` Files across `1,059` Slugs)
+## 2. Official Figma & Omada v6.4 Asset Library (`1,342` Files across `1,121` Slugs)
 
-All official Figma icons, illustrations, client badges, product thumbnails, and brand marks are bundled in `src/assets/` and exposed via typed components (`@chenyqthu/omada-ui-kit/assets`):
+All official Figma & Omada Controller v6.4 icons, illustrations, client badges, product thumbnails, and brand marks are bundled in `src/assets/` and exposed via typed components (`@chenyqthu/omada-ui-kit/assets`):
 
 | Component / Manifest | Unique Slugs (Files) | Purpose & Theme Behavior | Key Props / API |
 |---|---|---|---|
-| `SIcon` / `OMADA_ICONS` | `590` slugs (`590` SVGs, `16` categories) | Inline SVG icons; monochrome & duotone outlines adapt via `currentColor` while preserving `#00A870` green accents | `name`, `size`, `color`, `title`, `className`, `style` |
-| `SIllustration` / `OMADA_ILLUSTRATIONS` | `122` slugs (`214` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `no-devices`, `no-clients`, etc.) | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
+| `SIcon` / `OMADA_ICONS` | `610` slugs (`610` SVGs, `17` categories) | Inline SVG icons; monochrome & duotone outlines adapt via `currentColor` while preserving `#00A870` green accents | `name`, `size`, `color`, `title`, `className`, `style` |
+| `SIllustration` / `OMADA_ILLUSTRATIONS` | `134` slugs (`238` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `intellirecover-64`, `dashboard-olt`, `dashboard-vigi`, etc.) | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
 | `SClientIcon` / `OMADA_CLIENTS` | `217` slugs (`245` Light/Dark files) | Client OS, device & vendor badges (`apple`, `android-phone`, `macbook`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
-| `SProductImage` / `OMADA_PRODUCTS` | `83` slugs (`108` Light/Dark files) | Hardware gateway, switch, EAP, NVR & camera product thumbnails (`er8411`, `eap650`, `sg3452p-un-3-40`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
+| `SProductImage` / `OMADA_PRODUCTS` | `113` slugs (`168` Light/Dark files) | Hardware gateway, switch, Wi-Fi 7 EAP, GPON OLT/ONU, VIGI NVR & IPC product thumbnails (`er8411`, `sg6654xhp`, `eap783`, `ds-p7001-08`, `onu-xn020-g3v`, `vigi-ipc-c540`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SBrandAsset` / `OMADA_BRAND_ASSETS` | `47` slugs (`81` Light/Dark files) | Official Omada / Pro logos & OAuth brand pills | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
 | `OmadaLogo` / `SDeviceIcon` | `2` core components | Top Bar wordmark SVG + semantic device icon badge fallback | `height`, `className` / `type`, `size` |
 
@@ -71,18 +71,20 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasOmadaProd
 
 ---
 
-## 3. Component Reference (`114` Components + `8` Blocks + `11` Hooks)
+## 3. Component Reference (`130` Components + `10` Blocks + `9` Scenes + `11` Hooks)
 
 ### Reusable Page Blocks (`@chenyqthu/omada-ui-kit/blocks`)
 | Component / Constant | Purpose | Key Props / API |
 |---|---|---|
-| `SEmulatorShell` / `EMULATOR_NAV_GROUPS` / `EMULATOR_GLOBAL_NAV_GROUPS` | Omada Controller v6.3.0.34 shell (`56px` Top Bar, `216px`/`52px` Sidebar, grouped mega-popovers, `scope="site" \| "global"`, `<||` quick-drawer handle) | `activeKey`, `onSelect`, `scope`, `extraNavItems`, `activeSite`, `onSiteChange`, `onRefresh`, `onOpenShowcase`, `onToggleQuickDrawer`, `showQuickDrawerHandle`, `collapsed`, `onCollapsedChange` |
+| `SEmulatorShell` / `EMULATOR_NAV_GROUPS` / `EMULATOR_GLOBAL_NAV_GROUPS` | Omada Controller v6.4 shell (`56px` Top Bar with native Light/Dark/System switcher, `216px`/`52px` Sidebar, grouped mega-popovers, `scope="site" \| "global"`, `<||` quick-drawer handle) | `activeKey`, `onSelect`, `scope`, `extraNavItems`, `activeSite`, `onSiteChange`, `onRefresh`, `onOpenShowcase`, `onToggleQuickDrawer`, `showQuickDrawerHandle`, `collapsed`, `onCollapsedChange` |
 | `SFilterTableBlock` | Controller list + underline tabs + search/filter toolbar + `<||` clearance + batch action strip + `<STable>` | `title`, `subtitle`, `tabs`, `activeTab`, `onTabChange`, `searchPlaceholder`, `searchValue`, `onSearchChange`, `filters`, `primaryAction`, `extraActions`, `selectedCount`, `batchActions`, `onClearSelection`, `tableProps`, `clearQuickDrawer`, `agentId` |
 | `SInlineRuleEditorLayout` / `SInlineFormRow` | Full-pane Back + Title inline rule/profile editor with `210px` aligned rows & sticky Submit/Cancel footer | `title`, `onBack`, `onSubmit`, `onCancel`, `primaryText`, `cancelText`, `submitting`, `onHelpClick`, `footerExtra` / `label`, `tooltip`, `htmlFor` |
-| `SDetailInspectorDrawer` | 2-stage expandable inspector drawer (`420px` quick view ↔ `1040px` full detail view) with status badge & tabs | `open`, `onClose`, `title`, `subtitle`, `icon`, `status`, `statusLabel`, `expandable`, `defaultWidth`, `expandedWidth`, `tabs`, `activeTab`, `onTabChange`, `headerExtra`, `footer`, `agentId` |
+| `SDetailInspectorDrawer` | 2-stage expandable inspector drawer (`420px` quick view ↔ `1040px` full detail view) with status badge & tabs (`content` / `children`) | `open`, `onClose`, `title`, `subtitle`, `icon`, `status`, `statusLabel`, `expandable`, `defaultWidth`, `expandedWidth`, `tabs`, `activeTab`, `onTabChange`, `headerExtra`, `footer`, `agentId` |
 | `SMasterDetailSplitBlock` | Split `260px` vertical `listbox` master rail (with `useRovingFocus`) + detail pane | `masterTitle`, `masterExtra`, `items`, `activeKey`, `onSelect`, `searchable`, `searchPlaceholder`, `masterWidth`, `detailTitle`, `detailExtra`, `emptyDetail` |
 | `SWizardModal` | Stepped modal wizard with `SSteps` header, step guard & Back/Next/Finish footer | `open`, `onCancel`, `title`, `steps`, `onBeforeNext`, `onFinish`, `finishText`, `loading`, `size` |
 | `SSwitchPortPicker` | Interactive multi-switch physical port selector built on `<SPortPanel selectable />` | `switches`, `value`, `defaultValue`, `onChange`, `showLegend` |
+| `SBatchResultNotification` | Omada v6.4 batch provisioning progress & grouped Failed/Successful result notification card (`400px`) | `agentId`, `operationName`, `status`, `processedCount`, `totalCount`, `results`, `maxPreviewItems`, `onClose`, `onViewDetails` |
+| `SOpenApiScopeCard` | Omada v6.4 OpenAPI credential mode, UTC daily call quota & Network/Guard scope matrix (`[REDACTED]` secret safety) | `agentId`, `appName`, `mode`, `clientId`, `apiKeyPreview`, `secretValue`, `validity`, `enabled`, `defaultEnabled`, `onEnabledChange`, `dailyCallsUsed`, `dailyCallsLimit`, `scopes`, `onScopeChange`, `onRotateKey` |
 
 ### Layout & Navigation (`@chenyqthu/omada-ui-kit/core`)
 | Component | Purpose | Key Props / API |
@@ -161,7 +163,7 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasOmadaProd
 | `SLoading` / `SSkeleton` / `SMask` | `16`/`20`/`32px` Figma conic spinners, gradient skeletons & Light/Dark mask | `size`, `description`, `layout`, `tone` / `preset`, `rows`, `loading` / `open`, `blur`, `scope` |
 | `SEmpty` | Dashed empty state defaulting to official Figma `no-data` Light/Dark illustration | `illustration`, `title`, `description`, `icon`, `action` |
 
-### Omada Controller v6.3 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)
+### Omada Controller v6.4 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)
 | Component / Constant | Purpose | Key Props / API |
 |---|---|---|
 | `SDeviceStatus` | 7-state controller device connectivity indicator | `status`, `label` |
@@ -178,8 +180,26 @@ Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasOmadaProd
 | `SCategoryKpiCarousel` | Horizontal scrollable 10-card incident category KPI strip (`Overview`..`Security`) with `useRovingFocus` | `items`, `activeKey`, `defaultActiveKey`, `onSelect` |
 | `SAclRuleBuilder` | Source → Policy Arrow (`Permit` / `Deny`) → Destination dual-card ACL rule builder with searchable object pickers | `policy`, `source`, `onSourceChange`, `destination`, `onDestinationChange`, `sourceTypeOptions`, `destinationTypeOptions`, `getItemsForType`, `onCreateGroup`, `onInspectItem` |
 | `SExpandableSection` | Collapsible "Advanced Settings" disclosure section with animated chevron | `agentId`, `title`, `defaultExpanded`, `expanded`, `onExpandedChange`, `children` |
-| `SSettingsPageShell` / `SSettingsSection` / `SSettingsRow` / `SSettingsInfoBanner` | Reusable Omada v6.3 configuration page container (`20px` title + `(?)` Help popover, `<STabs variant="page">`, `clearQuickDrawer`, sticky `Apply` / `Cancel` footer) | `title`, `tabs`, `activeTab`, `onTabChange`, `dirty`, `onApply`, `onCancel`, `helpTitle`, `helpDescription`, `clearQuickDrawer`, `agentId` |
+| `SSettingsPageShell` / `SSettingsSection` / `SSettingsRow` / `SSettingsInfoBanner` | Reusable Omada v6.4 configuration page container (`20px` title + `(?)` Help popover, `<STabs variant="page">`, `clearQuickDrawer`, sticky `Apply` / `Cancel` footer) | `title`, `tabs`, `activeTab`, `onTabChange`, `dirty`, `onApply`, `onCancel`, `helpTitle`, `helpDescription`, `clearQuickDrawer`, `agentId` |
 | `STerminalConsole` | Split diagnostic output & interactive CLI console (`200px` `Device List` rail, monospace terminal, search highlight, command history) | `title`, `sessions`, `activeKey`, `interactive`, `onSubmitCommand`, `onClear`, `onDownload`, `emptyText` |
+| `SIncidentCard` | Omada v6.4 AI Incident attribution card with root cause, recommendation, blast-radius topology chain & resolution actions | `agentId`, `incidentId`, `title`, `category`, `severity`, `status`, `defaultStatus`, `onStatusChange`, `rootCause`, `recommendation`, `occurrences`, `lastOccurred`, `affectedDevices`, `affectedClients`, `topologyChain`, `onInspectHop`, `onAction` |
+| `SIntelliRecoverPanel` | Omada v6.4 IntelliRecover hero panel (`intellirecover-64` Light/Dark art), PoE auto-reboot policy & 4-stage self-healing flow | `agentId`, `title`, `description`, `enabled`, `defaultEnabled`, `onEnabledChange`, `activeStage`, `defaultStage`, `onStageChange`, `autoRebootTimeoutSec`, `poeCycleIntervalSec`, `maxRetries`, `devices`, `onTriggerRecovery` |
+| `SAiRfChannelPlanCard` | Omada v6.4 AI WLAN Optimization experience delta (`Previous` → `Optimized`), 2.4/5/6 GHz filter & per-AP before/after diff | `agentId`, `title`, `previousIndex`, `optimizedIndex`, `selectedBand`, `defaultBand`, `onBandChange`, `applied`, `defaultApplied`, `onAppliedChange`, `rows`, `onApplyRecommended`, `onApplyPrevious` |
+| `SOltPonOverview` | Omada v6.4 GPON/XGS-PON OLT splitter ratio tiles, ONU online rate, DDM telemetry & `-30..-5 dBm` optical attenuation ruler | `agentId`, `oltName`, `oltModel`, `productSlug`, `ports`, `selectedPortId`, `defaultSelectedPortId`, `onSelectPort`, `minRxDbm`, `maxRxDbm`, `optimalRangeDbm` |
+| `SVigiConvergenceStrip` | Omada Guard VIGI IPC/NVR convergence strip with Surveillance VLAN, 802.3x Flow Control & Port Isolation toggle | `agentId`, `title`, `ipcOnline`, `ipcTotal`, `nvrOnline`, `nvrTotal`, `surveillanceVlan`, `portIsolationEnabled`, `defaultPortIsolationEnabled`, `onPortIsolationChange`, `flowControlEnabled`, `poeExtendPorts`, `devices`, `onRescanIpcs`, `onLaunchVms` |
+
+### Deterministic Frame-Controlled Scenes (`@chenyqthu/omada-ui-kit/scenes`)
+| Component / Constant | Purpose | Key Props / API |
+|---|---|---|
+| `SiteHealthHeroScene` | Site Health Hero Dashboard (`SHealthGauge`, 4-axis `SHealthRadar`, 24h `SHealthTrendBar`, `SChannelUtilization`, WAN chart) | `agentId`, `activeStep`, `healthScore`, `timeRange`, `telemetrySnapshot`, `focusRegion`, `withShell`, `siteName` |
+| `TopologyBlastRadiusScene` | Hierarchical Campus Topology (`ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI`) & blast-radius isolation | `agentId`, `activeStep`, `anomalyNodeId`, `selectedNodeId`, `layout`, `focusRegion`, `withShell`, `siteName` |
+| `DevicePortInspectorScene` | Managed Devices inventory paired with continuous `drawerProgress` (`0..1`) 2-stage switch port inspector | `agentId`, `activeStep`, `highlightedRowKey`, `selectedPort`, `drawerOpen`, `drawerStage`, `drawerProgress`, `activeDrawerTab`, `focusRegion`, `withShell`, `siteName` |
+| `Wifi7MloConfigScene` | Wi-Fi 7 MLO (`802.11be`) & 6 GHz 320 MHz + WPA3-SAE/PMF configuration workspace (`EAP783`) | `agentId`, `activeStep`, `ssidName`, `bands`, `mloEnabled`, `channelWidth6g`, `hotspotPortalEnabled`, `focusRegion`, `withShell`, `siteName` |
+| `AiIntelliRecoverScene` | AI Incident attribution → IntelliRecover PoE++ self-healing → RTT telemetry rebound flow | `agentId`, `activeStep`, `highlightedRowKey`, `recoveryProgress`, `telemetrySnapshot`, `focusRegion`, `withShell`, `siteName` |
+| `AiRfOptimizationScene` | AI WLAN Optimization (`64% -> 94%`) paired with live `SBatchResultNotification` provisioning status | `agentId`, `activeStep`, `selectedBand`, `batchProgress`, `highlightedRowKey`, `focusRegion`, `withShell`, `siteName` |
+| `OltPonManagementScene` | GPON / XGS-PON OLT optical DDM attenuation monitoring & ONU (`XN020-G3v`) fleet inventory | `agentId`, `activeStep`, `selectedPortId`, `highlightedRowKey`, `focusRegion`, `withShell`, `siteName` |
+| `ZoneAclPolicyScene` | Zone-based ACL `Source -> Policy Arrow -> Destination` builder with `ER8411` / `SG6654XHP` binding | `agentId`, `activeStep`, `policy`, `ruleName`, `focusRegion`, `withShell`, `siteName` |
+| `VigiOpenApiEcosystemScene` | Omada Guard VIGI surveillance convergence, scoped OpenAPI card & Surveillance VLAN batch notification | `agentId`, `activeStep`, `portIsolationEnabled`, `batchStatus`, `focusRegion`, `withShell`, `siteName` |
 
 ### Pure Validators & Helpers
 - **IP / MAC**: `parseIpValue`, `validateIpv4`, `validateCidr`, `normalizeMac`, `validateMac`

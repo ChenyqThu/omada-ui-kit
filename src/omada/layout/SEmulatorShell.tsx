@@ -447,7 +447,7 @@ export interface SEmulatorShellProps {
 /**
  * Omada Controller v6.3.0.34 authentic emulator layout shell:
  * - Scoped `.omada-emulator-root` Light/Dark surface & color palette
- * - `56px` Top Bar with left controller context, centered Omada wordmark, and right utility controls
+ * - `56px` Top Bar with left controller context, centered Omada wordmark, built-in `Light / Dark / System` theme switcher dropdown menu, and right utility controls
  * - `216px` / `52px` borderless collapsible sidebar with site pill selector and 5 Title-Case sections
  * - Right-edge floating `<||` quick-drawer handle
  */

@@ -124,6 +124,15 @@ test('omada-ui-kit MCP: OAuth 2.1 (DCR + PKCE + client_credentials), /runtime/*,
     const catJson = JSON.parse(cat.result.content[0].text);
     assert.equal(catJson.matches[0].name, 'SEmulatorShell');
 
+    const scenesDoc = await rpc({
+      jsonrpc: '2.0',
+      id: 31,
+      method: 'tools/call',
+      params: { name: 'uikit_get_docs', arguments: { topic: 'scenes' } },
+    });
+    assert.notEqual(scenesDoc.result.isError, true);
+    assert.ok(scenesDoc.result.content[0].text.includes('SiteHealthHeroScene'));
+
     const tplHtml = fs.readFileSync(path.join(ROOT, 'skills/omada-ui-kit/templates/dashboard.html'), 'utf8');
     const built = await rpc({
       jsonrpc: '2.0',

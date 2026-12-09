@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Product/Chassis OLT</title>
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-1">
+            <stop stop-color="#5E6C89" offset="0%"></stop>
+            <stop stop-color="#7C89A4" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50%" y1="-42.0413535%" x2="50%" y2="122.107587%" id="linearGradient-2">
+            <stop stop-color="#BCC1CA" offset="0%"></stop>
+            <stop stop-color="#EBEEF4" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-3">
+            <stop stop-color="#5E6C89" offset="0%"></stop>
+            <stop stop-color="#7C89A4" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="Product/Chassis-OLT" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group-3" transform="translate(5.000000, 24.291749)">
+            <path d="M30,0 L30,4.08130431 C30,4.17503393 29.8929704,4.25101679 29.7609426,4.25101679 L0.239057404,4.25101679 C0.107029645,4.25101679 0,4.17503393 0,4.08130431 L0,0 L30,0 Z" id="Rectangle-39" fill="url(#linearGradient-1)"></path>
+            <g id="Group-5" transform="translate(2.220736, 1.208251)">
+                <g id="Group-4" transform="translate(6.308874, 0.000000)">
+                    <g id="Group" transform="translate(8.606067, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group备份" transform="translate(4.303033, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group备份-2">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group-Copy" transform="translate(12.909100, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <ellipse id="Oval-14" fill="#363E4D" cx="17.9407446" cy="1.45472797" rx="1" ry="1"></ellipse>
+                </g>
+                <path d="M3.07894651,0.767857143 L3.07894651,1.70497964 L0.267857143,1.70497964 L0.267857143,0.767857143 L3.07894651,0.767857143 Z" id="Rectangle-51" stroke="#A0A5AD" stroke-width="0.535714286" fill="#D8D8D8"></path>
+            </g>
+        </g>
+        <g id="Group-3" transform="translate(5.000000, 20.291749)">
+            <path d="M30,0 L30,4.08130431 C30,4.17503393 29.8929704,4.25101679 29.7609426,4.25101679 L0.239057404,4.25101679 C0.107029645,4.25101679 0,4.17503393 0,4.08130431 L0,0 L30,0 Z" id="Rectangle-39" fill="url(#linearGradient-1)"></path>
+            <g id="Group-5" transform="translate(2.220736, 1.208251)">
+                <g id="Group-4" transform="translate(6.308874, 0.000000)">
+                    <g id="Group" transform="translate(8.606067, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group备份" transform="translate(4.303033, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group备份-2">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <g id="Group-Copy" transform="translate(12.909100, 0.000000)">
+                        <polygon id="Rectangle-49" fill="#A0A5AD" points="0 0 3.34680366 0 3.34680366 2.45472797 0 2.45472797"></polygon>
+                        <polygon id="Rectangle-50" fill="#363E4D" points="0.478114808 0.490945594 2.86868885 0.490945594 2.86868885 1.96378237 0.478114808 1.96378237"></polygon>
+                        <rect id="Rectangle" fill="#363E4D" x="0.956229617" y="0" width="1.43434442" height="1"></rect>
+                    </g>
+                    <ellipse id="Oval-14" fill="#363E4D" cx="17.9407446" cy="1.45472797" rx="1" ry="1"></ellipse>
+                </g>
+                <path d="M3.07894651,0.767857143 L3.07894651,1.70497964 L0.267857143,1.70497964 L0.267857143,0.767857143 L3.07894651,0.767857143 Z" id="Rectangle-51" stroke="#A0A5AD" stroke-width="0.535714286" fill="#D8D8D8"></path>
+            </g>
+        </g>
+        <g id="Group-2" transform="translate(5.000000, 12.500000)">
+            <path d="M3.06741684,0 L26.9325832,0 C27.1130848,0 27.2782006,0.10438143 27.3594807,0.26987216 L30,5.64611405 L0,5.64611405 L2.64051928,0.26987216 C2.72179937,0.10438143 2.88691525,0 3.06741684,0 Z" id="Rectangle-39-Copy备份" fill="url(#linearGradient-2)"></path>
+            <path d="M0.239057404,5.28269425 L29.7609426,5.28269425 C29.8929704,5.28269425 30,5.3387448 30,5.40788666 L30,8.28269425 L0,8.28269425 L0,5.40788666 C0,5.3387448 0.107029645,5.28269425 0.239057404,5.28269425 Z" id="Rectangle-39备份" fill="url(#linearGradient-3)"></path>
+            <g id="Group-6" transform="translate(2.220736, 6.080664)" fill="#363E4D" stroke="#B3BBC8" stroke-width="0.3">
+                <path d="M7.35,0.15 L7.35,1.33672839 L0.15,1.33672839 L0.15,0.15 L7.35,0.15 Z" id="Rectangle-51备份"></path>
+                <path d="M14.85,0.15 L14.85,1.33672839 L7.65,1.33672839 L7.65,0.15 L14.85,0.15 Z" id="Rectangle-51备份-Copy"></path>
+                <path d="M22.35,0.15 L22.35,1.33672839 L15.15,1.33672839 L15.15,0.15 L22.35,0.15 Z" id="Rectangle-51备份-Copy-2"></path>
+            </g>
+            <ellipse id="Oval-14备份" fill="#363E4D" cx="26.4703548" cy="6.79094559" rx="1" ry="1"></ellipse>
+        </g>
+    </g>
+</svg>

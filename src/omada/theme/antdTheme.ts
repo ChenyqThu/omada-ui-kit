@@ -6,12 +6,26 @@ import {
   type ResolvedTheme,
 } from './tokens';
 
+export type OmadaMotionMode = 'interactive' | 'deterministic';
+
+export interface BuildOmadaAntdThemeOptions {
+  /**
+   * Controls Ant Design transition/motion tokens.
+   * Set to `'deterministic'` for frame-accurate Remotion / screenshot capture without async motion lag.
+   */
+  motionMode?: OmadaMotionMode;
+}
+
 /**
- * Builds the Ant Design 5 ThemeConfig mapped from Omada semantic tokens.
+ * Builds the Ant Design 6 ThemeConfig mapped from Omada semantic tokens.
  */
-export function buildOmadaAntdTheme(mode: ResolvedTheme): ThemeConfig {
+export function buildOmadaAntdTheme(
+  mode: ResolvedTheme,
+  options?: BuildOmadaAntdThemeOptions,
+): ThemeConfig {
   const t = omadaSemanticTokens[mode];
   const isDark = mode === 'dark';
+  const isDeterministic = options?.motionMode === 'deterministic';
 
   return {
     algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
@@ -49,6 +63,14 @@ export function buildOmadaAntdTheme(mode: ResolvedTheme): ThemeConfig {
       controlHeightSM: 24,
       boxShadow: t.shadowPopover,
       boxShadowSecondary: t.shadowDropdown,
+      ...(isDeterministic
+        ? {
+            motion: false,
+            motionDurationFast: '0s',
+            motionDurationMid: '0s',
+            motionDurationSlow: '0s',
+          }
+        : {}),
     },
     components: {
       Button: {

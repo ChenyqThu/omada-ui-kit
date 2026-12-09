@@ -159,6 +159,39 @@ describe('Omada Reusable Blocks & Showcase Gallery', () => {
     expect(await screen.findByText('Radios Tab Body')).toBeInTheDocument();
   });
 
+  it('supports AntD-style tab.children and props.children fallback in SDetailInspectorDrawer', async () => {
+    const { rerender } = renderThemed(
+      <SDetailInspectorDrawer
+        open
+        onClose={() => {}}
+        title="SG3428XMP-Core"
+        tabs={[
+          { key: 'overview', label: 'Overview', children: <div>Overview Via Children</div> },
+          { key: 'ports', label: 'Ports', children: <div>Ports Via Children</div> },
+        ]}
+      />,
+    );
+
+    expect(await screen.findByText('Overview Via Children')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Ports' }));
+    expect(await screen.findByText('Ports Via Children')).toBeInTheDocument();
+
+    rerender(
+      <OmadaProvider defaultThemeMode="light">
+        <SDetailInspectorDrawer
+          open
+          onClose={() => {}}
+          title="SG3428XMP-Core"
+          tabs={[{ key: 'summary', label: 'Summary' }]}
+        >
+          <div>Fallback Drawer Children</div>
+        </SDetailInspectorDrawer>
+      </OmadaProvider>,
+    );
+
+    expect(await screen.findByText('Fallback Drawer Children')).toBeInTheDocument();
+  });
+
   it('filters and selects items in SMasterDetailSplitBlock', () => {
     const selectSpy = vi.fn();
     renderThemed(

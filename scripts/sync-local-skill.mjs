@@ -22,13 +22,27 @@ function copyDirRecursive(srcDir, destDir) {
 }
 
 const canonicalSkillDir = path.join(ROOT_DIR, 'skills/omada-ui-kit');
-const localUserSkillDir = path.join(os.homedir(), '.gemini/config/skills/omada-ui-kit');
+const homeDir = os.homedir();
+const alwaysTargets = [path.join(homeDir, '.gemini/config/skills/omada-ui-kit')];
+const optionalParents = [
+  path.join(homeDir, '.agents/skills'),
+  path.join(homeDir, '.claude/skills'),
+];
 
 if (!fs.existsSync(canonicalSkillDir)) {
   console.error(`Missing canonical skill directory: ${canonicalSkillDir}`);
   process.exit(1);
 }
 
-fs.rmSync(localUserSkillDir, { recursive: true, force: true });
-copyDirRecursive(canonicalSkillDir, localUserSkillDir);
-console.log(`Synced canonical skill bundle to ${localUserSkillDir}`);
+const targets = [
+  ...alwaysTargets,
+  ...optionalParents
+    .filter((parent) => fs.existsSync(parent))
+    .map((parent) => path.join(parent, 'omada-ui-kit')),
+];
+
+for (const targetDir of targets) {
+  fs.rmSync(targetDir, { recursive: true, force: true });
+  copyDirRecursive(canonicalSkillDir, targetDir);
+  console.log(`Synced canonical skill bundle to ${targetDir}`);
+}

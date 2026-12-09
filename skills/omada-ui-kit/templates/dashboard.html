@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Omada Site Dashboard Template</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"></script>
   </head>
   <body style="margin: 0;">
@@ -36,7 +36,7 @@
       function DashboardDemo() {
         const [activeKey, setActiveKey] = useState('dashboard');
         const [refreshCount, setRefreshCount] = useState(0);
-        const { resolvedTheme, setThemeMode } = useOmadaTheme();
+        const { setThemeMode } = useOmadaTheme();
 
         useOmadaAgentAction({
           id: 'dashboard.switchSection',
@@ -49,6 +49,8 @@
           },
         });
 
+        // Interactive Light/Dark/System switching is built into SEmulatorShell's 56px Top Bar;
+        // keep this action only for programmatic external Agent Bridge calls (do not render a page-header theme button).
         useOmadaAgentAction({
           id: 'dashboard.setThemeMode',
           label: 'Set Theme Mode',
@@ -82,21 +84,13 @@
                 title="Site Dashboard"
                 description="Real-time network health & Wi-Fi spectrum overview"
                 extra={
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <SButton
-                      variant="secondary"
-                      onClick={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                    >
-                      Theme: {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
-                    </SButton>
-                    <SButton
-                      variant="primary"
-                      icon={<SIcon name="refresh" size={14} />}
-                      onClick={() => setRefreshCount((c) => c + 1)}
-                    >
-                      Refresh{refreshCount > 0 ? ` (${refreshCount})` : ''}
-                    </SButton>
-                  </div>
+                  <SButton
+                    variant="primary"
+                    icon={<SIcon name="refresh" size={14} />}
+                    onClick={() => setRefreshCount((c) => c + 1)}
+                  >
+                    Refresh{refreshCount > 0 ? ` (${refreshCount})` : ''}
+                  </SButton>
                 }
               />
 

@@ -1,43 +1,40 @@
-# @chenyqthu/omada-ui-kit@0.7.1
+# @chenyqthu/omada-ui-kit@0.8.0
 
-> TP-Link Omada Controller v6.3 React 19 + Ant Design 6 UI component kit with Light/Dark design tokens, scoped micro-frontend CSS, bundled Figma assets, deterministic Agent Bridge, and zero-build single-file HTML standalone bundle.
+> Omada Controller v6.4 React 19 + AntD 6 UI kit: Light/Dark tokens, scoped CSS, official assets, deterministic Agent Bridge, Remotion `/scenes`, and standalone HTML bundle.
 
-## Subpath Entrypoints
-- `@chenyqthu/omada-ui-kit/core`: Theme (`OmadaProvider`, `useOmadaTheme`), headless behavior hooks (`useControllableState`, `useSelection`, `useDragSelect`, `useRovingFocus`), layout, base `S*` inputs/tables/feedback
-- `@chenyqthu/omada-ui-kit/blocks`: `SEmulatorShell`, `SFilterTableBlock`, `SInlineRuleEditorLayout`, `SInlineFormRow`, `SDetailInspectorDrawer`, `SMasterDetailSplitBlock`, `SWizardModal`, `SSwitchPortPicker`
-- `@chenyqthu/omada-ui-kit/charts`: Modular ECharts (`SChart`, `SLineChart`, `SBarChart`, `SDonutChart`, `SSparkChart`, `SDonutSummaryCard`, `SHealthGauge`, `SHealthRadar`, `SHealthTrendBar`, `SChannelUtilization`)
-- `@chenyqthu/omada-ui-kit/emulator`: Controller v6.3 domain widgets (`STopologyCanvas`, `SAclRuleBuilder`, `SSettingsPageShell`, `STerminalConsole`, `SDevicePortGraphic`, `SPortPanel`)
-- `@chenyqthu/omada-ui-kit/assets`: `SIcon` (590), `SProductImage` (83), `SIllustration` (122), `SClientIcon` (217), `SBrandAsset` (47), `OmadaLogo`, `SDeviceIcon`
-- `@chenyqthu/omada-ui-kit/agent`: `OmadaAgentProvider` (`exposeWindowBridge` + WebMCP), `useOmadaAgent`, `useOmadaAgentControl`, `useOmadaAgentAction`, `registerWebMcpTools`, `OMADA_AGENT_TOOLS`, `OMADA_SECRET_MASK`
-- `@chenyqthu/omada-ui-kit/style.css`: Full stylesheet (includes Tailwind v4 preflight)
-- `@chenyqthu/omada-ui-kit/style.scoped.css`: Scoped stylesheet without global reset (pair with `<OmadaProvider syncDocumentTheme={false}>`)
-- `@chenyqthu/omada-ui-kit/standalone`: Browser IIFE bundle (`window.OmadaUI`)
+## Subpaths
+- `@chenyqthu/omada-ui-kit/core`: `OmadaProvider` (`motionMode`), `useOmadaTheme`, headless hooks, layout, inputs, tables, feedback
+- `@chenyqthu/omada-ui-kit/blocks`: SBatchResultNotification, SDetailInspectorDrawer, SEmulatorShell, SFilterTableBlock, SInlineFormRow, SInlineRuleEditorLayout, SMasterDetailSplitBlock, SOpenApiScopeCard, SSwitchPortPicker, SWizardModal
+- `@chenyqthu/omada-ui-kit/charts`: SBarChart, SChannelUtilization, SChart, SDonutChart, SDonutSummaryCard, SHealthGauge, SHealthRadar, SHealthTrendBar, SLineChart, SSparkChart
+- `@chenyqthu/omada-ui-kit/emulator`: v6.4 widgets (topology, AI RF, IntelliRecover, OLT PON, VIGI, ACL, settings, CLI, ports)
+- `@chenyqthu/omada-ui-kit/assets`: `SIcon` (610), `SProductImage` (113), `SIllustration` (134), `SClientIcon` (217), `SBrandAsset` (47)
+- `@chenyqthu/omada-ui-kit/agent`: `OmadaAgentProvider` (`exposeWindowBridge` + WebMCP), `useOmadaAgent*`, `OMADA_SECRET_MASK`
+- `@chenyqthu/omada-ui-kit/scenes`: 9 deterministic frame-controlled v6.4 Scenes + `OMADA_SCENE_MANIFEST`
+- `@chenyqthu/omada-ui-kit/style.css` | `@chenyqthu/omada-ui-kit/style.scoped.css` | `@chenyqthu/omada-ui-kit/standalone` (`window.OmadaUI`)
 
-## External Browser Agent Protocol (`window.__OMADA_AGENT__` + WebMCP)
-1. **Discover**: Check `Boolean(window.__OMADA_AGENT__)` (or browser WebMCP site tools `snapshot`, `query`, `act` on `document.modelContext`) before taking screenshots or clicking DOM selectors.
-2. **Read**: Call `window.__OMADA_AGENT__.snapshot()` for deterministic `{ controls, actions }` (secrets masked as `[REDACTED]`), or `window.__OMADA_AGENT__.query({ kind, text, id })` on large pages.
-3. **Operate**: Call `await window.__OMADA_AGENT__.actAsync({ steps: [{ id, action, value }, ...] })` (or sync `act(...)`) to mutate controls, navigate routes, open drawers/modals, and run domain actions in 1 batch call.
+## Browser Agent Protocol (`window.__OMADA_AGENT__` + WebMCP)
+Check `window.__OMADA_AGENT__` or WebMCP tools (`snapshot`, `query`, `act` on `document.modelContext`) before DOM clicking; secrets are always `[REDACTED]`.
 
-## Pinned Single-File HTML CDN URLs
-- CSS: `https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css`
-- JS: `https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js`
+## Pinned Standalone CDN
+- CSS: `https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css`
+- JS: `https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js`
 - Babel: `https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js`
 
-## Progressive-Disclosure Skill References (`skills/omada-ui-kit/`)
-- `SKILL.md`: Entrypoint workflow, output mode selection, universal guardrails & verification gate
-- `references/standalone.md`: Zero-build HTML globals, curated `antd`/`AntdIcons` subset, and `dist/assets/` resolution
-- `references/docs/blocks.md`: SDetailInspectorDrawer, SEmulatorShell, SFilterTableBlock, SInlineFormRow, SInlineRuleEditorLayout, SMasterDetailSplitBlock, SSwitchPortPicker, SWizardModal
+## Skill References (`skills/omada-ui-kit/`)
+- `SKILL.md` | `references/standalone.md`
+- `references/docs/blocks.md`: SBatchResultNotification, SDetailInspectorDrawer, SEmulatorShell, SFilterTableBlock, SInlineFormRow, SInlineRuleEditorLayout, SMasterDetailSplitBlock, SOpenApiScopeCard, SSwitchPortPicker, SWizardModal
 - `references/docs/layout.md`: buildOmadaAntdTheme, OmadaProvider, useOmadaTheme, SAnchor, SAppShell, SBreadcrumb, SDivider, SDropdown, SPageHeader, SPagination, SSteps
 - `references/docs/input.md`: createEmptySchedule, createPickerDate, createSchedulePreset, formatFileSize, formatOmadaDateRange, formatScheduleSummary, formatSlotRange, normalizeMac, normalizeScheduleValue, parseIpValue, SButton, SCascader, SCheckbox, SCheckboxGroup, SColorPicker, SDatePicker, SForm, SFormFooter, SFormItem, SFormSection, SInput, SIpInput, SMacInput, SNumberInput, SPasswordInput, SRadio, SRadioGroup, SRangePicker, SRate, SSchedule, SSearchInput, SSelect, SSlider, SSwitch, STextArea, STimePicker, STimeRangePicker, STransfer, STreeSelect, SUpload, toNativeDate, validateCidr, validateIpv4, validateMac, validateUploadFile
 - `references/docs/data-display.md`: SAvatar, SAvatarGroup, SBadge, SCard, SCollapse, SCustomTag, SDescriptions, SEditableCell, SKpiCard, SProgress, STable, STabs, STag, STile, STileGroup
 - `references/docs/charts.md`: SBarChart, SChannelUtilization, SChart, SDonutChart, SDonutSummaryCard, SHealthGauge, SHealthRadar, SHealthTrendBar, SLineChart, SSparkChart
 - `references/docs/feedback.md`: SAlert, SDrawer, SDrawerFooter, SEmpty, SInfoDialog, SLoading, SMask, SModal, SNotification, SPopconfirm, SPopover, SSkeleton, SStepModal, STooltip, STruncatedText, useOmadaConfirm, useOmadaFeedback, useOmadaNotification
-- `references/docs/emulator-v6.md`: LagGlyph, PortBadgeTile, PortStatusLegend, resolveConnectedProductSlug, SAclRuleBuilder, SApDistributionRuler, SCategoryKpiCarousel, SClientOverviewStrip, SDeviceHealthSummary, SDevicePortGraphic, SDeviceStatus, SExpandableSection, SfpGlyph, SPortPanel, SSettingsInfoBanner, SSettingsPageShell, SSettingsRow, SSettingsSection, STerminalConsole, STopologyCanvas
+- `references/docs/emulator-v6.md`: LagGlyph, PortBadgeTile, PortStatusLegend, resolveConnectedProductSlug, SAclRuleBuilder, SAiRfChannelPlanCard, SApDistributionRuler, SCategoryKpiCarousel, SClientOverviewStrip, SDeviceHealthSummary, SDevicePortGraphic, SDeviceStatus, SExpandableSection, SfpGlyph, SIncidentCard, SIntelliRecoverPanel, SOltPonOverview, SPortPanel, SSettingsInfoBanner, SSettingsPageShell, SSettingsRow, SSettingsSection, STerminalConsole, STopologyCanvas, SVigiConvergenceStrip
 - `references/docs/assets.md`: hasOmadaIcon, hasOmadaIllustration, hasOmadaProductImage, OmadaLogo, SBrandAsset, SClientIcon, SDeviceIcon, SIcon, SIllustration, SProductImage
 - `references/docs/agent.md`: OmadaAgentProvider, registerWebMcpTools, useOmadaAgent, useOmadaAgentAction, useOmadaAgentControl
-- `references/docs/custom-component.md`: useControllableState, useDragSelect, useRovingFocus, useSelection (4-Layer Custom Component Formula)
+- `references/docs/scenes.md`: AiIntelliRecoverScene, AiRfOptimizationScene, DevicePortInspectorScene, OltPonManagementScene, SiteHealthHeroScene, TopologyBlastRadiusScene, VigiOpenApiEcosystemScene, Wifi7MloConfigScene, ZoneAclPolicyScene
+- `references/docs/custom-component.md`: useControllableState, useDragSelect, useRovingFocus, useSelection
 
-## Starter Templates & Verification CLI
+## Templates & CLI
 - Templates (`templates/*.{html,tsx}`): `dashboard`, `inventory`, `acl-rules`, `settings`, `analytics-logs`
-- Query CLI: `node skills/omada-ui-kit/scripts/query-catalog.mjs component <Name>`
-- Verifier CLI: `node skills/omada-ui-kit/scripts/verify-demo.mjs [--render] <demo.html|Demo.tsx>`
+- `node skills/omada-ui-kit/scripts/query-catalog.mjs component <Name>`
+- `node skills/omada-ui-kit/scripts/verify-demo.mjs [--render] <file>`

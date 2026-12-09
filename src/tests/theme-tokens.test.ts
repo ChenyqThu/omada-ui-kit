@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildOmadaAntdTheme,
   omadaChartPalette,
+  omadaLayout,
   omadaPortColors,
+  omadaRadius,
   omadaSemanticTokens,
 } from '@/omada';
 
@@ -13,9 +15,16 @@ describe('Omada Design Tokens', () => {
     expect(darkKeys).toEqual(lightKeys);
   });
 
-  it('uses Omada Emerald Green #00A870 and contains no Figma placeholder strings', () => {
+  it('uses Omada Emerald Green #00A870 and calibrated v6.4 semantic tokens with no placeholders', () => {
     expect(omadaSemanticTokens.light.brand).toBe('#00A870');
     expect(omadaSemanticTokens.dark.brandText).toBe('#00A870');
+    expect(omadaSemanticTokens.light.brandGradient).toContain('27deg');
+    expect(omadaSemanticTokens.dark.brandGradient).toContain('27deg');
+    expect(omadaSemanticTokens.dark.topBarBg).toBe('#2C2C2C');
+    expect(omadaSemanticTokens.light.chartTooltipBg).toBe('#FFFFFF');
+    expect(omadaSemanticTokens.dark.chartTooltipBg).toBe('#333333');
+    expect(omadaRadius.tag).toBe(3);
+    expect(omadaLayout.formRowHeight).toBe(32);
 
     for (const mode of ['light', 'dark'] as const) {
       for (const value of Object.values(omadaSemanticTokens[mode])) {
@@ -32,14 +41,17 @@ describe('Omada Design Tokens', () => {
     expect(omadaChartPalette.dark).toHaveLength(20);
   });
 
-  it('builds valid Ant Design 5 theme configurations for light and dark modes', () => {
+  it('builds valid Ant Design 6 theme configurations for light, dark, and deterministic motion modes', () => {
     const lightTheme = buildOmadaAntdTheme('light');
     const darkTheme = buildOmadaAntdTheme('dark');
+    const deterministicTheme = buildOmadaAntdTheme('light', { motionMode: 'deterministic' });
 
     expect(lightTheme.token?.colorPrimary).toBe('#00A870');
     expect(lightTheme.token?.controlHeight).toBe(32);
     expect(lightTheme.token?.borderRadius).toBe(4);
     expect(darkTheme.token?.colorPrimary).toBe('#008055');
     expect(darkTheme.token?.colorBgBase).toBe('#1A1A1A');
+    expect(deterministicTheme.token?.motion).toBe(false);
+    expect(deterministicTheme.token?.motionDurationMid).toBe('0s');
   });
 });

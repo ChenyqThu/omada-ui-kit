@@ -1,6 +1,6 @@
 # Bundled Figma Icons, Hardware Photos & Illustrations (`@chenyqthu/omada-ui-kit/assets`)
 
-Verified asset components backed by 590 icons, 83 hardware models, 122 Light/Dark illustrations, 217 client icons, and 47 brand SVGs. Never guess slugs — search with `query-catalog.mjs`.
+Verified asset components backed by 610 icons, 113 hardware models, 134 Light/Dark illustrations, 217 client icons, and 47 brand SVGs. Never guess slugs — search with `query-catalog.mjs`.
 
 ### `hasOmadaIcon` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Checks whether an icon slug exists in the bundled Figma icon library.
@@ -99,12 +99,12 @@ Theme-aware Omada hardware product thumbnail backed by `src/assets/products/{lig
 | `theme` | `'light' \| 'dark' \| 'auto'` | No |  |
 
 ## Asset Counts & Sample Verified Slugs
-- **Icons (590)** — Categories: `app-category`, `button`, `custom`, `dashboard`, `event`, `general`, `map`, `member`, `other`, `quick-action`, `scene`, `sidebar`, `status`, `system`, `table`, `topbar`, `topo`
+- **Icons (610)** — Categories: `app-category`, `button`, `custom`, `dashboard`, `event`, `general`, `map`, `member`, `other`, `quick-action`, `scene`, `sidebar`, `status`, `system`, `table`, `topbar`, `topo`
   - Sample slugs: `app-category-advertisement-and-analytic-services`, `app-category-ai`, `app-category-app-stores-and-os-updates`, `app-category-audio-entertainment`, `app-category-books-and-magazines`, `app-category-books-and-magazines-2`, `app-category-certificate-authority`, `app-category-cloud-and-cdn-services`, `app-category-conference`, `app-category-cryptocurrency`, `app-category-database`, `app-category-development-tools-and-services`, `app-category-device-security`, `app-category-e-commerce`, `app-category-education`, `app-category-encrypted`, `app-category-enterprise-services`, `app-category-file-transfer`, `app-category-finance`, `app-category-food`
   - Search: `node scripts/query-catalog.mjs search-icons <keyword> 25`
-- **Products (83)** — Sample slugs: `all-in-one`, `android-phone`, `ap`, `ap-2`, `ap-group`, `ap8635-e-eu-1-20`, `beam-bridge-7`, `camera-1`, `camera-2`, `camera-3`, `camera-4`, `camera-group`, `child-ipc`, `client-group`, `computer`, `controller`, `dr3220v-4g-eu-1`, `dr3650v-eu-1-0`, `eap110-4-20-eap115-4-30`, `eap110-outdoor-un-3-2`
+- **Products (113)** — Sample slugs: `all-in-one`, `android-phone`, `ap`, `ap-2`, `ap-group`, `ap8635-e-eu-1-20`, `beam-bridge-7`, `camera-1`, `camera-2`, `camera-3`, `camera-4`, `camera-group`, `chassis-olt`, `child-ipc`, `client-group`, `computer`, `controller`, `dr3220v-4g-eu-1`, `dr3650v-eu-1-0`, `ds-p7001-04`
   - Search: `node scripts/query-catalog.mjs search-assets products <keyword> 25`
-- **Illustrations (122)** — Sample slugs: `300-160`, `account`, `account-level`, `account-manage`, `adaptive-wlan-optimization`, `add-controller`, `add-controller-2`, `add-controller-failed`, `add-controller-success`, `add-device`, `add-hardware-failed`, `add-linkage`, `add-linkage-2`, `add-new-organization`, `api-key`
+- **Illustrations (134)** — Sample slugs: `300-160`, `account`, `account-level`, `account-manage`, `adaptive-wlan-optimization`, `add-controller`, `add-controller-2`, `add-controller-failed`, `add-controller-success`, `add-device`, `add-hardware-failed`, `add-linkage`, `add-linkage-2`, `add-new-organization`, `api-key`
   - Search: `node scripts/query-catalog.mjs search-assets illustrations <keyword> 25`
 - **Client Icons (217)** — Sample slugs: `1-port`, `2-port`, `4-port`, `8-port`, `ac`, `access-control-system`, `air-conditioner`, `air-conditioner-companion`, `air-cooler`, `air-purifier`, `alarm`, `android-phone`, `android-phone-2`, `ap`, `ap-2`
   - Search: `node scripts/query-catalog.mjs search-assets clients <keyword> 25`

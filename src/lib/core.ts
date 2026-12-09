@@ -1,6 +1,14 @@
 // Theme & Providers
-export { OmadaProvider, useOmadaTheme, type OmadaProviderProps } from '../omada/theme/OmadaProvider';
-export { buildOmadaAntdTheme } from '../omada/theme/antdTheme';
+export {
+  OmadaProvider,
+  useOmadaTheme,
+  type OmadaMotionMode,
+  type OmadaProviderProps,
+} from '../omada/theme/OmadaProvider';
+export {
+  buildOmadaAntdTheme,
+  type BuildOmadaAntdThemeOptions,
+} from '../omada/theme/antdTheme';
 export {
   useControllableState,
   useDragSelect,

@@ -9,7 +9,7 @@ All contributors, coding agents, and multi-agent swarm workers MUST follow this 
 `omada-ui-kit` treats **human operators**, **code-generating agents**, and **browser-operating agents** as first-class citizens under two complementary architectural pillars:
 
 ### Pillar 1 — Let Agents Build Pages Better (生成侧友好)
-1. **Zero-Drift TypeChecker Schema**: Every public component, block, hook, and helper MUST declare strict TypeScript interfaces (`S<Name>Props` with concise JSDoc). `scripts/generate-catalog.mjs` extracts real `ts.TypeChecker` signatures directly from source into `dist/catalog.json`, `dist/llms.txt`, and 9 progressive-disclosure `references/docs/*.md` slices — never hand-maintain diverging prop docs or invent undocumented props/asset slugs.
+1. **Zero-Drift TypeChecker Schema**: Every public component, block, hook, and helper MUST declare strict TypeScript interfaces (`S<Name>Props` with concise JSDoc). `scripts/generate-catalog.mjs` extracts real `ts.TypeChecker` signatures directly from source into `dist/catalog.json`, `dist/llms.txt`, and 11 progressive-disclosure `references/docs/*.md` slices — never hand-maintain diverging prop docs or invent undocumented props/asset slugs.
 2. **Progressive Disclosure & High-Level Blocks First**: Agents load `SKILL.md` (`~2.2k` tokens) plus only the needed domain slice (`references/docs/blocks.md`, `input.md`, `agent.md`, etc., saving `~96%` context tokens vs. monolithic catalogs), and compose pages from verified Blocks (`SEmulatorShell`, `SFilterTableBlock`, `SSettingsPageShell`, `SDetailInspectorDrawer`, `SInlineRuleEditorLayout`, `SAclRuleBuilder`) and starter templates (`skills/omada-ui-kit/templates/*.{html,tsx}`).
 3. **Lightweight Standalone + Scoped Isolation**: Keep `dist/standalone.js` within `<= 4.50 MB` (heavy `products`, `illustrations`, `clients`, and `brand` media externalized under `dist/assets/` via `__OMADA_ASSET_BASE__`). Support host-safe micro-frontend embedding via `@chenyqthu/omada-ui-kit/style.scoped.css` + `<OmadaProvider syncDocumentTheme={false}>`.
 4. **Static + Live Browser Verification Loop**: Every demo or template MUST pass both static AST/lexical verification (`verify-demo.mjs`) and Headless Chrome live rendering (`verify-demo.mjs --render`, checking `0` runtime/console errors, `0` broken `<img>` decodes, `0` `<||` quick-drawer handle geometry overlaps, and `0` `axe-core` WCAG 2.1 A/AA violations).
@@ -76,10 +76,10 @@ Use Ant Design v6 APIs exclusively; never rely on removed or deprecated v4/v5 pr
 
 Reuse bundled Figma assets exported via `@chenyqthu/omada-ui-kit/assets` (or `@/omada`) instead of drawing ad-hoc SVGs or guessing URLs:
 
-- `<SIcon name="..." size={16} />` — `590` Figma SVG icons across `16` categories (`currentColor` adaptive)
-- `<SIllustration name="..." width={180} />` — `122` Light/Dark auto-switching illustrations (including `<SEmpty />` default `'no-data'`)
+- `<SIcon name="..." size={16} />` — `610` Figma SVG icons across `17` categories (`currentColor` adaptive)
+- `<SIllustration name="..." width={180} />` — `134` Light/Dark auto-switching illustrations (including `<SEmpty />` default `'no-data'`)
 - `<SClientIcon name="..." size={24} />` — `217` Light/Dark client/OS/vendor icons
-- `<SProductImage name="..." size={36} />` — `83` Light/Dark hardware gateway/switch/EAP/camera thumbnails
+- `<SProductImage name="..." size={36} />` — `113` Light/Dark hardware gateway/switch/EAP/OLT/ONU/VIGI thumbnails
 - `<SBrandAsset name="..." />` — `47` Omada brand, Pro, and OAuth SVGs
 
 Use `lucide-react` only when an icon concept does not exist in `OMADA_ICONS`.

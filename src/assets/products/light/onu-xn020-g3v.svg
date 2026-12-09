@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="72px" height="72px" viewBox="0 0 72 72" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>MAP/XN020_G3v@1x</title>
+    <defs>
+        <linearGradient x1="48.8011864%" y1="-47.0343443%" x2="51.5053931%" y2="99.8097349%" id="linearGradient-1">
+            <stop stop-color="#F3F7FD" offset="0%"></stop>
+            <stop stop-color="#BCC1CA" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="0%" y1="48.3350721%" x2="100%" y2="51.6649279%" id="linearGradient-2">
+            <stop stop-color="#E8EAED" offset="0%"></stop>
+            <stop stop-color="#C9CCD1" offset="100%"></stop>
+        </linearGradient>
+        <path d="M7.96397372,0 L46.0360263,0 C49.625936,0 52.8438715,3.13400675 53.2234863,7 L53.8126465,13 C54.1922613,16.8659932 51.3659932,20 47.5,20 L6.5,20 C2.63400675,20 -0.192261349,16.8659932 0.187353516,13 L0.776513672,7 C1.15612854,3.13400675 4.37406401,0 7.96397372,0 Z" id="path-3"></path>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="84.4951923%" id="linearGradient-5">
+            <stop stop-color="#5E6C89" offset="0%"></stop>
+            <stop stop-color="#8692A8" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="65.0970275%" y1="58.0997027%" x2="57.8125901%" y2="37.5496997%" id="linearGradient-6">
+            <stop stop-color="#49546B" offset="0%"></stop>
+            <stop stop-color="#49546B" stop-opacity="0" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="MAP/XN020_G3v" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path d="M17.0178798,13.4249957 C16.9829821,13.026113 16.7897089,12.6791375 16.5054395,12.4406071 C16.2211701,12.2020768 15.8459044,12.0719915 15.4470216,12.1068893 C15.0481389,12.141787 14.7011634,12.3350601 14.462633,12.6193295 C14.2241027,12.903599 14.0940174,13.2788646 14.1289152,13.6777474 L16.608496,42.0194866 L19.4974607,41.7667349 L17.0178798,13.4249957 Z" id="Rectangle" stroke-opacity="0.261172421" stroke="#49546B" stroke-width="0.1" fill="url(#linearGradient-1)"></path>
+        <path d="M56.5529784,12.1068893 C56.1540956,12.0719915 55.7788299,12.2020768 55.4945605,12.4406071 C55.2102911,12.6791375 55.0170179,13.026113 54.9821202,13.4249957 L52.5025393,41.7667349 L55.391504,42.0194866 L57.8710848,13.6777474 C57.9059826,13.2788646 57.7758973,12.903599 57.537367,12.6193295 C57.2988366,12.3350601 56.9518611,12.141787 56.5529784,12.1068893 Z" id="Rectangle备份" stroke-opacity="0.261172421" stroke="#49546B" stroke-width="0.1" fill="url(#linearGradient-1)"></path>
+        <g id="编组" transform="translate(9.000000, 40.000000)">
+            <mask id="mask-4" fill="white">
+                <use xlink:href="#path-3"></use>
+            </mask>
+            <use id="Rectangle-41" fill="url(#linearGradient-2)" xlink:href="#path-3"></use>
+            <path d="M15.9165039,16 C20.5402832,16 33.2993164,16 38.2075195,16 C43.1157227,16 45.5399262,18.4536027 48.6142969,20 C50.6638774,21.0309315 51.4591117,21.0309315 51,20 L3,20 C2.54088827,21.0309315 3.33612264,21.0309315 5.38570313,20 C8.46007385,18.4536027 11.2927246,16 15.9165039,16 Z" id="Rectangle-41备份" fill="url(#linearGradient-5)" mask="url(#mask-4)"></path>
+        </g>
+        <polygon id="路径" fill="url(#linearGradient-6)" opacity="0.810453869" points="31.6378892 42.0736541 31.6378892 43.5736541 26.6378892 43.5736541 26.6378892 42.0736541"></polygon>
+        <polygon id="路径备份-3" fill="url(#linearGradient-6)" opacity="0.810453869" points="39.1378892 45.0736541 39.1378892 46.5736541 34.1378892 46.5736541 34.1378892 45.0736541"></polygon>
+        <polygon id="路径备份-4" fill="url(#linearGradient-6)" opacity="0.810453869" points="52.4483718 47.75 52.4483718 49.25 47.4483718 49.25 47.4483718 47.75"></polygon>
+        <polygon id="路径备份-5" fill="url(#linearGradient-6)" opacity="0.810453869" points="34.1378892 49.25 34.1378892 50.75 29.1378892 50.75 29.1378892 49.25"></polygon>
+        <polygon id="路径备份" fill="url(#linearGradient-6)" opacity="0.810453869" points="24.5516282 46.5736541 24.5516282 48.0736541 19.5516282 48.0736541 19.5516282 46.5736541"></polygon>
+        <polygon id="路径备份-2" fill="url(#linearGradient-6)" opacity="0.810453869" points="48.5 43.5736541 48.5 45.0736541 43.5 45.0736541 43.5 43.5736541"></polygon>
+    </g>
+</svg>

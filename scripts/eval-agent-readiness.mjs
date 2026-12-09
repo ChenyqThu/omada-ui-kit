@@ -240,6 +240,19 @@ function main() {
         .replace('</OmadaAgentProvider>', '</div>'),
       expectedSubstring: 'without `<OmadaAgentProvider>`',
     },
+    {
+      name: 'babel-regex-quote-before-bad-jsx.html',
+      code: baseValidHtml
+        .replace(
+          'const TICKS =',
+          'const csvSafe = (v) => String(v).replace(/"/g, \'""\');\n      const TICKS =',
+        )
+        .replace(
+          '<SPageHeader',
+          '<SButton type="primary" onClick={() => csvSafe("a")}>Export</SButton>\n              <SPageHeader',
+        ),
+      expectedSubstring: '<SButton> does not accept `type=`',
+    },
   ];
 
   fs.rmSync(TMP_MUTATION_DIR, { recursive: true, force: true });

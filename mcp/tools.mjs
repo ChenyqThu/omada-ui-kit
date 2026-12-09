@@ -315,7 +315,7 @@ export const TOOLS = [
   {
     name: 'uikit_get_docs',
     description:
-      'Read Omada UI Kit (@chenyqthu/omada-ui-kit@0.7.1) progressive-disclosure documentation on demand: overview, SKILL.md guardrails, standalone bundle guide, blocks, layout, inputs, data-display, charts, feedback, emulator-v6, assets, agent bridge, and custom-component formulas.',
+      `Read Omada UI Kit (@chenyqthu/omada-ui-kit@${PKG.version}) progressive-disclosure documentation on demand: overview, SKILL.md guardrails, standalone bundle guide, blocks, layout, inputs, data-display, charts, feedback, emulator-v6, scenes (deterministic Remotion Reel models), assets, agent bridge, and custom-component formulas.`,
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -334,6 +334,7 @@ export const TOOLS = [
             'charts',
             'feedback',
             'emulator-v6',
+            'scenes',
             'assets',
             'agent',
             'custom-component',
@@ -347,7 +348,7 @@ export const TOOLS = [
   {
     name: 'uikit_query_catalog',
     description:
-      'Query the verified Omada Controller v6.3 catalog (catalog.json): exact TypeScript props for any S* component, icon/product/illustration/client/brand slugs, semantic tokens, recipes, or full starter page templates (.html / .tsx). Always query before writing components or slugs to avoid hallucinating props.',
+      'Query the verified Omada Controller v6.4 catalog (catalog.json): exact TypeScript props for any S* component or Reel Scene, icon/product/illustration/client/brand slugs, semantic tokens, recipes, or full starter page templates (.html / .tsx). Always query before writing components or slugs to avoid hallucinating props.',
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -468,7 +469,7 @@ export async function callTool(name, rawArgs = {}, ctx) {
           tools: TOOLS.map((t) => t.name),
           ecosystemBoundaries: {
             providedByThisMcp: [
-              'Authentic Omada Controller v6.3 React S* component library (Ant Design 6 + Omada tokens + ECharts + 590 Figma SIcon slugs + SProductImage/SIllustration/SClientIcon/SBrandAsset)',
+              'Authentic Omada Controller v6.4 React S* component library (Ant Design 6 + Omada tokens + ECharts + 610 Figma SIcon slugs + SProductImage/SIllustration/SClientIcon/SBrandAsset + 9 Controlled Reel Scene models)',
               'Server-side JSX/TSX pre-transpilation & self-hosted interactive prototype URLs (/runtime/* + /artifacts/*)',
               'Full AST + Headless Chrome + WCAG 2.1 AA + SEmulatorShell <|| overlap + window.__OMADA_AGENT__ verification',
               'Live Agent Bridge snapshot() & actAsync() interactive flow testing',
@@ -477,7 +478,7 @@ export async function callTool(name, rawArgs = {}, ctx) {
               'omada-design-system':
                 'LIVE separate Remote MCP at https://omada-ds.chenge.ink/mcp — use for 1920x1080 executive PPTX decks, borderless A4 PDF flyers/datasheets, 27-type editorial diagrams, AntV X6 flows, multi-level capability radars, Smart Axis-Break timelines, and Stageshow web motion.',
               'omada-reel':
-                'Separate video studio repo (not yet connected as Remote MCP) — use for rendered MP4 launch/promo films with VO & beat-synced audio.',
+                'Separate LIVE Remote MCP at https://omada-reel.chenge.ink/mcp — use for rendered MP4 launch/promo films, FilmManifest linting, 1080p keyframe contact sheets, async Remotion renders, and G0-G4 QA telemetry.',
               'jarvis-kos':
                 'Separate knowledge MCP at https://kos.chenge.ink/mcp (source_id: "omada") — query for verified product SKUs, firmware features, and FAQs.',
             },
@@ -495,6 +496,7 @@ export async function callTool(name, rawArgs = {}, ctx) {
         'charts',
         'feedback',
         'emulator-v6',
+        'scenes',
         'assets',
         'agent',
         'custom-component',

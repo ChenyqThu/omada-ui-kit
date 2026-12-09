@@ -140,6 +140,9 @@ function classifySourcePath(relPath, symbolName) {
   if (normalized.includes('omada/agent/')) {
     return 'agent';
   }
+  if (normalized.includes('omada/scenes/')) {
+    return 'scenes';
+  }
   if (normalized.includes('omada/theme/') || symbolName === 'OmadaProvider' || symbolName === 'useOmadaTheme') {
     return 'theme';
   }
@@ -183,6 +186,11 @@ function classifySourcePath(relPath, symbolName) {
     'SAclRuleBuilder',
     'SPortPanel',
     'SDeviceStatus',
+    'SIncidentCard',
+    'SIntelliRecoverPanel',
+    'SAiRfChannelPlanCard',
+    'SOltPonOverview',
+    'SVigiConvergenceStrip',
   ]);
   for (const name of emulatorFiles) {
     if (normalized.includes(`/${name}.tsx`) || symbolName.startsWith(name)) {
@@ -401,6 +409,7 @@ function resolveComponentPropsTypeFromValue(checker, valueSym, decl) {
 
 function buildSubpathLookup(program, checker, pkgName) {
   const orderedSubpaths = [
+    ['scenes', path.join(ROOT_DIR, 'src/lib/scenes.ts')],
     ['agent', path.join(ROOT_DIR, 'src/lib/agent.ts')],
     ['blocks', path.join(ROOT_DIR, 'src/lib/blocks.ts')],
     ['charts', path.join(ROOT_DIR, 'src/lib/charts.ts')],
@@ -425,7 +434,7 @@ function buildSubpathLookup(program, checker, pkgName) {
 
 function buildComponentCatalog(pkgName) {
   const entryPath = path.join(ROOT_DIR, 'src/omada/index.ts');
-  const subpathFiles = ['agent', 'blocks', 'charts', 'assets', 'core', 'emulator'].map((s) =>
+  const subpathFiles = ['scenes', 'agent', 'blocks', 'charts', 'assets', 'core', 'emulator'].map((s) =>
     path.join(ROOT_DIR, `src/lib/${s}.ts`),
   );
   const configPath = path.join(ROOT_DIR, 'tsconfig.lib.json');
@@ -596,9 +605,9 @@ function buildRecipes(pkgName, pkgVersion) {
       title: 'Omada Controller v6.3 Shell + Page Header',
       summary:
         'Full 56px emerald topbar, 216px collapsible sidebar with grouped mega-popovers, site switcher pill, and Light/Dark theme sync.',
-      components: ['OmadaProvider', 'SEmulatorShell', 'EMULATOR_NAV_GROUPS', 'SPageHeader', 'useOmadaTheme'],
+      components: ['OmadaProvider', 'SEmulatorShell', 'EMULATOR_NAV_GROUPS', 'SPageHeader'],
       notes:
-        'Reserve >=36px/44px right padding (e.g. padding: "20px 44px 24px 24px" or pr-9 without conflicting inline padding shorthand) inside <SEmulatorShell> to clear the fixed <|| quick-drawer handle.',
+        'Reserve >=36px/44px right padding (e.g. padding: "20px 44px 24px 24px" or pr-9 without conflicting inline padding shorthand) inside <SEmulatorShell> to clear the fixed <|| quick-drawer handle. SEmulatorShell / SAppShell Top Bar already includes a built-in Light / Dark / System theme switcher — strictly never place a duplicate Light/Dark theme toggle button in <SPageHeader> or page content.',
     },
     {
       id: 'overview-dashboard',
@@ -687,6 +696,26 @@ function buildRecipes(pkgName, pkgVersion) {
         'SIcon',
       ],
     },
+    {
+      id: 'reel-controlled-scenes',
+      title: 'Deterministic Frame-Controlled Scenes for Remotion (omada-reel)',
+      summary:
+        'Wrap any Scene from @chenyqthu/omada-ui-kit/scenes inside <OmadaProvider motionMode="deterministic"> to eliminate AntD rc-motion / CSS transition / ECharts animation flicker during concurrent frame capture and bind macro cameras via data-reel-anchor.',
+      components: [
+        'OmadaProvider',
+        'SiteHealthHeroScene',
+        'TopologyBlastRadiusScene',
+        'DevicePortInspectorScene',
+        'Wifi7MloConfigScene',
+        'AiIntelliRecoverScene',
+        'AiRfOptimizationScene',
+        'OltPonManagementScene',
+        'ZoneAclPolicyScene',
+        'VigiOpenApiEcosystemScene',
+      ],
+      notes:
+        'Drive every intermediate frame via pure props (activeStep, focusRegion, drawerProgress 0..1, highlightedRowKey, telemetrySnapshot) and query OMADA_SCENE_MANIFEST for anchor discovery.',
+    },
   ];
 }
 
@@ -740,6 +769,16 @@ function buildTemplatesMetadata() {
   ];
 }
 
+const COMPONENT_DOC_EXAMPLES = {
+  SDetailInspectorDrawer: [
+    '```tsx',
+    '<SDetailInspectorDrawer open={open} onClose={onClose} title="EAP650-Lobby" status="connected"',
+    "  tabs={[{ key: 'overview', label: 'Overview', content: <SDescriptions column={1} items={items} /> }]}",
+    '/>',
+    '```',
+  ].join('\n'),
+};
+
 function renderComponentMarkdownBlock(item) {
   const lines = [`### \`${item.name}\` (\`${item.kind}\` · \`${item.subpath}\`)`];
   if (item.description) {
@@ -763,6 +802,10 @@ function renderComponentMarkdownBlock(item) {
   }
   if (item.acceptsDomProps) {
     lines.push('- **DOM passthrough**: Accepts standard HTML/`aria-*`/`data-*` attributes.');
+  }
+  if (COMPONENT_DOC_EXAMPLES[item.name]) {
+    lines.push('');
+    lines.push(COMPONENT_DOC_EXAMPLES[item.name]);
   }
   return lines.join('\n');
 }
@@ -790,32 +833,28 @@ function generateLlmsTxt(catalog) {
 
   return `# ${name}@${version}
 
-> TP-Link Omada Controller v6.3 React 19 + Ant Design 6 UI component kit with Light/Dark design tokens, scoped micro-frontend CSS, bundled Figma assets, deterministic Agent Bridge, and zero-build single-file HTML standalone bundle.
+> Omada Controller v6.4 React 19 + AntD 6 UI kit: Light/Dark tokens, scoped CSS, official assets, deterministic Agent Bridge, Remotion \`/scenes\`, and standalone HTML bundle.
 
-## Subpath Entrypoints
-- \`${name}/core\`: Theme (\`OmadaProvider\`, \`useOmadaTheme\`), headless behavior hooks (\`useControllableState\`, \`useSelection\`, \`useDragSelect\`, \`useRovingFocus\`), layout, base \`S*\` inputs/tables/feedback
-- \`${name}/blocks\`: \`SEmulatorShell\`, \`SFilterTableBlock\`, \`SInlineRuleEditorLayout\`, \`SInlineFormRow\`, \`SDetailInspectorDrawer\`, \`SMasterDetailSplitBlock\`, \`SWizardModal\`, \`SSwitchPortPicker\`
-- \`${name}/charts\`: Modular ECharts (\`SChart\`, \`SLineChart\`, \`SBarChart\`, \`SDonutChart\`, \`SSparkChart\`, \`SDonutSummaryCard\`, \`SHealthGauge\`, \`SHealthRadar\`, \`SHealthTrendBar\`, \`SChannelUtilization\`)
-- \`${name}/emulator\`: Controller v6.3 domain widgets (\`STopologyCanvas\`, \`SAclRuleBuilder\`, \`SSettingsPageShell\`, \`STerminalConsole\`, \`SDevicePortGraphic\`, \`SPortPanel\`)
-- \`${name}/assets\`: \`SIcon\` (${catalog.counts.icons}), \`SProductImage\` (${catalog.counts.products}), \`SIllustration\` (${catalog.counts.illustrations}), \`SClientIcon\` (${catalog.counts.clients}), \`SBrandAsset\` (${catalog.counts.brand}), \`OmadaLogo\`, \`SDeviceIcon\`
-- \`${name}/agent\`: \`OmadaAgentProvider\` (\`exposeWindowBridge\` + WebMCP), \`useOmadaAgent\`, \`useOmadaAgentControl\`, \`useOmadaAgentAction\`, \`registerWebMcpTools\`, \`OMADA_AGENT_TOOLS\`, \`OMADA_SECRET_MASK\`
-- \`${name}/style.css\`: Full stylesheet (includes Tailwind v4 preflight)
-- \`${name}/style.scoped.css\`: Scoped stylesheet without global reset (pair with \`<OmadaProvider syncDocumentTheme={false}>\`)
-- \`${name}/standalone\`: Browser IIFE bundle (\`window.OmadaUI\`)
+## Subpaths
+- \`${name}/core\`: \`OmadaProvider\` (\`motionMode\`), \`useOmadaTheme\`, headless hooks, layout, inputs, tables, feedback
+- \`${name}/blocks\`: ${byCategory('blocks')}
+- \`${name}/charts\`: ${byCategory('charts')}
+- \`${name}/emulator\`: v6.4 widgets (topology, AI RF, IntelliRecover, OLT PON, VIGI, ACL, settings, CLI, ports)
+- \`${name}/assets\`: \`SIcon\` (${catalog.counts.icons}), \`SProductImage\` (${catalog.counts.products}), \`SIllustration\` (${catalog.counts.illustrations}), \`SClientIcon\` (${catalog.counts.clients}), \`SBrandAsset\` (${catalog.counts.brand})
+- \`${name}/agent\`: \`OmadaAgentProvider\` (\`exposeWindowBridge\` + WebMCP), \`useOmadaAgent*\`, \`OMADA_SECRET_MASK\`
+- \`${name}/scenes\`: ${catalog.counts.scenes} deterministic frame-controlled v6.4 Scenes + \`OMADA_SCENE_MANIFEST\`
+- \`${name}/style.css\` | \`${name}/style.scoped.css\` | \`${name}/standalone\` (\`window.OmadaUI\`)
 
-## External Browser Agent Protocol (\`window.__OMADA_AGENT__\` + WebMCP)
-1. **Discover**: Check \`Boolean(window.__OMADA_AGENT__)\` (or browser WebMCP site tools \`snapshot\`, \`query\`, \`act\` on \`document.modelContext\`) before taking screenshots or clicking DOM selectors.
-2. **Read**: Call \`window.__OMADA_AGENT__.snapshot()\` for deterministic \`{ controls, actions }\` (secrets masked as \`[REDACTED]\`), or \`window.__OMADA_AGENT__.query({ kind, text, id })\` on large pages.
-3. **Operate**: Call \`await window.__OMADA_AGENT__.actAsync({ steps: [{ id, action, value }, ...] })\` (or sync \`act(...)\`) to mutate controls, navigate routes, open drawers/modals, and run domain actions in 1 batch call.
+## Browser Agent Protocol (\`window.__OMADA_AGENT__\` + WebMCP)
+Check \`window.__OMADA_AGENT__\` or WebMCP tools (\`snapshot\`, \`query\`, \`act\` on \`document.modelContext\`) before DOM clicking; secrets are always \`[REDACTED]\`.
 
-## Pinned Single-File HTML CDN URLs
+## Pinned Standalone CDN
 - CSS: \`${cdn.pinnedCss}\`
 - JS: \`${cdn.pinnedStandalone}\`
 - Babel: \`${cdn.babelStandalone}\`
 
-## Progressive-Disclosure Skill References (\`skills/omada-ui-kit/\`)
-- \`SKILL.md\`: Entrypoint workflow, output mode selection, universal guardrails & verification gate
-- \`references/standalone.md\`: Zero-build HTML globals, curated \`antd\`/\`AntdIcons\` subset, and \`dist/assets/\` resolution
+## Skill References (\`skills/omada-ui-kit/\`)
+- \`SKILL.md\` | \`references/standalone.md\`
 - \`references/docs/blocks.md\`: ${byCategory('blocks')}
 - \`references/docs/layout.md\`: ${byCategory('theme')}, ${byCategory('layout')}
 - \`references/docs/input.md\`: ${byCategory('input')}
@@ -825,12 +864,13 @@ function generateLlmsTxt(catalog) {
 - \`references/docs/emulator-v6.md\`: ${byCategory('emulator-v6')}
 - \`references/docs/assets.md\`: ${byCategory('assets')}
 - \`references/docs/agent.md\`: ${byCategory('agent')}
-- \`references/docs/custom-component.md\`: ${byCategory('behaviors')} (4-Layer Custom Component Formula)
+- \`references/docs/scenes.md\`: ${byCategory('scenes')}
+- \`references/docs/custom-component.md\`: ${byCategory('behaviors')}
 
-## Starter Templates & Verification CLI
+## Templates & CLI
 - Templates (\`templates/*.{html,tsx}\`): ${catalog.templates.map((t) => `\`${t.id}\``).join(', ')}
-- Query CLI: \`node skills/omada-ui-kit/scripts/query-catalog.mjs component <Name>\`
-- Verifier CLI: \`node skills/omada-ui-kit/scripts/verify-demo.mjs [--render] <demo.html|Demo.tsx>\`
+- \`node skills/omada-ui-kit/scripts/query-catalog.mjs component <Name>\`
+- \`node skills/omada-ui-kit/scripts/verify-demo.mjs [--render] <file>\`
 `;
 }
 
@@ -1071,9 +1111,34 @@ export const CustomChannelMatrix: React.FC<CustomChannelMatrixProps> = ({
       nonAntd(['feedback']),
     ),
     'emulator-v6.md': buildCategoryDoc(
-      'Omada Controller v6.3 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)',
-      'Topology canvas, ACL source-policy-destination rule builder, multi-tab settings page shell (`clearQuickDrawer`), interactive dark CLI terminal, AP distribution ruler, port graphics, and device/client status widgets.',
+      'Omada Controller v6.4 Domain Widgets (`@chenyqthu/omada-ui-kit/emulator`)',
+      'Topology canvas, AI Incident attribution (`SIncidentCard`), IntelliRecover PoE self-healing (`SIntelliRecoverPanel`), AI WLAN RF optimization (`SAiRfChannelPlanCard`), GPON/XGS-PON OLT DDM optical overview (`SOltPonOverview`), VIGI surveillance convergence (`SVigiConvergenceStrip`), ACL rule builder, settings shells, CLI terminal, AP distribution ruler, and port graphics.',
       nonAntd(['emulator-v6']),
+    ),
+    'scenes.md': buildCategoryDoc(
+      'Deterministic Frame-Controlled Scenes (`@chenyqthu/omada-ui-kit/scenes`)',
+      'Zero-backend, pure-props Omada Controller v6.4 Scene models designed for Remotion (`omada-reel`) concurrent frame rendering and macro-camera PRD showcases. Pair with `<OmadaProvider motionMode="deterministic">` to disable AntD `rc-motion`, CSS transitions, and ECharts animations.',
+      nonAntd(['scenes']),
+      `## Remotion / \`omada-reel\` Deterministic Usage Pattern
+
+\`\`\`tsx
+import '@chenyqthu/omada-ui-kit/style.css';
+import { OmadaProvider } from '@chenyqthu/omada-ui-kit/core';
+import { DevicePortInspectorScene, OMADA_SCENE_MANIFEST } from '@chenyqthu/omada-ui-kit/scenes';
+
+export const PortMacroShot = ({ progress }: { progress: number }) => (
+  <OmadaProvider defaultThemeMode="light" motionMode="deterministic">
+    <DevicePortInspectorScene
+      activeStep="expanded-ports"
+      drawerProgress={progress}
+      selectedPort={1}
+      focusRegion="port-inspector.port-graphic"
+    />
+  </OmadaProvider>
+);
+\`\`\`
+
+All 9 scenes stamp stable \`data-reel-scene\`, \`data-reel-step\`, and \`data-reel-anchor="<scene>.<target>"\` attributes listed in \`OMADA_SCENE_MANIFEST\`.`,
     ),
     'assets.md': buildCategoryDoc(
       'Bundled Figma Icons, Hardware Photos & Illustrations (`@chenyqthu/omada-ui-kit/assets`)',
@@ -1173,6 +1238,10 @@ function copyDirRecursive(srcDir, destDir) {
 
 function main() {
   const pkg = readJson(path.join(ROOT_DIR, 'package.json'));
+  const canonicalSkillDir = path.join(ROOT_DIR, 'skills/omada-ui-kit');
+  // Sync SKILL.md and templates/*.html version strings BEFORE reading template payloads into catalog.json
+  syncSkillVersionStrings(canonicalSkillDir, pkg.name, pkg.version);
+
   const tokensPath = path.join(ROOT_DIR, 'src/omada/theme/tokens.ts');
   const iconsManifestPath = path.join(ROOT_DIR, 'src/omada/assets/iconsManifest.ts');
   const assetsManifestPath = path.join(ROOT_DIR, 'src/omada/assets/assetsManifest.ts');
@@ -1208,6 +1277,7 @@ function main() {
         emulator: `${pkg.name}/emulator`,
         assets: `${pkg.name}/assets`,
         agent: `${pkg.name}/agent`,
+        scenes: `${pkg.name}/scenes`,
         styleCss: `${pkg.name}/style.css`,
         styleScopedCss: `${pkg.name}/style.scoped.css`,
         standalone: `${pkg.name}/standalone`,
@@ -1225,6 +1295,7 @@ function main() {
     counts: {
       components: components.filter((c) => c.kind === 'component').length,
       blocks: components.filter((c) => c.category === 'blocks' && c.kind === 'component').length,
+      scenes: components.filter((c) => c.category === 'scenes' && c.kind === 'component').length,
       antdPrimitives: components.filter((c) => c.kind === 'antd-primitive').length,
       hooksAndHelpers: components.filter((c) => c.kind === 'hook' || c.kind === 'helper').length,
       templates: buildTemplatesMetadata().length,
@@ -1284,9 +1355,7 @@ function main() {
     fs.writeFileSync(path.join(skillDocsDir, docName), content, 'utf8');
   }
 
-  // 3. Sync version strings & copy canonical skill (`skills/omada-ui-kit`) -> `.agents/skills/omada-ui-kit`
-  const canonicalSkillDir = path.join(ROOT_DIR, 'skills/omada-ui-kit');
-  syncSkillVersionStrings(canonicalSkillDir, pkg.name, pkg.version);
+  // 3. Copy canonical skill (`skills/omada-ui-kit`) -> `.agents/skills/omada-ui-kit`
   const workspaceAgentSkillDir = path.join(ROOT_DIR, '.agents/skills/omada-ui-kit');
   fs.rmSync(workspaceAgentSkillDir, { recursive: true, force: true });
   copyDirRecursive(canonicalSkillDir, workspaceAgentSkillDir);

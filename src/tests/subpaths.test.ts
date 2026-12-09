@@ -8,6 +8,7 @@ import * as blocksEntry from '../lib/blocks';
 import * as chartsEntry from '../lib/charts';
 import * as coreEntry from '../lib/core';
 import * as emulatorEntry from '../lib/emulator';
+import * as scenesEntry from '../lib/scenes';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..', '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -58,6 +59,8 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(blocksEntry.SMasterDetailSplitBlock).toBeDefined();
     expect(blocksEntry.SWizardModal).toBeDefined();
     expect(blocksEntry.SSwitchPortPicker).toBeDefined();
+    expect(blocksEntry.SBatchResultNotification).toBeDefined();
+    expect(blocksEntry.SOpenApiScopeCard).toBeDefined();
 
     expect(chartsEntry.SChart).toBeDefined();
     expect(chartsEntry.SLineChart).toBeDefined();
@@ -74,6 +77,22 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(emulatorEntry.SAclRuleBuilder).toBeDefined();
     expect(emulatorEntry.SSettingsPageShell).toBeDefined();
     expect(emulatorEntry.STerminalConsole).toBeDefined();
+    expect(emulatorEntry.SIncidentCard).toBeDefined();
+    expect(emulatorEntry.SIntelliRecoverPanel).toBeDefined();
+    expect(emulatorEntry.SAiRfChannelPlanCard).toBeDefined();
+    expect(emulatorEntry.SOltPonOverview).toBeDefined();
+    expect(emulatorEntry.SVigiConvergenceStrip).toBeDefined();
+
+    expect(scenesEntry.OMADA_SCENE_MANIFEST).toHaveLength(9);
+    expect(scenesEntry.SiteHealthHeroScene).toBeDefined();
+    expect(scenesEntry.TopologyBlastRadiusScene).toBeDefined();
+    expect(scenesEntry.DevicePortInspectorScene).toBeDefined();
+    expect(scenesEntry.Wifi7MloConfigScene).toBeDefined();
+    expect(scenesEntry.AiIntelliRecoverScene).toBeDefined();
+    expect(scenesEntry.AiRfOptimizationScene).toBeDefined();
+    expect(scenesEntry.OltPonManagementScene).toBeDefined();
+    expect(scenesEntry.ZoneAclPolicyScene).toBeDefined();
+    expect(scenesEntry.VigiOpenApiEcosystemScene).toBeDefined();
 
     expect(assetsEntry.SIcon).toBeDefined();
     expect(assetsEntry.SProductImage).toBeDefined();
@@ -127,7 +146,7 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(scopedCss.includes(':where(.omada-scope,.omada-emulator-root)')).toBe(true);
     expect(/\}\.ant-input-filled\b/.test(scopedCss)).toBe(false);
 
-    for (const entry of ['index', 'core', 'blocks', 'charts', 'emulator', 'assets', 'agent']) {
+    for (const entry of ['index', 'core', 'blocks', 'charts', 'emulator', 'assets', 'agent', 'scenes']) {
       const dtsPath = path.join(DIST_DIR, 'types', 'lib', `${entry}.d.ts`);
       expect(fs.existsSync(dtsPath), `Missing .d.ts: ${dtsPath}`).toBe(true);
       const dtsText = fs.readFileSync(dtsPath, 'utf8');

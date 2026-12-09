@@ -262,6 +262,83 @@ function extractJsxElementsWithTsAst(ts, code, lineOffset, fileLabel, errors) {
 /**
  * Engine 2: Zero-dependency brace/quote-aware lexical JSX scanner (fallback when `typescript` is absent).
  */
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return',
+  'case',
+  'throw',
+  'typeof',
+  'void',
+  'delete',
+  'await',
+  'yield',
+  'in',
+  'of',
+  'instanceof',
+  'new',
+  'else',
+  'do',
+]);
+
+function isRegexAllowedAfter(code, slashIdx) {
+  let prevIdx = slashIdx - 1;
+  while (prevIdx >= 0 && /\s/.test(code[prevIdx])) prevIdx -= 1;
+  if (prevIdx < 0) return true;
+  const prevCh = code[prevIdx];
+  if (prevCh === '<') return false;
+  if (prevCh === '>') {
+    return prevIdx > 0 && code[prevIdx - 1] === '=';
+  }
+  if (prevCh === '+' || prevCh === '-') {
+    return !(prevIdx > 0 && code[prevIdx - 1] === prevCh);
+  }
+  if ('([,{;:?!~=*%&|^'.includes(prevCh)) return true;
+  if (/[A-Za-z0-9_$]/.test(prevCh)) {
+    const wordMatch = /([A-Za-z_$][A-Za-z0-9_$]*)$/.exec(code.slice(0, prevIdx + 1));
+    if (!wordMatch) return false;
+    const wordStart = prevIdx + 1 - wordMatch[1].length;
+    if (wordStart > 0 && code[wordStart - 1] === '.') return false;
+    return REGEX_PRECEDING_KEYWORDS.has(wordMatch[1]);
+  }
+  return false;
+}
+
+function trySkipRegexLiteral(code, slashIdx) {
+  if (code[slashIdx] !== '/' || code[slashIdx + 1] === '/' || code[slashIdx + 1] === '*') {
+    return -1;
+  }
+  if (!isRegexAllowedAfter(code, slashIdx)) {
+    return -1;
+  }
+  let j = slashIdx + 1;
+  let inCharClass = false;
+  while (j < code.length) {
+    const c = code[j];
+    if (c === '\n' || c === '\r') return -1;
+    if (c === '\\') {
+      if (j + 1 >= code.length || code[j + 1] === '\n' || code[j + 1] === '\r') return -1;
+      j += 2;
+      continue;
+    }
+    if (c === '[' && !inCharClass) {
+      inCharClass = true;
+      j += 1;
+      continue;
+    }
+    if (c === ']' && inCharClass) {
+      inCharClass = false;
+      j += 1;
+      continue;
+    }
+    if (c === '/' && !inCharClass) {
+      j += 1;
+      while (j < code.length && /[A-Za-z]/.test(code[j])) j += 1;
+      return j;
+    }
+    j += 1;
+  }
+  return -1;
+}
+
 function skipBalancedBraces(code, openBraceIdx) {
   let depth = 0;
   let i = openBraceIdx;
@@ -286,6 +363,13 @@ function skipBalancedBraces(code, openBraceIdx) {
       while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i += 1;
       i += 2;
       continue;
+    }
+    if (ch === '/') {
+      const afterRegex = trySkipRegexLiteral(code, i);
+      if (afterRegex !== -1) {
+        i = afterRegex;
+        continue;
+      }
     }
     if (ch === '{') depth += 1;
     else if (ch === '}') {
@@ -388,7 +472,7 @@ function extractJsxElementsLexical(code, lineOffset) {
         continue;
       }
     } else {
-      // JS expression/statement mode: skip comments, strings, and template literal text
+      // JS expression/statement mode: skip comments, regex literals, strings, and template literal text
       if (ch === '/' && code[i + 1] === '/') {
         while (i < code.length && code[i] !== '\n') i += 1;
         continue;
@@ -398,6 +482,13 @@ function extractJsxElementsLexical(code, lineOffset) {
         while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i += 1;
         i += 2;
         continue;
+      }
+      if (ch === '/') {
+        const afterRegex = trySkipRegexLiteral(code, i);
+        if (afterRegex !== -1) {
+          i = afterRegex;
+          continue;
+        }
       }
       if (ch === "'" || ch === '"') {
         const q = ch;
@@ -644,6 +735,8 @@ function verifySingleTarget(targetArg, ctx) {
   let checkedAssetSlugs = 0;
   let checkedJsxTags = 0;
   const seenStaticAgentIds = new Map();
+  let detectedThemeShell = null;
+  const themeToggleButtons = [];
 
   const codeBlocks = [];
   if (isHtml) {
@@ -674,6 +767,10 @@ function verifySingleTarget(targetArg, ctx) {
       const { tagName, line, hasSpread, hasNonEmptyChildren, attrs } = el;
       const baseTag = tagName.split('.')[0];
 
+      if (baseTag === 'SEmulatorShell' || baseTag === 'SAppShell') {
+        detectedThemeShell = detectedThemeShell ?? baseTag;
+      }
+
       const agentIdAttr = attrs.find((a) => a.name === 'agentId');
       if (agentIdAttr && agentIdAttr.staticString) {
         const prevLine = seenStaticAgentIds.get(agentIdAttr.staticString);
@@ -699,6 +796,13 @@ function verifySingleTarget(targetArg, ctx) {
       }
 
       const attrMap = new Map(attrs.map((a) => [a.name, a]));
+
+      if (tagName === 'SButton') {
+        const onClickAttr = attrMap.get('onClick');
+        if (onClickAttr?.rawValueText && /\bsetThemeMode\b/.test(onClickAttr.rawValueText)) {
+          themeToggleButtons.push({ line: onClickAttr.line });
+        }
+      }
 
       // 2. Deprecated AntD v4/v5 props
       for (const attr of attrs) {
@@ -819,6 +923,12 @@ function verifySingleTarget(targetArg, ctx) {
     }
   }
 
+  if (isHtml && codeBlocks.length > 0 && checkedJsxTags === 0 && errors.length === 0) {
+    errors.push(
+      'Extracted 0 JSX elements from <script type="text/babel">; check for syntax errors or unclosed quotes/braces.',
+    );
+  }
+
   // 8. Standalone HTML Agent Bridge provider wiring check
   if (
     isHtml &&
@@ -846,6 +956,15 @@ function verifySingleTarget(targetArg, ctx) {
     warnings.push(
       'SEmulatorShell renders a right-edge `<||` quick-drawer handle by default; add `padding: "20px 44px 24px 24px"` or `pr-9` on top-right controls.',
     );
+  }
+
+  // 10. Advisory warning if page renders a manual setThemeMode <SButton> inside SEmulatorShell / SAppShell
+  if (detectedThemeShell && themeToggleButtons.length > 0) {
+    for (const btn of themeToggleButtons) {
+      warnings.push(
+        `Line ${btn.line}: Top Bar 已内置主题切换器，请勿在页面内重复渲染主题按钮 (<${detectedThemeShell}> 56px Top Bar already includes a native Light / Dark / System switcher; remove setThemeMode from <SButton onClick>).`,
+      );
+    }
   }
 
   for (const w of warnings) {

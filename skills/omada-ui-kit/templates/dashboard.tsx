@@ -27,7 +27,7 @@ const TREND_TICKS: SHealthTickStatus[] = Array.from({ length: 48 }, (_, i) =>
 const SiteDashboardContent: React.FC = () => {
   const [activeKey, setActiveKey] = useState('dashboard');
   const [refreshCount, setRefreshCount] = useState(0);
-  const { resolvedTheme, setThemeMode } = useOmadaTheme();
+  const { setThemeMode } = useOmadaTheme();
 
   useOmadaAgentAction({
     id: 'dashboard.switchSection',
@@ -40,6 +40,8 @@ const SiteDashboardContent: React.FC = () => {
     },
   });
 
+  // Interactive Light/Dark/System switching is built into SEmulatorShell's 56px Top Bar;
+  // keep this action only for programmatic external Agent Bridge calls (do not render a page-header theme button).
   useOmadaAgentAction({
     id: 'dashboard.setThemeMode',
     label: 'Set Theme Mode',
@@ -73,21 +75,13 @@ const SiteDashboardContent: React.FC = () => {
           title="Site Dashboard"
           description="Real-time network health & Wi-Fi spectrum overview"
           extra={
-            <div style={{ display: 'flex', gap: 8 }}>
-              <SButton
-                variant="secondary"
-                onClick={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              >
-                Theme: {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
-              </SButton>
-              <SButton
-                variant="primary"
-                icon={<SIcon name="refresh" size={14} />}
-                onClick={() => setRefreshCount((c) => c + 1)}
-              >
-                Refresh{refreshCount > 0 ? ` (${refreshCount})` : ''}
-              </SButton>
-            </div>
+            <SButton
+              variant="primary"
+              icon={<SIcon name="refresh" size={14} />}
+              onClick={() => setRefreshCount((c) => c + 1)}
+            >
+              Refresh{refreshCount > 0 ? ` (${refreshCount})` : ''}
+            </SButton>
           }
         />
 

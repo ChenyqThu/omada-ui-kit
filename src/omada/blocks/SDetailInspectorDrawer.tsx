@@ -9,7 +9,10 @@ import { STabs, type STabItem } from '../components/STabs';
 export interface SDetailInspectorTab {
   key: string;
   label: React.ReactNode;
-  content: React.ReactNode;
+  /** Tab pane body (preferred; also accepts AntD-style `children` alias). */
+  content?: React.ReactNode;
+  /** AntD 6 `Tabs` / `STabs`-compatible alias for `content`. */
+  children?: React.ReactNode;
 }
 
 export interface SDetailInspectorDrawerProps {
@@ -27,7 +30,7 @@ export interface SDetailInspectorDrawerProps {
   expandable?: boolean;
   defaultWidth?: number;
   expandedWidth?: number;
-  /** Optional tabs rendered cleanly inside the inspector drawer. */
+  /** Optional underline tabs (`SDetailInspectorTab`: `{ key: string; label: React.ReactNode; content?: React.ReactNode; children?: React.ReactNode }`). Renders `activeTabItem?.content ?? activeTabItem?.children ?? props.children`. */
   tabs?: SDetailInspectorTab[];
   activeTab?: string;
   onTabChange?: (key: string) => void;
@@ -71,10 +74,14 @@ export const SDetailInspectorDrawer: React.FC<SDetailInspectorDrawerProps> = ({
     [tabs],
   );
 
-  const activeTabContent = useMemo(
-    () => tabs?.find((t) => t.key === currentTabKey)?.content,
+  const activeTabItem = useMemo(
+    () => tabs?.find((t) => t.key === currentTabKey),
     [tabs, currentTabKey],
   );
+  const resolvedBody =
+    tabs && tabs.length > 0
+      ? (activeTabItem?.content ?? activeTabItem?.children ?? children)
+      : children;
 
   useOmadaAgentControl(
     agentId
@@ -196,7 +203,7 @@ export const SDetailInspectorDrawer: React.FC<SDetailInspectorDrawerProps> = ({
       footer={footer}
       destroyOnHidden
     >
-      {tabs && tabs.length > 0 ? activeTabContent : children}
+      {resolvedBody}
     </SDrawer>
   );
 };

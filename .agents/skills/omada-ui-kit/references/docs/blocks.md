@@ -2,6 +2,23 @@
 
 High-level Controller v6.3 shells, filterable tables, inline rule editors, 2-stage inspector drawers, master-detail splits, wizards, and switch port pickers.
 
+### `SBatchResultNotification` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
+Omada Controller v6.4 Batch Provisioning / Execution Result Notification card (`BatchResultNotification`). Shows live progress while `status="processing"` and grouped `Failed (N)` / `Successful (M)` device summaries once `status="completed"`.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. |
+| `className` | `string` | No |  |
+| `maxPreviewItems` | `number` | No | Maximum rows shown per outcome group before displaying `...` overflow (default `5`). |
+| `onClose` | `() => void` | No | Invoked when clicking the top-right dismiss icon. |
+| `onViewDetails` | `() => void` | No | Invoked when clicking the bottom `View Details` action link. |
+| `operationName` | `string` | Yes | Human-readable batch operation title (e.g. `"Batch Firmware Upgrade"` or `"Apply AI RF Plan"`). |
+| `processedCount` | `number` | No | Completed item count while `status === 'processing'`. |
+| `results` | `readonly SBatchResultItem[]` | No | Individual device execution outcomes displayed when `status === 'completed'`. |
+| `status` | `SBatchResultStatus` | Yes | Current lifecycle state (`'processing'` shows progress bar; `'completed'` groups Failed & Successful devices). |
+| `style` | `React.CSSProperties` | No |  |
+| `totalCount` | `number` | No | Total item count while `status === 'processing'`. |
+
 ### `SDetailInspectorDrawer` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
 Omada Controller 2-stage slide-out inspector drawer (`420px` <-> `1040px`) combining device/client title header, status dot, expand toggle, and underline tabs.
 
@@ -22,11 +39,17 @@ Omada Controller 2-stage slide-out inspector drawer (`420px` <-> `1040px`) combi
 | `status` | `DeviceStatusType` | No | Semantic status dot + label displayed beside the title. |
 | `statusLabel` | `string` | No | Custom status label overriding `status` default text. |
 | `subtitle` | `React.ReactNode` | No |  |
-| `tabs` | `SDetailInspectorTab[]` | No | Optional tabs rendered cleanly inside the inspector drawer. |
+| `tabs` | `SDetailInspectorTab[]` | No | Optional underline tabs (`SDetailInspectorTab`: `{ key: string; label: React.ReactNode; content?: React.ReactNode; children?: React.ReactNode }`). Renders `activeTabItem?.content ?? activeTabItem?.children ?? props.children`. |
 | `title` | `React.ReactNode` | Yes |  |
 
+```tsx
+<SDetailInspectorDrawer open={open} onClose={onClose} title="EAP650-Lobby" status="connected"
+  tabs={[{ key: 'overview', label: 'Overview', content: <SDescriptions column={1} items={items} /> }]}
+/>
+```
+
 ### `SEmulatorShell` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
-Omada Controller v6.3.0.34 authentic emulator layout shell: - Scoped `.omada-emulator-root` Light/Dark surface & color palette - `56px` Top Bar with left controller context, centered Omada wordmark, and right utility controls - `216px` / `52px` borderless collapsible sidebar with site pill selector and 5 Title-Case sections - Right-edge floating `<||` quick-drawer handle
+Omada Controller v6.3.0.34 authentic emulator layout shell: - Scoped `.omada-emulator-root` Light/Dark surface & color palette - `56px` Top Bar with left controller context, centered Omada wordmark, built-in `Light / Dark / System` theme switcher dropdown menu, and right utility controls - `216px` / `52px` borderless collapsible sidebar with site pill selector and 5 Title-Case sections - Right-edge floating `<||` quick-drawer handle
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
@@ -123,6 +146,29 @@ Split master-detail workspace combining a searchable left selection list (`listb
 | `onSelect` | `(key: string) => void` | Yes |  |
 | `searchable` | `boolean` | No | Adds a compact filled search filter at the top of the left rail. |
 | `searchPlaceholder` | `string` | No |  |
+
+### `SOpenApiScopeCard` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
+Omada Controller v6.4 OpenAPI Credential & Application Scope Card (`remote/openapi`). Displays credential mode, masked secret preview, daily UTC API call quota, and per-module (`Omada Network` / `Omada Guard`) permission scopes with strict `[REDACTED]` Agent Bridge safety.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional Agent Bridge control identifier. Secret values are always redacted as `[REDACTED]`. |
+| `apiKeyPreview` | `string` | No | Masked visual preview of the API Key or Client Secret (never plaintext in Agent Bridge). |
+| `appName` | `string` | Yes | Registered OpenAPI application name. |
+| `className` | `string` | No |  |
+| `clientId` | `string` | Yes | Public application / client identifier. |
+| `dailyCallsLimit` | `number` | No | Daily API calls quota limit (UTC window). |
+| `dailyCallsUsed` | `number` | No | Daily API calls consumed (UTC window). |
+| `defaultEnabled` | `boolean` | No |  |
+| `enabled` | `boolean` | No | Controlled active/enabled state of the OpenAPI credential. |
+| `mode` | `SOpenApiMode` | No | Authentication credential mode from Omada 6.4 OpenAPI (`api-key` \| `client-credentials` \| `auth-code`). |
+| `onEnabledChange` | `(enabled: boolean) => void` | No |  |
+| `onRotateKey` | `() => void` | No | Invoked when clicking `Rotate Credential`. |
+| `onScopeChange` | `(scopeKey: string, nextAccess: SOpenApiAccessLevel) => void` | No | Invoked when a scope access level is cycled or changed. |
+| `scopes` | `readonly SOpenApiModuleScope[]` | No | Per-domain module scopes (`Omada Network`, `Omada Guard`, etc.). |
+| `secretValue` | `string` | No | Optional raw secret value; strictly masked as `[REDACTED]` in UI and Agent Bridge snapshots. |
+| `style` | `React.CSSProperties` | No |  |
+| `validity` | `'Permanent' \| '30 Days' \| '90 Days' \| '180 Days' \| '1 Year'` | No | Credential validity period label (e.g. `'90 Days'`, `'1 Year'`, `'Permanent'`). |
 
 ### `SSwitchPortPicker` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
 Interactive multi-switch port selector composing a switch picker, `<SPortPanel selectable />`, batch `Select All` / `Clear` actions, and summary tags.

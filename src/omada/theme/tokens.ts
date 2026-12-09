@@ -3,7 +3,7 @@
  *
  * Reconciled from:
  * - Figma TP Web Component Library (`原内容`, `Color Palette UI色板`, `🌟Shadow 投影`, `Local Text Styles`, `✍️✅设备端口`)
- * - Live Omada Controller v6.3.0.34 Emulator CSS variables (`--s-color-*`)
+ * - Official Omada Controller v6.4.0.41 unpacked CSS semantic tokens (`_light-theme`, `_dark-theme`, `fe.css`)
  */
 
 export type ResolvedTheme = 'light' | 'dark';
@@ -28,6 +28,7 @@ export const omadaSpacing = [0, 4, 8, 12, 16, 20, 24, 32, 40] as const;
 export const omadaRadius = {
   none: 0,
   xs: 2,
+  tag: 3,
   sm: 4,
   md: 6,
   lg: 8,
@@ -42,6 +43,8 @@ export const omadaLayout = {
   controlSm: 24,
   controlMd: 32,
   controlLg: 40,
+  formRowHeight: 32,
+  formRowGap: 16,
   formLabelWidth: 200,
   formFieldWidth: 350,
   searchWidth: 260,
@@ -64,6 +67,7 @@ export interface SemanticTokenSet {
   brandHover: string;
   brandActive: string;
   brandText: string;
+  brandGradient: string;
   brandBgSubtle: string;
   brandBgSubtlest: string;
   // Top Bar
@@ -122,6 +126,13 @@ export interface SemanticTokenSet {
   shadowDropdown: string;
   shadowPopover: string;
   shadowDrawer: string;
+  // Chart Tooltips & Gridlines (v6.4)
+  chartTooltipBg: string;
+  chartTooltipTitle: string;
+  chartTooltipValue: string;
+  chartTooltipShadow: string;
+  chartAxisPointer: string;
+  chartSplitLine: string;
 }
 
 export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
@@ -130,6 +141,7 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     brandHover: '#05C178',
     brandActive: '#008F5F',
     brandText: '#00A870',
+    brandGradient: 'linear-gradient(27deg, #00A870 0%, #05C178 100%)',
     brandBgSubtle: 'rgba(0, 168, 112, 0.12)',
     brandBgSubtlest: 'rgba(0, 168, 112, 0.08)',
     topBarBg: 'linear-gradient(90deg, #038069 0%, #026E64 100%)',
@@ -139,7 +151,7 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     success: '#00A870',
     successBg: 'rgba(0, 168, 112, 0.12)',
     error: '#EE385C',
-    errorHover: '#FF476B',
+    errorHover: '#FF5B7B',
     errorBg: 'rgba(238, 56, 92, 0.12)',
     warning: '#FF8C27',
     warningBg: 'rgba(255, 140, 39, 0.12)',
@@ -177,26 +189,33 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     borderOutlineBtn: '#E8E8E8',
     borderField: '#F4F4F4',
     borderFocus: '#05C178',
-    shadowTooltip: '0 2px 4px rgba(0, 0, 0, 0.10)',
+    shadowTooltip: '0 4px 16px rgba(43, 43, 43, 0.10)',
     shadowDropdown: '0 4px 10px rgba(43, 43, 43, 0.25)',
-    shadowPopover: '0 2px 16px rgba(43, 43, 43, 0.14)',
+    shadowPopover: '0 4px 16px rgba(43, 43, 43, 0.10)',
     shadowDrawer: '-4px 2px 24px rgba(43, 43, 43, 0.10)',
+    chartTooltipBg: '#FFFFFF',
+    chartTooltipTitle: '#2B2B2B',
+    chartTooltipValue: '#636363',
+    chartTooltipShadow: '0 4px 16px rgba(43, 43, 43, 0.10)',
+    chartAxisPointer: '#00A870',
+    chartSplitLine: '#ECECEC',
   },
   dark: {
     brand: '#008055',
     brandHover: '#00A163',
     brandActive: '#006B47',
     brandText: '#00A870',
+    brandGradient: 'linear-gradient(27deg, #008055 0%, #00A163 100%)',
     brandBgSubtle: 'rgba(0, 168, 112, 0.20)',
     brandBgSubtlest: 'rgba(0, 168, 112, 0.12)',
-    topBarBg: 'linear-gradient(90deg, #0D2F29 0%, #09231F 100%)',
+    topBarBg: '#2C2C2C',
     topBarText: '#FFFFFF',
     link: '#33A0E9',
     linkHover: '#297BCC',
     success: '#00A870',
     successBg: 'rgba(0, 168, 112, 0.20)',
     error: '#FF4D62',
-    errorHover: '#EE385C',
+    errorHover: '#FF5B7B',
     errorBg: 'rgba(238, 56, 92, 0.20)',
     warning: '#F19151',
     warningBg: 'rgba(241, 145, 81, 0.20)',
@@ -222,22 +241,28 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     bgSecondaryBtn: '#272727',
     bgSecondaryBtnHover: '#363636',
     bgTableHeader: '#212121',
-    bgTableRowHover: 'rgba(255, 255, 255, 0.04)',
+    bgTableRowHover: '#232323',
     bgOverlay: '#1C1C1C',
     bgPopover: '#272727',
     bgTooltip: '#333333',
-    bgSwitchOff: 'rgba(255, 255, 255, 0.24)',
-    bgSwitchOffHover: 'rgba(255, 255, 255, 0.40)',
+    bgSwitchOff: '#4D4D4D',
+    bgSwitchOffHover: '#636363',
     bgMask: 'rgba(0, 0, 0, 0.65)',
     borderDivider: 'rgba(255, 255, 255, 0.10)',
     borderStrong: '#636363',
     borderOutlineBtn: 'rgba(255, 255, 255, 0.24)',
     borderField: '#272727',
     borderFocus: '#00A870',
-    shadowTooltip: '0 2px 4px rgba(0, 0, 0, 0.24)',
+    shadowTooltip: '0 4px 16px rgba(0, 0, 0, 0.16)',
     shadowDropdown: '0 3px 10px rgba(0, 0, 0, 0.20)',
-    shadowPopover: '0 2px 16px rgba(0, 0, 0, 0.20)',
+    shadowPopover: '0 4px 16px rgba(0, 0, 0, 0.16)',
     shadowDrawer: '-4px 2px 24px rgba(0, 0, 0, 0.24)',
+    chartTooltipBg: '#333333',
+    chartTooltipTitle: 'rgba(255, 255, 255, 0.90)',
+    chartTooltipValue: 'rgba(255, 255, 255, 0.64)',
+    chartTooltipShadow: '0 4px 16px rgba(0, 0, 0, 0.16)',
+    chartAxisPointer: '#008055',
+    chartSplitLine: 'rgba(255, 255, 255, 0.10)',
   },
 };
 
@@ -301,11 +326,11 @@ export const omadaChartPalette: Record<ResolvedTheme, readonly string[]> = {
   light: [
     '#006F71',
     '#00E194',
-    '#B7EE00',
+    '#A6EF00',
     '#0069CB',
     '#F476FF',
     '#87C969',
-    '#FFCB00',
+    '#FFC730',
     '#FF8C27',
     '#E3C893',
     '#69C7EF',
@@ -331,15 +356,15 @@ export const omadaChartPalette: Record<ResolvedTheme, readonly string[]> = {
     '#F19151',
     '#B6A076',
     '#549FBF',
-    '#00B3B3',
-    '#E07CB6',
-    '#8B93E0',
-    '#9886FF',
-    '#29A3E5',
-    '#6885FF',
-    '#8EC246',
-    '#459E2F',
-    '#B5964F',
-    '#3D9CC0',
+    '#00A3A3',
+    '#CC72A6',
+    '#838AC8',
+    '#6344CE',
+    '#0090CE',
+    '#455FCE',
+    '#86B345',
+    '#3D8E29',
+    '#A68B4C',
+    '#378EAE',
   ],
 };

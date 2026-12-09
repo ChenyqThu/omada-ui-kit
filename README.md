@@ -1,6 +1,6 @@
 # Omada UI Kit
 
-High-fidelity **TP-Link Omada Controller v6.3** React UI component library built on Ant Design 6 under the **Dual Agent-UI Design Paradigm** (**Let Agents Build Pages Better** via progressive-disclosure docs, verified `S*` Blocks, zero-build `standalone.js`, and `--render` + `axe` WCAG gates; **Let Agents Read & Operate Pages Better** via deterministic `agentId` controls, `window.__OMADA_AGENT__`, WebMCP `snapshot`/`query`/`act` tools, and `[REDACTED]` secret masking).
+High-fidelity **TP-Link Omada Controller v6.4** React UI component library built on Ant Design 6 under the **Dual Agent-UI Design Paradigm** (**Let Agents Build Pages Better** via progressive-disclosure docs, verified `S*` Blocks, zero-build `standalone.js`, controlled Reel `scenes` with `motionMode="deterministic"`, and `--render` + `axe` WCAG gates; **Let Agents Read & Operate Pages Better** via deterministic `agentId` controls, `window.__OMADA_AGENT__`, WebMCP `snapshot`/`query`/`act` tools, and `[REDACTED]` secret masking).
 
 ## 1. Usage in React / Vite Projects (like `antd`)
 
@@ -42,7 +42,8 @@ In Vite / Rollup / webpack builds, import from dedicated subpath entrypoints ins
 | `@chenyqthu/omada-ui-kit/core` | `OmadaProvider`, headless hooks (`useControllableState`, `useSelection`, `useDragSelect`, `useRovingFocus`), `SAppShell`, `SPageHeader`, `SButton`, `STable`, `SForm`, `SModal`, `SDrawer`, inputs, selects, feedback, AntD primitives | ECharts, full Illustration/Product/Client catalogs |
 | `@chenyqthu/omada-ui-kit/blocks` | `SEmulatorShell`, `EMULATOR_NAV_GROUPS`, `EMULATOR_GLOBAL_NAV_GROUPS`, `SFilterTableBlock`, `SInlineRuleEditorLayout`, `SInlineFormRow`, `SDetailInspectorDrawer`, `SMasterDetailSplitBlock`, `SWizardModal`, `SSwitchPortPicker` | ECharts, full Illustration/Product/Client catalogs |
 | `@chenyqthu/omada-ui-kit/charts` | `SChart` (modular `echarts/core`), `SLineChart`, `SBarChart`, `SDonutChart`, `SSparkChart`, `SDonutSummaryCard`, `SHealthGauge`, `SHealthRadar`, `SHealthTrendBar`, `SChannelUtilization` | Full Illustration/Product/Client catalogs |
-| `@chenyqthu/omada-ui-kit/emulator` | All Controller v6.3 domain components (`STopologyCanvas`, `SAclRuleBuilder`, `SSettingsPageShell`, `STerminalConsole`, `SDevicePortGraphic`, etc.) | — |
+| `@chenyqthu/omada-ui-kit/emulator` | All Controller v6.4 domain components (`STopologyCanvas`, `SAclRuleBuilder`, `SSettingsPageShell`, `STerminalConsole`, `SDevicePortGraphic`, `SIncidentCard`, `SIntelliRecoverPanel`, `SAiRfChannelPlanCard`, `SOltPonOverview`, `SVigiConvergenceStrip`, etc.) | — |
+| `@chenyqthu/omada-ui-kit/scenes` | 9 pure-props Controlled Reel Scene models + `OMADA_SCENE_MANIFEST` with `data-reel-anchor` hooks and `<OmadaProvider motionMode="deterministic">` frame-accurate rendering for Remotion (`omada-reel`) | — |
 | `@chenyqthu/omada-ui-kit/assets` | `SIcon`, `SProductImage`, `SIllustration`, `SClientIcon`, `SBrandAsset`, `OmadaLogo`, `SDeviceIcon`, asset & icon manifests | ECharts |
 | `@chenyqthu/omada-ui-kit/agent` | Deterministic Agent Bridge & WebMCP (`OmadaAgentProvider`, `useOmadaAgent`, `useOmadaAgentControl`, `useOmadaAgentAction`, `registerWebMcpTools`, `OMADA_AGENT_TOOLS`) with `snapshot()` / `query()` / batch `actAsync({ steps })` / `allow` & `[REDACTED]` secret masking | ECharts, AntD, asset catalogs |
 | `@chenyqthu/omada-ui-kit/style.scoped.css` | Scoped stylesheet (no Tailwind `preflight` global reset; tokens scoped to `.omada-scope, .omada-emulator-root` for `<OmadaProvider syncDocumentTheme={false}>`) | Global CSS reset |
@@ -65,8 +66,8 @@ For quick PRD prototypes, load `dist/style.css` and `dist/standalone.js` (bundle
 <html>
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"></script>
   </head>
   <body style="margin: 0;">
@@ -97,7 +98,8 @@ See [examples/single-file-demo.html](./examples/single-file-demo.html) for a ful
 - **Agent Skill & Issue Guide**: **https://pages.chenge.ink/omada-ui-kit/#/showcase/agent-skill**
 - **Blocks Gallery**: **https://pages.chenge.ink/omada-ui-kit/#/showcase/blocks**
 - **Page Templates**: **https://pages.chenge.ink/omada-ui-kit/#/showcase/templates**
-- **Omada Controller v6.3 Emulator**: **https://pages.chenge.ink/omada-ui-kit/#/dashboard**
+- **Controlled Reel Scenes**: **https://pages.chenge.ink/omada-ui-kit/#/showcase/scenes**
+- **Omada Controller v6.4 Emulator**: **https://pages.chenge.ink/omada-ui-kit/#/dashboard**
 
 ## 4. Agent Skill Installation & Usage (All Coding Agents)
 
@@ -171,9 +173,9 @@ Including the Omada Controller v6.3 page/section name, usage mode (Single-File H
 ## 6. Development & Build Scripts
 
 - `pnpm dev` — Start local Showcase & Omada Controller v6.3 Emulator
-- `pnpm build:lib` — Build ESM (`dist/index.js`, `./core`, `./blocks`, `./charts`, `./emulator`, `./assets`, `./agent`), CSS (`dist/style.css` + `dist/style.scoped.css`), Standalone IIFE (`dist/standalone.js` + `dist/assets/`), `.d.ts` (`dist/types/`), `dist/catalog.json`, and `dist/llms.txt`
+- `pnpm build:lib` — Build ESM (`dist/index.js`, `./core`, `./blocks`, `./charts`, `./emulator`, `./assets`, `./agent`, `./scenes`), CSS (`dist/style.css` + `dist/style.scoped.css`), Standalone IIFE (`dist/standalone.js` + `dist/assets/`), `.d.ts` (`dist/types/`), `dist/catalog.json`, and `dist/llms.txt`
 - `pnpm typecheck` — Type-check `tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.lib.json`, and `tsconfig.templates.json`
-- `pnpm sync:local-skill` — Sync `skills/omada-ui-kit/` into local user `~/.gemini/config/skills/omada-ui-kit/`
+- `pnpm sync:local-skill` — Sync `skills/omada-ui-kit/` into local user global agent skill directories (`~/.gemini/config/skills/`, plus `~/.agents/skills/` and `~/.claude/skills/` when present)
 - `pnpm build:pages` — Build static site for GitHub Pages (`dist-app/`)
 - `pnpm test` — Run unit test suite
 - `pnpm test:agent-eval` — Run Agent readiness benchmark (progressive disclosure token budget, `verify-demo.mjs` static + `--render` axe suite, and Agent Bridge schema audit)

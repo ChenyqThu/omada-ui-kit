@@ -39,3 +39,18 @@ export {
   type SSwitchPortDevice,
   type SSwitchPortPickerProps,
 } from '../blocks/SSwitchPortPicker';
+
+export {
+  SBatchResultNotification,
+  type SBatchResultItem,
+  type SBatchResultNotificationProps,
+  type SBatchResultStatus,
+} from '../blocks/SBatchResultNotification';
+
+export {
+  SOpenApiScopeCard,
+  type SOpenApiAccessLevel,
+  type SOpenApiMode,
+  type SOpenApiModuleScope,
+  type SOpenApiScopeCardProps,
+} from '../blocks/SOpenApiScopeCard';

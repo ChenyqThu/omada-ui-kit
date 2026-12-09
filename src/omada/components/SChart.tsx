@@ -94,6 +94,7 @@ function applyAxisTheme<T extends EChartsOption['xAxis'] | EChartsOption['yAxis'
   axis: T,
   borderColor: string,
   labelColor: string,
+  splitLineColor: string,
   defaultDashedGrid: boolean,
 ): T {
   if (!axis) return axis;
@@ -124,7 +125,7 @@ function applyAxisTheme<T extends EChartsOption['xAxis'] | EChartsOption['yAxis'
         ? {
             show: true,
             lineStyle: {
-              color: 'rgba(128, 128, 128, 0.16)',
+              color: splitLineColor,
               type: 'dashed' as const,
             },
           }
@@ -192,7 +193,7 @@ export const SChart: React.FC<SChartProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<ECharts | null>(null);
-  const { resolvedTheme, tokens } = useOmadaTheme();
+  const { resolvedTheme, tokens, isDeterministicMotion } = useOmadaTheme();
 
   useEffect(() => {
     if (loading || empty) return;
@@ -241,14 +242,21 @@ export const SChart: React.FC<SChartProps> = ({
       option.tooltip === undefined ||
       (typeof option.tooltip === 'object' && !Array.isArray(option.tooltip))
         ? {
-            backgroundColor: tokens.bgTooltip,
-            borderColor: 'transparent',
-            borderWidth: 0,
+            backgroundColor: tokens.chartTooltipBg,
+            borderColor: tokens.borderDivider,
+            borderWidth: 1,
             padding: [8, 12],
+            extraCssText: `box-shadow: ${tokens.chartTooltipShadow}; border-radius: 6px;`,
             textStyle: {
-              color: tokens.textInverse,
+              color: tokens.chartTooltipTitle,
               fontSize: 12,
               fontFamily: omadaFontFamily.sans,
+            },
+            axisPointer: {
+              lineStyle: {
+                color: tokens.chartAxisPointer,
+                width: 1.5,
+              },
             },
             ...(typeof option.tooltip === 'object' ? option.tooltip : {}),
           }
@@ -269,8 +277,31 @@ export const SChart: React.FC<SChartProps> = ({
           }
         : option.legend;
 
+    const deterministicSeries =
+      isDeterministicMotion && Array.isArray(option.series)
+        ? option.series.map((s) =>
+            s && typeof s === 'object'
+              ? {
+                  ...s,
+                  animation: (s as { animation?: boolean }).animation ?? false,
+                  animationDuration: 0,
+                  animationDurationUpdate: 0,
+                }
+              : s,
+          )
+        : option.series;
+
     const themedOption: EChartsOption = {
       ...option,
+      ...(isDeterministicMotion
+        ? {
+            animation: option.animation ?? false,
+            animationDuration: 0,
+            animationDurationUpdate: 0,
+            stateAnimation: { duration: 0 },
+            series: deterministicSeries,
+          }
+        : {}),
       color: option.color ?? palette,
       backgroundColor: option.backgroundColor ?? 'transparent',
       textStyle: {
@@ -280,17 +311,24 @@ export const SChart: React.FC<SChartProps> = ({
       },
       tooltip: mergedTooltip,
       legend: mergedLegend,
-      xAxis: applyAxisTheme(option.xAxis, tokens.borderDivider, tokens.textTertiary, false),
+      xAxis: applyAxisTheme(
+        option.xAxis,
+        tokens.borderDivider,
+        tokens.textTertiary,
+        tokens.chartSplitLine,
+        false,
+      ),
       yAxis: applyAxisTheme(
         option.yAxis,
         tokens.borderDivider,
         tokens.textTertiary,
+        tokens.chartSplitLine,
         true,
       ) as EChartsOption['yAxis'],
     };
 
     chart.setOption(themedOption, true);
-  }, [option, resolvedTheme, tokens, loading, empty]);
+  }, [option, resolvedTheme, tokens, loading, empty, isDeterministicMotion]);
 
   if (loading) {
     return <ChartLoadingSkeleton height={height} className={className} style={style} />;

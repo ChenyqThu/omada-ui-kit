@@ -7,6 +7,7 @@ import {
   CalendarClock,
   Compass,
   FileCode2,
+  Film,
   FormInput,
   Images,
   Layers,
@@ -52,6 +53,9 @@ const NavShellSection = React.lazy(() =>
 const SelectInputsSection = React.lazy(() =>
   import('./sections/SelectInputsSection').then((m) => ({ default: m.SelectInputsSection })),
 );
+const ScenesSection = React.lazy(() =>
+  import('./sections/ScenesSection').then((m) => ({ default: m.ScenesSection })),
+);
 const TemplatesSection = React.lazy(() =>
   import('./sections/TemplatesSection').then((m) => ({ default: m.TemplatesSection })),
 );
@@ -65,6 +69,7 @@ const TokensSection = React.lazy(() =>
 type ShowcaseRoute =
   | 'agent-skill'
   | 'blocks'
+  | 'scenes'
   | 'templates'
   | 'devices-demo'
   | 'tokens'
@@ -81,6 +86,7 @@ type ShowcaseRoute =
 const VALID_ROUTES = new Set<string>([
   'agent-skill',
   'blocks',
+  'scenes',
   'templates',
   'devices-demo',
   'tokens',
@@ -131,7 +137,13 @@ const NAV_GROUPS: SNavGroup[] = [
         key: 'blocks',
         label: 'Blocks',
         icon: <Blocks size={16} />,
-        badge: '8',
+        badge: '10',
+      },
+      {
+        key: 'scenes',
+        label: '6.4 Reel Scenes',
+        icon: <Film size={16} />,
+        badge: '9',
       },
       {
         key: 'templates',
@@ -270,6 +282,7 @@ export const ShowcaseApp: React.FC = () => {
       >
         {activeKey === 'agent-skill' && <AgentSkillSection onNavigate={handleSelect} />}
         {activeKey === 'blocks' && <BlocksSection />}
+        {activeKey === 'scenes' && <ScenesSection />}
         {activeKey === 'templates' && <TemplatesSection />}
         {activeKey === 'devices-demo' && <DeviceListDemo />}
         {activeKey === 'tokens' && <TokensSection />}

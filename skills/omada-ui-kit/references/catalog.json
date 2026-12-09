@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "package": {
     "name": "@chenyqthu/omada-ui-kit",
-    "version": "0.7.1",
-    "description": "Omada Controller v6.3 React UI component library (Ant Design 6 + Design Tokens + Figma Assets + Single-file HTML standalone bundle)",
+    "version": "0.8.0",
+    "description": "Omada Controller v6.4 React UI component library (Ant Design 6 + Design Tokens + Figma Assets + Controlled Reel Scenes + Single-file HTML standalone bundle)",
     "entries": {
       "import": "@chenyqthu/omada-ui-kit",
       "core": "@chenyqthu/omada-ui-kit/core",
@@ -12,6 +12,7 @@
       "emulator": "@chenyqthu/omada-ui-kit/emulator",
       "assets": "@chenyqthu/omada-ui-kit/assets",
       "agent": "@chenyqthu/omada-ui-kit/agent",
+      "scenes": "@chenyqthu/omada-ui-kit/scenes",
       "styleCss": "@chenyqthu/omada-ui-kit/style.css",
       "styleScopedCss": "@chenyqthu/omada-ui-kit/style.scoped.css",
       "standalone": "@chenyqthu/omada-ui-kit/standalone",
@@ -19,22 +20,23 @@
       "llmsTxt": "@chenyqthu/omada-ui-kit/llms.txt"
     },
     "cdn": {
-      "jsdelivrCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css",
-      "jsdelivrStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js",
-      "pinnedCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css",
-      "pinnedStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js",
+      "jsdelivrCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
+      "jsdelivrStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
+      "pinnedCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
+      "pinnedStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
       "babelStandalone": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
     }
   },
   "counts": {
-    "components": 114,
-    "blocks": 8,
+    "components": 130,
+    "blocks": 10,
+    "scenes": 9,
     "antdPrimitives": 27,
     "hooksAndHelpers": 32,
     "templates": 5,
-    "icons": 590,
-    "products": 83,
-    "illustrations": 122,
+    "icons": 610,
+    "products": 113,
+    "illustrations": 134,
     "clients": 217,
     "brand": 47
   },
@@ -768,6 +770,82 @@
       "description": "Exact Omada Controller v6.3.0.34 sidebar hierarchy: 5 Title-Case sections and 13 navigation items."
     },
     {
+      "name": "SBatchResultNotification",
+      "category": "blocks",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/blocks",
+      "sourcePath": "src/omada/blocks/SBatchResultNotification.tsx",
+      "description": "Omada Controller v6.4 Batch Provisioning / Execution Result Notification card (`BatchResultNotification`). Shows live progress while `status=\"processing\"` and grouped `Failed (N)` / `Successful (M)` device summaries once `status=\"completed\"`.",
+      "propsType": "SBatchResultNotificationProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "maxPreviewItems",
+          "type": "number",
+          "optional": true,
+          "description": "Maximum rows shown per outcome group before displaying `...` overflow (default `5`)."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking the top-right dismiss icon."
+        },
+        {
+          "name": "onViewDetails",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking the bottom `View Details` action link."
+        },
+        {
+          "name": "operationName",
+          "type": "string",
+          "optional": false,
+          "description": "Human-readable batch operation title (e.g. `\"Batch Firmware Upgrade\"` or `\"Apply AI RF Plan\"`)."
+        },
+        {
+          "name": "processedCount",
+          "type": "number",
+          "optional": true,
+          "description": "Completed item count while `status === 'processing'`."
+        },
+        {
+          "name": "results",
+          "type": "readonly SBatchResultItem[]",
+          "optional": true,
+          "description": "Individual device execution outcomes displayed when `status === 'completed'`."
+        },
+        {
+          "name": "status",
+          "type": "SBatchResultStatus",
+          "optional": false,
+          "description": "Current lifecycle state (`'processing'` shows progress bar; `'completed'` groups Failed & Successful devices)."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "totalCount",
+          "type": "number",
+          "optional": true,
+          "description": "Total item count while `status === 'processing'`."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
       "name": "SDetailInspectorDrawer",
       "category": "blocks",
       "kind": "component",
@@ -860,7 +938,7 @@
           "name": "tabs",
           "type": "SDetailInspectorTab[]",
           "optional": true,
-          "description": "Optional tabs rendered cleanly inside the inspector drawer."
+          "description": "Optional underline tabs (`SDetailInspectorTab`: `{ key: string; label: React.ReactNode; content?: React.ReactNode; children?: React.ReactNode }`). Renders `activeTabItem?.content ?? activeTabItem?.children ?? props.children`."
         },
         {
           "name": "title",
@@ -876,7 +954,7 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/blocks",
       "sourcePath": "src/omada/layout/SEmulatorShell.tsx",
-      "description": "Omada Controller v6.3.0.34 authentic emulator layout shell: - Scoped `.omada-emulator-root` Light/Dark surface & color palette - `56px` Top Bar with left controller context, centered Omada wordmark, and right utility controls - `216px` / `52px` borderless collapsible sidebar with site pill selector and 5 Title-Case sections - Right-edge floating `<||` quick-drawer handle",
+      "description": "Omada Controller v6.3.0.34 authentic emulator layout shell: - Scoped `.omada-emulator-root` Light/Dark surface & color palette - `56px` Top Bar with left controller context, centered Omada wordmark, built-in `Light / Dark / System` theme switcher dropdown menu, and right utility controls - `216px` / `52px` borderless collapsible sidebar with site pill selector and 5 Title-Case sections - Right-edge floating `<||` quick-drawer handle",
       "propsType": "SEmulatorShellProps",
       "props": [
         {
@@ -1327,6 +1405,116 @@
           "name": "searchPlaceholder",
           "type": "string",
           "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SOpenApiScopeCard",
+      "category": "blocks",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/blocks",
+      "sourcePath": "src/omada/blocks/SOpenApiScopeCard.tsx",
+      "description": "Omada Controller v6.4 OpenAPI Credential & Application Scope Card (`remote/openapi`). Displays credential mode, masked secret preview, daily UTC API call quota, and per-module (`Omada Network` / `Omada Guard`) permission scopes with strict `[REDACTED]` Agent Bridge safety.",
+      "propsType": "SOpenApiScopeCardProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier. Secret values are always redacted as `[REDACTED]`."
+        },
+        {
+          "name": "apiKeyPreview",
+          "type": "string",
+          "optional": true,
+          "description": "Masked visual preview of the API Key or Client Secret (never plaintext in Agent Bridge)."
+        },
+        {
+          "name": "appName",
+          "type": "string",
+          "optional": false,
+          "description": "Registered OpenAPI application name."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "clientId",
+          "type": "string",
+          "optional": false,
+          "description": "Public application / client identifier."
+        },
+        {
+          "name": "dailyCallsLimit",
+          "type": "number",
+          "optional": true,
+          "description": "Daily API calls quota limit (UTC window)."
+        },
+        {
+          "name": "dailyCallsUsed",
+          "type": "number",
+          "optional": true,
+          "description": "Daily API calls consumed (UTC window)."
+        },
+        {
+          "name": "defaultEnabled",
+          "type": "boolean",
+          "optional": true
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled active/enabled state of the OpenAPI credential."
+        },
+        {
+          "name": "mode",
+          "type": "SOpenApiMode",
+          "optional": true,
+          "description": "Authentication credential mode from Omada 6.4 OpenAPI (`api-key` | `client-credentials` | `auth-code`)."
+        },
+        {
+          "name": "onEnabledChange",
+          "type": "(enabled: boolean) => void",
+          "optional": true
+        },
+        {
+          "name": "onRotateKey",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking `Rotate Credential`."
+        },
+        {
+          "name": "onScopeChange",
+          "type": "(scopeKey: string, nextAccess: SOpenApiAccessLevel) => void",
+          "optional": true,
+          "description": "Invoked when a scope access level is cycled or changed."
+        },
+        {
+          "name": "scopes",
+          "type": "readonly SOpenApiModuleScope[]",
+          "optional": true,
+          "description": "Per-domain module scopes (`Omada Network`, `Omada Guard`, etc.)."
+        },
+        {
+          "name": "secretValue",
+          "type": "string",
+          "optional": true,
+          "description": "Optional raw secret value; strictly masked as `[REDACTED]` in UI and Agent Bridge snapshots."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "validity",
+          "type": "'Permanent' | '30 Days' | '90 Days' | '180 Days' | '1 Year'",
+          "optional": true,
+          "description": "Credential validity period label (e.g. `'90 Days'`, `'1 Year'`, `'Permanent'`)."
         }
       ],
       "acceptsDomProps": false
@@ -3381,6 +3569,102 @@
       "acceptsDomProps": false
     },
     {
+      "name": "SAiRfChannelPlanCard",
+      "category": "emulator-v6",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/SAiRfChannelPlanCard.tsx",
+      "description": "Omada Controller v6.4 AI WLAN Optimization (`AIRFPlanning`) Channel & Power Comparison Card. Displays Previous vs. Optimized Experience Index, 2.4/5/6 GHz radio filter tabs, per-AP before/after channel & Tx power diffs, interference bars, and Apply/Rollback actions.",
+      "propsType": "SAiRfChannelPlanCardProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "applied",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled applied state (`true` after recommended settings are provisioned)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultApplied",
+          "type": "boolean",
+          "optional": true
+        },
+        {
+          "name": "defaultBand",
+          "type": "SAiRfBandFilter",
+          "optional": true
+        },
+        {
+          "name": "onAppliedChange",
+          "type": "(applied: boolean) => void",
+          "optional": true
+        },
+        {
+          "name": "onApplyPrevious",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking `Apply Previous Settings`."
+        },
+        {
+          "name": "onApplyRecommended",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking `Apply Recommended Settings`."
+        },
+        {
+          "name": "onBandChange",
+          "type": "(band: SAiRfBandFilter) => void",
+          "optional": true
+        },
+        {
+          "name": "optimizedIndex",
+          "type": "number",
+          "optional": true,
+          "description": "Projected or applied Experience Index after optimization (`0..100`)."
+        },
+        {
+          "name": "previousIndex",
+          "type": "number",
+          "optional": true,
+          "description": "Site wireless Experience Index before optimization (`0..100`)."
+        },
+        {
+          "name": "rows",
+          "type": "readonly SAiRfApPlanRow[]",
+          "optional": true,
+          "description": "Per-AP before/after channel, power, and interference comparison rows."
+        },
+        {
+          "name": "selectedBand",
+          "type": "SAiRfBandFilter",
+          "optional": true,
+          "description": "Controlled active radio band filter."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Card title (defaults to `'AI WLAN Optimization'`)."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
       "name": "SApDistributionRuler",
       "category": "emulator-v6",
       "kind": "component",
@@ -3703,6 +3987,316 @@
         {
           "name": "size",
           "type": "number",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SIncidentCard",
+      "category": "emulator-v6",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/SIncidentCard.tsx",
+      "description": "Omada Controller v6.4 Intelligent O&M Incident Attribution Card (`abnormal` / `IncidentDetailMsg`). Surfaces severity, root-cause diagnosis, blast-radius micro-topology chain, and one-click resolution controls.",
+      "propsType": "SIncidentCardProps",
+      "props": [
+        {
+          "name": "affectedClients",
+          "type": "number",
+          "optional": true,
+          "description": "Affected client count."
+        },
+        {
+          "name": "affectedDevices",
+          "type": "number",
+          "optional": true,
+          "description": "Affected managed device count."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "optional": true,
+          "description": "Domain category badge (e.g. `'Wireless'`, `'PoE & Switching'`, `'Optical GPON'`)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultStatus",
+          "type": "SIncidentResolutionStatus",
+          "optional": true
+        },
+        {
+          "name": "incidentId",
+          "type": "string",
+          "optional": true,
+          "description": "Stable incident reference ID (e.g. `'INC-6402'`)."
+        },
+        {
+          "name": "lastOccurred",
+          "type": "string",
+          "optional": true,
+          "description": "Human-readable last seen timestamp."
+        },
+        {
+          "name": "occurrences",
+          "type": "number",
+          "optional": true,
+          "description": "Total occurrence count for this incident signature."
+        },
+        {
+          "name": "onAction",
+          "type": "(action: 'resolve' | 'ignore' | 'reopen') => void",
+          "optional": true,
+          "description": "Invoked on Resolve / Ignore / Reopen actions."
+        },
+        {
+          "name": "onInspectHop",
+          "type": "(hopKey: string) => void",
+          "optional": true,
+          "description": "Invoked when an operator selects or inspects a hop in the blast-radius chain."
+        },
+        {
+          "name": "onStatusChange",
+          "type": "(next: SIncidentResolutionStatus) => void",
+          "optional": true
+        },
+        {
+          "name": "recommendation",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Recommended remediation guidance."
+        },
+        {
+          "name": "rootCause",
+          "type": "React.ReactNode",
+          "optional": false,
+          "description": "Primary root-cause attribution statement."
+        },
+        {
+          "name": "severity",
+          "type": "SIncidentSeverity",
+          "optional": true,
+          "description": "Severity tier determining the semantic accent indicator."
+        },
+        {
+          "name": "status",
+          "type": "SIncidentResolutionStatus",
+          "optional": true,
+          "description": "Controlled resolution lifecycle state."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "optional": false,
+          "description": "Incident summary headline."
+        },
+        {
+          "name": "topologyChain",
+          "type": "readonly SIncidentTopologyHop[]",
+          "optional": true,
+          "description": "Blast-radius micro-topology chain from gateway down to faulty edge node."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SIntelliRecoverPanel",
+      "category": "emulator-v6",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/SIntelliRecoverPanel.tsx",
+      "description": "Omada Controller v6.4 IntelliRecover Self-Healing Panel (`INTELLI_RECOVER`). Pairs the official Light/Dark `intellirecover-64` illustration with PoE auto-reboot policy settings, a deterministic 4-stage self-healing state flow, and monitored PoE device recovery actions.",
+      "propsType": "SIntelliRecoverPanelProps",
+      "props": [
+        {
+          "name": "activeStage",
+          "type": "SIntelliRecoverStage",
+          "optional": true,
+          "description": "Controlled 4-stage self-healing workflow phase."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "autoRebootTimeoutSec",
+          "type": "number",
+          "optional": true,
+          "description": "Auto Reboot Timeout threshold in seconds (`INTELLI_RECOVER.AUTO_REBOOT_TIMEOUT`)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultEnabled",
+          "type": "boolean",
+          "optional": true
+        },
+        {
+          "name": "defaultStage",
+          "type": "SIntelliRecoverStage",
+          "optional": true
+        },
+        {
+          "name": "description",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Brief feature explanation shown under the title."
+        },
+        {
+          "name": "devices",
+          "type": "readonly SIntelliRecoverDeviceItem[]",
+          "optional": true,
+          "description": "Monitored PoE-powered devices (EAPs, VIGI IPCs)."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled global IntelliRecover enabled toggle."
+        },
+        {
+          "name": "maxRetries",
+          "type": "number",
+          "optional": true,
+          "description": "Maximum automatic PoE reboot retries per outage."
+        },
+        {
+          "name": "onEnabledChange",
+          "type": "(enabled: boolean) => void",
+          "optional": true
+        },
+        {
+          "name": "onStageChange",
+          "type": "(stage: SIntelliRecoverStage) => void",
+          "optional": true
+        },
+        {
+          "name": "onTriggerRecovery",
+          "type": "(deviceKey?: string) => void",
+          "optional": true,
+          "description": "Invoked when clicking `Trigger PoE Recovery`."
+        },
+        {
+          "name": "poeCycleIntervalSec",
+          "type": "number",
+          "optional": true,
+          "description": "Interval before PoE power re-application in seconds."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Panel title (defaults to `'IntelliRecover'`)."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SOltPonOverview",
+      "category": "emulator-v6",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/SOltPonOverview.tsx",
+      "description": "Omada Controller v6.4 GPON / XGS-PON OLT Optical Overview & DDM Attenuation Ruler (`olt_settings` / `dpms` `DDMStatus`). Surfaces PON port splitter ratios, ONU online rates, DDM optical metrics, and a `-30..-5 dBm` Rx attenuation ruler.",
+      "propsType": "SOltPonOverviewProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultSelectedPortId",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "maxRxDbm",
+          "type": "number",
+          "optional": true,
+          "description": "Maximum optical Rx ruler scale bound in dBm (default `-5`)."
+        },
+        {
+          "name": "minRxDbm",
+          "type": "number",
+          "optional": true,
+          "description": "Minimum optical Rx ruler scale bound in dBm (default `-30`)."
+        },
+        {
+          "name": "oltModel",
+          "type": "string",
+          "optional": true,
+          "description": "OLT hardware model string."
+        },
+        {
+          "name": "oltName",
+          "type": "string",
+          "optional": true,
+          "description": "Managed OLT display name."
+        },
+        {
+          "name": "onSelectPort",
+          "type": "(portId: string) => void",
+          "optional": true
+        },
+        {
+          "name": "optimalRangeDbm",
+          "type": "readonly [number, number]",
+          "optional": true,
+          "description": "Optimal optical Rx power operating window `[low, high]` in dBm (default `[-25, -8]`)."
+        },
+        {
+          "name": "ports",
+          "type": "readonly SOltPonPortRecord[]",
+          "optional": true,
+          "description": "PON port records with splitter ratio, ONU online counts, and DDM optical metrics."
+        },
+        {
+          "name": "productSlug",
+          "type": "OmadaProductName",
+          "optional": true,
+          "description": "Verified `SProductImage` hardware slug (defaults to `'ds-p7001-08'`)."
+        },
+        {
+          "name": "selectedPortId",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled selected PON port ID."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
           "optional": true
         }
       ],
@@ -4227,6 +4821,116 @@
           "type": "string",
           "optional": true,
           "description": "Optional SSID filter value (`'all'` shows all)."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SVigiConvergenceStrip",
+      "category": "emulator-v6",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/emulator",
+      "sourcePath": "src/omada/components/SVigiConvergenceStrip.tsx",
+      "description": "Omada Controller v6.4 Unified Network + VIGI Surveillance Convergence Strip (`ipc_settings` / `nvr_settings`). Summarizes IPC/NVR online health, Surveillance VLAN, 802.3x Flow Control, PoE Extend ports, Port Isolation for IPCs toggle, and Omada Guard VMS launch actions.",
+      "propsType": "SVigiConvergenceStripProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge control identifier."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultPortIsolationEnabled",
+          "type": "boolean",
+          "optional": true
+        },
+        {
+          "name": "devices",
+          "type": "readonly SVigiDeviceSummaryItem[]",
+          "optional": true,
+          "description": "Representative converged VIGI IPC & NVR devices shown in the strip."
+        },
+        {
+          "name": "flowControlEnabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Indicates whether 802.3x Flow Control anti-frame-drop is enabled on camera switch ports."
+        },
+        {
+          "name": "ipcOnline",
+          "type": "number",
+          "optional": true,
+          "description": "Online IPC camera count."
+        },
+        {
+          "name": "ipcTotal",
+          "type": "number",
+          "optional": true,
+          "description": "Total managed IPC camera count."
+        },
+        {
+          "name": "nvrOnline",
+          "type": "number",
+          "optional": true,
+          "description": "Online NVR recorder count."
+        },
+        {
+          "name": "nvrTotal",
+          "type": "number",
+          "optional": true,
+          "description": "Total managed NVR recorder count."
+        },
+        {
+          "name": "onLaunchVms",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking `Launch Omada Guard`."
+        },
+        {
+          "name": "onPortIsolationChange",
+          "type": "(enabled: boolean) => void",
+          "optional": true
+        },
+        {
+          "name": "onRescanIpcs",
+          "type": "() => void",
+          "optional": true,
+          "description": "Invoked when clicking `Rescan for IPCs`."
+        },
+        {
+          "name": "poeExtendPorts",
+          "type": "number",
+          "optional": true,
+          "description": "Count of long-distance camera ports using PoE Extend Mode."
+        },
+        {
+          "name": "portIsolationEnabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled `Port Isolation for IPCs` policy switch state."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "surveillanceVlan",
+          "type": "number",
+          "optional": true,
+          "description": "Dedicated surveillance VLAN ID (e.g. `40`)."
+        },
+        {
+          "name": "title",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Header title (defaults to `'Omada Guard · Surveillance Convergence'`)."
         }
       ],
       "acceptsDomProps": false
@@ -8719,12 +9423,671 @@
       "acceptsDomProps": false
     },
     {
+      "name": "AiIntelliRecoverScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/AiIntelliRecoverScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 AI Incident Attribution → IntelliRecover PoE Self-Healing scene.",
+      "propsType": "AiIntelliRecoverSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "AiIntelliRecoverStep",
+          "optional": true,
+          "description": "Storyboard step driving incident status, IntelliRecover stage, and telemetry rebound."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "highlightedRowKey",
+          "type": "string",
+          "optional": true,
+          "description": "Optional highlighted monitored PoE device key."
+        },
+        {
+          "name": "recoveryProgress",
+          "type": "number",
+          "optional": true,
+          "description": "Optional `0..100` progress percentage while `activeStep === 'poe-cycling'`."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "telemetrySnapshot",
+          "type": "{ packetLossPct?: number; latencyMs?: number; poeDrawWatts?: number; }",
+          "optional": true,
+          "description": "Fine-grained telemetry readout overrides."
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "AiRfOptimizationScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/AiRfOptimizationScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 AI WLAN Optimization (`AIRFPlanning`) & Batch Provisioning scene.",
+      "propsType": "AiRfOptimizationSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "AiRfOptimizationStep",
+          "optional": true,
+          "description": "Storyboard step controlling plan state and batch provisioning toast."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "batchProgress",
+          "type": "number",
+          "optional": true,
+          "description": "Provisioning progress percentage (`0..100`) when `activeStep === 'applying'`."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "highlightedRowKey",
+          "type": "string",
+          "optional": true,
+          "description": "Optional highlighted AP key."
+        },
+        {
+          "name": "selectedBand",
+          "type": "SAiRfBandFilter",
+          "optional": true,
+          "description": "Active radio band filter pill."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "DevicePortInspectorScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/DevicePortInspectorScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 Device Inventory & 2-Stage Switch Port Inspector scene. Supports continuous `drawerProgress` (`0..1`) interpolation so Remotion can scrub drawer opening and `420px <-> 860px` stage expansion smoothly frame-by-frame with zero async portal lag.",
+      "propsType": "DevicePortInspectorSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeDrawerTab",
+          "type": "'overview' | 'ports' | 'traffic'",
+          "optional": true,
+          "description": "Active inspector tab (`'overview'` | `'ports'` | `'traffic'`)."
+        },
+        {
+          "name": "activeStep",
+          "type": "DevicePortInspectorStep",
+          "optional": true,
+          "description": "Storyboard step (`'inventory'` | `'quick-drawer'` | `'expanded-ports'`)."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "drawerOpen",
+          "type": "boolean",
+          "optional": true,
+          "description": "Explicit open toggle override for the 2-stage inspector drawer."
+        },
+        {
+          "name": "drawerProgress",
+          "type": "number",
+          "optional": true,
+          "description": "Continuous `0..1` interpolation progress for zero-flicker Remotion drawer slide & expand scrubbing."
+        },
+        {
+          "name": "drawerStage",
+          "type": "'compact' | 'expanded'",
+          "optional": true,
+          "description": "Explicit 2-stage width preset (`'compact'` `420px` vs `'expanded'` `860px`)."
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "highlightedRowKey",
+          "type": "string",
+          "optional": true,
+          "description": "Highlighted device row key in the inventory table (defaults to `'sg6654xhp'`)."
+        },
+        {
+          "name": "selectedPort",
+          "type": "number",
+          "optional": true,
+          "description": "Highlighted physical port index on `SG6654XHP` (`1..16`)."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "OltPonManagementScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/OltPonManagementScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 GPON / XGS-PON OLT & ONU Optical Power Management scene.",
+      "propsType": "OltPonManagementSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "OltPonManagementStep",
+          "optional": true,
+          "description": "Storyboard step (`'overview'` | `'attenuation-warning'` | `'onu-detail'` | `'balanced'`)."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "highlightedRowKey",
+          "type": "string",
+          "optional": true,
+          "description": "Highlighted ONU row key in the ONU inventory table."
+        },
+        {
+          "name": "selectedPortId",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled active PON port ID (`'pon-0-1' | 'pon-0-2' | 'pon-0-3' | 'pon-0-4'`)."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "OMADA_SCENE_MANIFEST",
+      "category": "scenes",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/sceneTypes.tsx",
+      "description": "Machine-readable manifest of all 9 deterministic Omada Controller v6.4 Scene models for downstream Remotion (`omada-reel`) camera-target and storyboard discovery."
+    },
+    {
+      "name": "SiteHealthHeroScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/SiteHealthHeroScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 Site Health Hero Dashboard scene for `omada-reel` and PRD prototypes. Combines 180-degree `SHealthGauge`, 4-axis `SHealthRadar`, 24h `SHealthTrendBar`, 4-domain `SDeviceHealthSummary` (`ER8411`, `SG6654XHP`, `EAP783`, `DS-P7001-08`), multi-band `SChannelUtilization`, and WAN throughput `SLineChart`.",
+      "propsType": "SiteHealthHeroSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "SiteHealthHeroStep",
+          "optional": true,
+          "description": "Deterministic storyboard state (`'overview'` | `'degraded'` | `'optimized'`)."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "healthScore",
+          "type": "number",
+          "optional": true,
+          "description": "Optional explicit override for the 180-degree health score gauge (`0..100`)."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "telemetrySnapshot",
+          "type": "SiteHealthTelemetrySnapshot",
+          "optional": true,
+          "description": "Fine-grained numeric overrides for frame-by-frame telemetry scrubbing."
+        },
+        {
+          "name": "timeRange",
+          "type": "'1D' | '1W' | '1M'",
+          "optional": true,
+          "description": "Active time range pill (`'1D'` | `'1W'` | `'1M'`)."
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "TopologyBlastRadiusScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/TopologyBlastRadiusScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene. Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges and anomaly callouts.",
+      "propsType": "TopologyBlastRadiusSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "TopologyBlastRadiusStep",
+          "optional": true,
+          "description": "Deterministic topology storyboard step."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "anomalyNodeId",
+          "type": "string",
+          "optional": true,
+          "description": "Node ID highlighted as the blast-radius anomaly source (defaults to `'eap783-atrium'`)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "layout",
+          "type": "TopologyLayoutMode",
+          "optional": true,
+          "description": "Horizontal or vertical tree orientation."
+        },
+        {
+          "name": "selectedNodeId",
+          "type": "string",
+          "optional": true,
+          "description": "Currently selected node ID shown in the bottom telemetry callout card."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "VigiOpenApiEcosystemScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/VigiOpenApiEcosystemScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 VIGI Surveillance Convergence & OpenAPI Ecosystem scene.",
+      "propsType": "VigiOpenApiEcosystemSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "VigiOpenApiEcosystemStep",
+          "optional": true,
+          "description": "Storyboard step (`'overview'` | `'ipc-isolated'` | `'apikey-issued'`)."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "batchStatus",
+          "type": "'hidden' | 'processing' | 'completed'",
+          "optional": true,
+          "description": "Visibility & progress state of the Surveillance VLAN batch notification."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "portIsolationEnabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Explicit override for `Port Isolation for IPCs`."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "Wifi7MloConfigScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/Wifi7MloConfigScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 Wi-Fi 7 MLO (`802.11be`) & 6 GHz 320 MHz Configuration scene. Uses authentic `WIRELESS_NETWORKS.HELP_MLO` and `PMF_INVALID_TIP` guidance from Controller v6.4.0.41.",
+      "propsType": "Wifi7MloConfigSceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "Wifi7MloConfigStep",
+          "optional": true,
+          "description": "Deterministic storyboard state driving band selection, MLO toggle, and dirty/applied state."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "bands",
+          "type": "readonly ('2.4GHz' | '5GHz' | '6GHz')[]",
+          "optional": true,
+          "description": "Controlled active bands (`'2.4GHz' | '5GHz' | '6GHz'`)."
+        },
+        {
+          "name": "channelWidth6g",
+          "type": "'80MHz' | '160MHz' | '320MHz'",
+          "optional": true,
+          "description": "Controlled 6 GHz channel width (`'80MHz' | '160MHz' | '320MHz'`)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "hotspotPortalEnabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled Hotspot Portal guest onboarding toggle."
+        },
+        {
+          "name": "mloEnabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Controlled Multi-Link Operation (802.11be) toggle override."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "ssidName",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled SSID name."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "ZoneAclPolicyScene",
+      "category": "scenes",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/scenes",
+      "sourcePath": "src/omada/scenes/ZoneAclPolicyScene.tsx",
+      "description": "Deterministic Omada Controller v6.4 Zone-Based ACL Policy Builder scene (`SAclRuleBuilder` + `SInlineRuleEditorLayout`).",
+      "propsType": "ZoneAclPolicySceneProps",
+      "extends": "extends OmadaSceneBaseProps",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "ZoneAclPolicyStep",
+          "optional": true,
+          "description": "Storyboard step controlling selected endpoints, policy arrow, and binding badge."
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional Agent Bridge prefix identifier attached to primary scene controls."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "focusRegion",
+          "type": "string",
+          "optional": true,
+          "description": "Optional `data-reel-anchor` ID to highlight with a crisp focus ring for macro camera shots."
+        },
+        {
+          "name": "policy",
+          "type": "'permit' | 'deny'",
+          "optional": true,
+          "description": "Controlled traffic policy (`'permit'` | `'deny'`)."
+        },
+        {
+          "name": "ruleName",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled rule description / name."
+        },
+        {
+          "name": "siteName",
+          "type": "string",
+          "optional": true,
+          "description": "Displayed site name in `<SEmulatorShell>` when `withShell={true}`."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "withShell",
+          "type": "boolean",
+          "optional": true,
+          "description": "When `true` (default), renders inside `<SEmulatorShell>` with proper `<||` quick-drawer clearance. Set `false` for bare canvas/card macro crops."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
       "name": "buildOmadaAntdTheme",
       "category": "theme",
       "kind": "helper",
       "subpath": "@chenyqthu/omada-ui-kit/core",
       "sourcePath": "src/omada/theme/antdTheme.ts",
-      "description": "Builds the Ant Design 5 ThemeConfig mapped from Omada semantic tokens."
+      "description": "Builds the Ant Design 6 ThemeConfig mapped from Omada semantic tokens."
     },
     {
       "name": "omadaChartPalette",
@@ -8772,7 +10135,7 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/core",
       "sourcePath": "src/omada/theme/OmadaProvider.tsx",
-      "description": "Root theme & styling provider for Omada UI Kit. Syncs Light / Dark / System mode to `<html data-theme>` + `.dark` (or local `.omada-scope` when `syncDocumentTheme={false}`) and wraps AntD 6 `<StyleProvider layer>`.",
+      "description": "Root theme & styling provider for Omada UI Kit. Syncs Light / Dark / System mode to `<html data-theme>` + `.dark` (or local `.omada-scope` when `syncDocumentTheme={false}`) and wraps AntD 6 `<StyleProvider layer>`. Supports `motionMode=\"deterministic\"` for zero-flicker frame capture.",
       "propsType": "OmadaProviderProps",
       "props": [
         {
@@ -8784,6 +10147,18 @@
           "name": "defaultThemeMode",
           "type": "ThemeMode",
           "optional": true
+        },
+        {
+          "name": "disableTransitions",
+          "type": "boolean",
+          "optional": true,
+          "description": "Convenience boolean alias for `motionMode=\"deterministic\"`."
+        },
+        {
+          "name": "motionMode",
+          "type": "OmadaMotionMode",
+          "optional": true,
+          "description": "Controls UI & chart motion behavior. Set to `'deterministic'` (for Remotion / `omada-reel` concurrent frame capture) to disable AntD `rc-motion`, CSS transitions/animations, and default ECharts `<SChart>` animations."
         },
         {
           "name": "syncDocumentTheme",
@@ -8953,6 +10328,8 @@
       "controlSm": 24,
       "controlMd": 32,
       "controlLg": 40,
+      "formRowHeight": 32,
+      "formRowGap": 16,
       "formLabelWidth": 200,
       "formFieldWidth": 350,
       "searchWidth": 260
@@ -8960,6 +10337,7 @@
     "radius": {
       "none": 0,
       "xs": 2,
+      "tag": 3,
       "sm": 4,
       "md": 6,
       "lg": 8,
@@ -8972,6 +10350,7 @@
         "brandHover": "#05C178",
         "brandActive": "#008F5F",
         "brandText": "#00A870",
+        "brandGradient": "linear-gradient(27deg, #00A870 0%, #05C178 100%)",
         "brandBgSubtle": "rgba(0, 168, 112, 0.12)",
         "brandBgSubtlest": "rgba(0, 168, 112, 0.08)",
         "topBarBg": "linear-gradient(90deg, #038069 0%, #026E64 100%)",
@@ -8981,7 +10360,7 @@
         "success": "#00A870",
         "successBg": "rgba(0, 168, 112, 0.12)",
         "error": "#EE385C",
-        "errorHover": "#FF476B",
+        "errorHover": "#FF5B7B",
         "errorBg": "rgba(238, 56, 92, 0.12)",
         "warning": "#FF8C27",
         "warningBg": "rgba(255, 140, 39, 0.12)",
@@ -9019,26 +10398,33 @@
         "borderOutlineBtn": "#E8E8E8",
         "borderField": "#F4F4F4",
         "borderFocus": "#05C178",
-        "shadowTooltip": "0 2px 4px rgba(0, 0, 0, 0.10)",
+        "shadowTooltip": "0 4px 16px rgba(43, 43, 43, 0.10)",
         "shadowDropdown": "0 4px 10px rgba(43, 43, 43, 0.25)",
-        "shadowPopover": "0 2px 16px rgba(43, 43, 43, 0.14)",
-        "shadowDrawer": "-4px 2px 24px rgba(43, 43, 43, 0.10)"
+        "shadowPopover": "0 4px 16px rgba(43, 43, 43, 0.10)",
+        "shadowDrawer": "-4px 2px 24px rgba(43, 43, 43, 0.10)",
+        "chartTooltipBg": "#FFFFFF",
+        "chartTooltipTitle": "#2B2B2B",
+        "chartTooltipValue": "#636363",
+        "chartTooltipShadow": "0 4px 16px rgba(43, 43, 43, 0.10)",
+        "chartAxisPointer": "#00A870",
+        "chartSplitLine": "#ECECEC"
       },
       "dark": {
         "brand": "#008055",
         "brandHover": "#00A163",
         "brandActive": "#006B47",
         "brandText": "#00A870",
+        "brandGradient": "linear-gradient(27deg, #008055 0%, #00A163 100%)",
         "brandBgSubtle": "rgba(0, 168, 112, 0.20)",
         "brandBgSubtlest": "rgba(0, 168, 112, 0.12)",
-        "topBarBg": "linear-gradient(90deg, #0D2F29 0%, #09231F 100%)",
+        "topBarBg": "#2C2C2C",
         "topBarText": "#FFFFFF",
         "link": "#33A0E9",
         "linkHover": "#297BCC",
         "success": "#00A870",
         "successBg": "rgba(0, 168, 112, 0.20)",
         "error": "#FF4D62",
-        "errorHover": "#EE385C",
+        "errorHover": "#FF5B7B",
         "errorBg": "rgba(238, 56, 92, 0.20)",
         "warning": "#F19151",
         "warningBg": "rgba(241, 145, 81, 0.20)",
@@ -9064,22 +10450,28 @@
         "bgSecondaryBtn": "#272727",
         "bgSecondaryBtnHover": "#363636",
         "bgTableHeader": "#212121",
-        "bgTableRowHover": "rgba(255, 255, 255, 0.04)",
+        "bgTableRowHover": "#232323",
         "bgOverlay": "#1C1C1C",
         "bgPopover": "#272727",
         "bgTooltip": "#333333",
-        "bgSwitchOff": "rgba(255, 255, 255, 0.24)",
-        "bgSwitchOffHover": "rgba(255, 255, 255, 0.40)",
+        "bgSwitchOff": "#4D4D4D",
+        "bgSwitchOffHover": "#636363",
         "bgMask": "rgba(0, 0, 0, 0.65)",
         "borderDivider": "rgba(255, 255, 255, 0.10)",
         "borderStrong": "#636363",
         "borderOutlineBtn": "rgba(255, 255, 255, 0.24)",
         "borderField": "#272727",
         "borderFocus": "#00A870",
-        "shadowTooltip": "0 2px 4px rgba(0, 0, 0, 0.24)",
+        "shadowTooltip": "0 4px 16px rgba(0, 0, 0, 0.16)",
         "shadowDropdown": "0 3px 10px rgba(0, 0, 0, 0.20)",
-        "shadowPopover": "0 2px 16px rgba(0, 0, 0, 0.20)",
-        "shadowDrawer": "-4px 2px 24px rgba(0, 0, 0, 0.24)"
+        "shadowPopover": "0 4px 16px rgba(0, 0, 0, 0.16)",
+        "shadowDrawer": "-4px 2px 24px rgba(0, 0, 0, 0.24)",
+        "chartTooltipBg": "#333333",
+        "chartTooltipTitle": "rgba(255, 255, 255, 0.90)",
+        "chartTooltipValue": "rgba(255, 255, 255, 0.64)",
+        "chartTooltipShadow": "0 4px 16px rgba(0, 0, 0, 0.16)",
+        "chartAxisPointer": "#008055",
+        "chartSplitLine": "rgba(255, 255, 255, 0.10)"
       }
     },
     "portColors": {
@@ -9114,11 +10506,11 @@
       "light": [
         "#006F71",
         "#00E194",
-        "#B7EE00",
+        "#A6EF00",
         "#0069CB",
         "#F476FF",
         "#87C969",
-        "#FFCB00",
+        "#FFC730",
         "#FF8C27",
         "#E3C893",
         "#69C7EF",
@@ -9144,16 +10536,16 @@
         "#F19151",
         "#B6A076",
         "#549FBF",
-        "#00B3B3",
-        "#E07CB6",
-        "#8B93E0",
-        "#9886FF",
-        "#29A3E5",
-        "#6885FF",
-        "#8EC246",
-        "#459E2F",
-        "#B5964F",
-        "#3D9CC0"
+        "#00A3A3",
+        "#CC72A6",
+        "#838AC8",
+        "#6344CE",
+        "#0090CE",
+        "#455FCE",
+        "#86B345",
+        "#3D8E29",
+        "#A68B4C",
+        "#378EAE"
       ]
     }
   },
@@ -9702,6 +11094,38 @@
         "name": "shop-shop",
         "category": "button",
         "figmaName": "Shop 购买",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "ai-rf-channel-planning",
+        "category": "custom",
+        "figmaName": "omada-6.4/AI RF Channel Planning",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "ai-rf-optimize-config",
+        "category": "custom",
+        "figmaName": "omada-6.4/AI RF Optimize Config",
+        "width": 24,
+        "height": 24,
+        "monochrome": false
+      },
+      {
+        "name": "ai-rf-power-adjustment",
+        "category": "custom",
+        "figmaName": "omada-6.4/AI RF Power Adjustment",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "ai-rf-schedule-config",
+        "category": "custom",
+        "figmaName": "omada-6.4/AI RF Schedule Config",
         "width": 20,
         "height": 20,
         "monochrome": false
@@ -11899,6 +13323,46 @@
         "monochrome": true
       },
       {
+        "name": "menu-abnormal",
+        "category": "sidebar",
+        "figmaName": "omada-6.4/Incidents & Abnormal",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "menu-ai-monitor",
+        "category": "sidebar",
+        "figmaName": "omada-6.4/AI Monitor",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "menu-hotspot",
+        "category": "sidebar",
+        "figmaName": "omada-6.4/Hotspot Manager",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "menu-intelli-recover",
+        "category": "sidebar",
+        "figmaName": "omada-6.4/IntelliRecover",
+        "width": 21,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "menu-sd-wan",
+        "category": "sidebar",
+        "figmaName": "omada-6.4/SD-WAN",
+        "width": 21,
+        "height": 20,
+        "monochrome": false
+      },
+      {
         "name": "sidebar-icon-icon-about-off",
         "category": "sidebar",
         "figmaName": "Sidebar导航栏icon icon=About, 选中=Off",
@@ -12755,6 +14219,38 @@
         "monochrome": false
       },
       {
+        "name": "port-stack-abnormal",
+        "category": "status",
+        "figmaName": "omada-6.4/Stack Port Abnormal",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "speeds-down",
+        "category": "status",
+        "figmaName": "omada-6.4/Download Throughput",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "speeds-latency",
+        "category": "status",
+        "figmaName": "omada-6.4/Latency Indicator",
+        "width": 20,
+        "height": 20,
+        "monochrome": false
+      },
+      {
+        "name": "speeds-up",
+        "category": "status",
+        "figmaName": "omada-6.4/Upload Throughput",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
         "name": "cloud-standard",
         "category": "system",
         "figmaName": "Cloud- standard",
@@ -12779,11 +14275,27 @@
         "monochrome": false
       },
       {
+        "name": "network-fill",
+        "category": "system",
+        "figmaName": "omada-6.4/Omada Network",
+        "width": 22,
+        "height": 22,
+        "monochrome": false
+      },
+      {
         "name": "sofrware-organization",
         "category": "system",
         "figmaName": "sofrware organization",
         "width": 40,
         "height": 40,
+        "monochrome": false
+      },
+      {
+        "name": "vms-fill",
+        "category": "system",
+        "figmaName": "omada-6.4/Omada Guard VMS",
+        "width": 24,
+        "height": 24,
         "monochrome": false
       },
       {
@@ -13819,6 +15331,46 @@
         "monochrome": false
       },
       {
+        "name": "port-lag",
+        "category": "topo",
+        "figmaName": "omada-6.4/LAG Port",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "port-poe-active",
+        "category": "topo",
+        "figmaName": "omada-6.4/Active PoE Port",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "port-pon",
+        "category": "topo",
+        "figmaName": "omada-6.4/PON Optical Port",
+        "width": 16,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "port-sfp",
+        "category": "topo",
+        "figmaName": "omada-6.4/SFP Fiber Port",
+        "width": 17,
+        "height": 16,
+        "monochrome": false
+      },
+      {
+        "name": "port-uplink",
+        "category": "topo",
+        "figmaName": "omada-6.4/Uplink Port",
+        "width": 17,
+        "height": 16,
+        "monochrome": false
+      },
+      {
         "name": "topo-icon",
         "category": "topo",
         "figmaName": "topo icon/部分离线",
@@ -14025,6 +15577,17 @@
         "format": "png"
       },
       {
+        "name": "chassis-olt",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 40,
+        "height": 40,
+        "format": "svg"
+      },
+      {
         "name": "child-ipc",
         "category": "topo设备",
         "themes": [
@@ -14086,6 +15649,61 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7001-04",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7001-08",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7001-16",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "ds-p7500-16",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "ds-p8000-x2",
+        "category": "olt",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -14229,6 +15847,28 @@
         "format": "png"
       },
       {
+        "name": "eap723",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap725-wall",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "eap727-eu-1-0",
         "category": "Product 设备",
         "themes": [
@@ -14239,6 +15879,39 @@
         "format": "png"
       },
       {
+        "name": "eap772",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap772-outdoor",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "eap773",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
         "name": "eap775-outdoor-1-0",
         "category": "Product 设备",
         "themes": [
@@ -14246,6 +15919,28 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "eap783",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "eap787",
+        "category": "wifi7-ap",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 176,
+        "height": 120,
         "format": "png"
       },
       {
@@ -14269,6 +15964,17 @@
         "format": "png"
       },
       {
+        "name": "er707-m2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "er7212-all-in-one",
         "category": "Product 设备",
         "themes": [
@@ -14279,6 +15985,17 @@
         "format": "png"
       },
       {
+        "name": "er7412-m2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "er8411",
         "category": "Product 设备",
         "themes": [
@@ -14286,6 +16003,17 @@
         ],
         "width": 40,
         "height": 39,
+        "format": "png"
+      },
+      {
+        "name": "er8411c-m2",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -14326,6 +16054,28 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "g36",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "g611",
+        "category": "gateway",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -14538,6 +16288,17 @@
         "format": "png"
       },
       {
+        "name": "onu-xn020-g3v",
+        "category": "onu",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 72,
+        "height": 72,
+        "format": "svg"
+      },
+      {
         "name": "other",
         "category": "topo设备",
         "themes": [
@@ -14622,6 +16383,17 @@
         "format": "png"
       },
       {
+        "name": "sg3428xmp",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
         "name": "sg3452p-un-3-40",
         "category": "Product 设备",
         "themes": [
@@ -14629,6 +16401,28 @@
         ],
         "width": 40,
         "height": 40,
+        "format": "png"
+      },
+      {
+        "name": "sg6654x",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sg6654xhp",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -14681,6 +16475,28 @@
         ],
         "width": 88,
         "height": 60,
+        "format": "png"
+      },
+      {
+        "name": "sx3016f",
+        "category": "switch-10g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
+        "format": "png"
+      },
+      {
+        "name": "sx6632yf",
+        "category": "switch-25g",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 352,
+        "height": 240,
         "format": "png"
       },
       {
@@ -14744,6 +16560,72 @@
         "width": 88,
         "height": 60,
         "format": "svg"
+      },
+      {
+        "name": "vigi-ipc-c385",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc-c540",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-ipc-ptz5425",
+        "category": "vigi-ipc",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr2016h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-nvr4064h",
+        "category": "vigi-nvr",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 120,
+        "height": 120,
+        "format": "png"
+      },
+      {
+        "name": "vigi-solar",
+        "category": "vigi-solar",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 201,
+        "height": 201,
+        "format": "png"
       },
       {
         "name": "vrrp-3",
@@ -15013,6 +16895,39 @@
         "format": "svg"
       },
       {
+        "name": "cloud-download-failed",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "cloud-upload-failed",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "config-security",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "content-filtering",
         "category": "settings页面-功能介绍插图_160*120",
         "themes": [
@@ -15046,6 +16961,50 @@
         "format": "svg"
       },
       {
+        "name": "dashboard-ipc",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 44,
+        "height": 44,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-nvr",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 44,
+        "height": 44,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-olt",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 44,
+        "height": 44,
+        "format": "svg"
+      },
+      {
+        "name": "dashboard-vigi",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 44,
+        "height": 44,
+        "format": "svg"
+      },
+      {
         "name": "deep-packet-inspection",
         "category": "settings页面-功能介绍插图_160*120",
         "themes": [
@@ -15070,6 +17029,17 @@
       {
         "name": "disable-2fa",
         "category": "状态插图_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "dns-service",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -15125,6 +17095,17 @@
       {
         "name": "eap-mesh-add-success",
         "category": "状态插图_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "electricity-lack",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -15370,6 +17351,17 @@
         "format": "svg"
       },
       {
+        "name": "intellirecover-64",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
         "name": "intellirecovertm",
         "category": "功能插图_300*160",
         "themes": [
@@ -15415,6 +17407,17 @@
       {
         "name": "map-unavailable",
         "category": "状态插图_300*160",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 160,
+        "format": "svg"
+      },
+      {
+        "name": "mesh-success",
+        "category": "omada-6.4",
         "themes": [
           "light",
           "dark"
@@ -15592,6 +17595,17 @@
         "width": 300,
         "height": 160,
         "format": "png"
+      },
+      {
+        "name": "no-ips-ids",
+        "category": "omada-6.4",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "width": 300,
+        "height": 161,
+        "format": "svg"
       },
       {
         "name": "no-license",
@@ -18792,13 +20806,13 @@
         "SIcon"
       ],
       "cdnUrls": {
-        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css",
-        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js",
+        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
+        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
         "babel": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
       },
       "pinnedUrls": {
-        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/style.css",
-        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.7.1/dist/standalone.js",
+        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
+        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
         "babel": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
       }
     },
@@ -18810,10 +20824,9 @@
         "OmadaProvider",
         "SEmulatorShell",
         "EMULATOR_NAV_GROUPS",
-        "SPageHeader",
-        "useOmadaTheme"
+        "SPageHeader"
       ],
-      "notes": "Reserve >=36px/44px right padding (e.g. padding: \"20px 44px 24px 24px\" or pr-9 without conflicting inline padding shorthand) inside <SEmulatorShell> to clear the fixed <|| quick-drawer handle."
+      "notes": "Reserve >=36px/44px right padding (e.g. padding: \"20px 44px 24px 24px\" or pr-9 without conflicting inline padding shorthand) inside <SEmulatorShell> to clear the fixed <|| quick-drawer handle. SEmulatorShell / SAppShell Top Bar already includes a built-in Light / Dark / System theme switcher — strictly never place a duplicate Light/Dark theme toggle button in <SPageHeader> or page content."
     },
     {
       "id": "overview-dashboard",
@@ -18945,6 +20958,24 @@
         "SDrawer",
         "SIcon"
       ]
+    },
+    {
+      "id": "reel-controlled-scenes",
+      "title": "Deterministic Frame-Controlled Scenes for Remotion (omada-reel)",
+      "summary": "Wrap any Scene from @chenyqthu/omada-ui-kit/scenes inside <OmadaProvider motionMode=\"deterministic\"> to eliminate AntD rc-motion / CSS transition / ECharts animation flicker during concurrent frame capture and bind macro cameras via data-reel-anchor.",
+      "components": [
+        "OmadaProvider",
+        "SiteHealthHeroScene",
+        "TopologyBlastRadiusScene",
+        "DevicePortInspectorScene",
+        "Wifi7MloConfigScene",
+        "AiIntelliRecoverScene",
+        "AiRfOptimizationScene",
+        "OltPonManagementScene",
+        "ZoneAclPolicyScene",
+        "VigiOpenApiEcosystemScene"
+      ],
+      "notes": "Drive every intermediate frame via pure props (activeStep, focusRegion, drawerProgress 0..1, highlightedRowKey, telemetrySnapshot) and query OMADA_SCENE_MANIFEST for anchor discovery."
     }
   ]
 }

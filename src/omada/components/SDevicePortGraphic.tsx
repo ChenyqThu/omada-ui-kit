@@ -106,6 +106,30 @@ export function resolveConnectedProductSlug(
     return slug as OmadaProductName;
   }
   const lowerName = (connectionName ?? '').toLowerCase();
+  if (lowerName.includes('eap783') && hasOmadaProductImage('eap783')) {
+    return 'eap783';
+  }
+  if (lowerName.includes('eap787') && hasOmadaProductImage('eap787')) {
+    return 'eap787';
+  }
+  if (lowerName.includes('eap773') && hasOmadaProductImage('eap773')) {
+    return 'eap773';
+  }
+  if (lowerName.includes('sg6654xhp') && hasOmadaProductImage('sg6654xhp')) {
+    return 'sg6654xhp';
+  }
+  if (lowerName.includes('ds-p7001-08') && hasOmadaProductImage('ds-p7001-08')) {
+    return 'ds-p7001-08';
+  }
+  if (lowerName.includes('onu') && hasOmadaProductImage('onu-xn020-g3v')) {
+    return 'onu-xn020-g3v';
+  }
+  if (
+    (lowerName.includes('vigi') || lowerName.includes('ipc') || lowerName.includes('c540')) &&
+    hasOmadaProductImage('vigi-ipc-c540')
+  ) {
+    return 'vigi-ipc-c540';
+  }
   if (lowerName.includes('breakroom') && hasOmadaProductImage('eap668-outdoor-hd-un-1-2')) {
     return 'eap668-outdoor-hd-un-1-2';
   }
@@ -116,7 +140,7 @@ export function resolveConnectedProductSlug(
     return 'eap650';
   }
   if (connectionType === 'olt' || lowerName.includes('olt')) {
-    return 'sg3452p-un-3-40';
+    return hasOmadaProductImage('ds-p7001-08') ? 'ds-p7001-08' : 'sg3452p-un-3-40';
   }
   if (connectionType === 'switch' || lowerName.includes('switch')) {
     return 'sg2428p-un-5-40';

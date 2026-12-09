@@ -1,6 +1,14 @@
 // Theme & Providers
-export { OmadaProvider, useOmadaTheme, type OmadaProviderProps } from './theme/OmadaProvider';
-export { buildOmadaAntdTheme } from './theme/antdTheme';
+export {
+  OmadaProvider,
+  useOmadaTheme,
+  type OmadaMotionMode,
+  type OmadaProviderProps,
+} from './theme/OmadaProvider';
+export {
+  buildOmadaAntdTheme,
+  type BuildOmadaAntdThemeOptions,
+} from './theme/antdTheme';
 export {
   OMADA_AGENT_TOOLS,
   OMADA_SECRET_MASK,
@@ -241,9 +249,10 @@ export * from './modules/time-schedule';
 export * from './modules/data-charts';
 export * from './modules/feedback-overlays';
 
-// Omada Controller v6.3 Emulator Components & Blocks
+// Omada Controller v6.4 Emulator Components, Blocks & Deterministic Reel Scenes
 export * from './modules/emulator-v6';
 export * from './modules/blocks';
+export * from './scenes';
 
 // Re-export standard AntD 6 primitives so PRD demos import everything from `@/omada`
 export {

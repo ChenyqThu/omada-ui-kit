@@ -155,6 +155,7 @@ import {
   WifiOutlined,
 } from '@ant-design/icons';
 import * as agent from './agent';
+import * as scenes from './scenes';
 
 const antd: Record<string, unknown> = {
   Alert,
@@ -266,7 +267,7 @@ assetGlobal.React ??= ReactNS;
 assetGlobal.ReactDOM ??= ReactDOMNS;
 
 export * from '../omada';
-export { ReactNS as React, ReactDOMNS as ReactDOM, antd, AntdIcons, agent };
+export { ReactNS as React, ReactDOMNS as ReactDOM, antd, AntdIcons, agent, scenes };
 
 const mountedRoots = new WeakMap<HTMLElement, ReactDOMNS.Root>();
 
