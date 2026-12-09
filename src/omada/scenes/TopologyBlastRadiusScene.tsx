@@ -19,6 +19,12 @@ export type TopologyBlastRadiusStep =
   | 'isolated'
   | 'healed';
 
+export type TopologySceneTrafficPalette =
+  | 'omada-emerald'
+  | 'unifi-cyber'
+  | 'thermal-load'
+  | 'brand-accent';
+
 export interface TopologyBlastRadiusSceneProps extends OmadaSceneBaseProps {
   /** Deterministic topology storyboard step. */
   activeStep?: TopologyBlastRadiusStep;
@@ -28,11 +34,18 @@ export interface TopologyBlastRadiusSceneProps extends OmadaSceneBaseProps {
   selectedNodeId?: string;
   /** Horizontal or vertical tree orientation. */
   layout?: TopologyLayoutMode;
+  /** Deterministic particle displacement time in seconds for frame-scrubbed reels. */
+  trafficTimeSec?: number;
+  /** Enable or disable WebGL2 SDF particle traffic flows (defaults to `true`). */
+  showTrafficFlow?: boolean;
+  /** Active traffic flow color preset. */
+  trafficPalette?: TopologySceneTrafficPalette;
 }
 
 /**
  * Deterministic Omada Controller v6.4 Hierarchical Topology & Blast-Radius Isolation scene.
- * Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges and anomaly callouts.
+ * Showcases `ER8411` → `SG6654XHP` / `DS-P7001-08` → `EAP783` / `ONU` / `VIGI C540` with link-rate badges,
+ * frame-scrubbable SDF traffic flows, and anomaly callouts.
  */
 export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> = ({
   agentId,
@@ -40,6 +53,9 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
   anomalyNodeId = 'eap783-atrium',
   selectedNodeId = 'sg6654xhp-core',
   layout = 'horizontal',
+  trafficTimeSec,
+  showTrafficFlow = true,
+  trafficPalette = 'omada-emerald',
   focusRegion,
   withShell = true,
   siteName = 'Headquarters Campus — SF',
@@ -47,6 +63,22 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
   style,
 }) => {
   const isFaulty = activeStep === 'anomaly-detected' || activeStep === 'isolated';
+
+  const resolveTraffic = (
+    nodeId: string,
+    nominalRx: number,
+    nominalTx: number,
+    congestedRx = nominalRx,
+    congestedTx = nominalTx,
+  ) => {
+    if (isFaulty && anomalyNodeId === nodeId) {
+      if (activeStep === 'isolated') {
+        return { rxMbps: 0, txMbps: 0, status: 'blocked' as const };
+      }
+      return { rxMbps: congestedRx, txMbps: congestedTx, status: 'congested' as const };
+    }
+    return { rxMbps: nominalRx, txMbps: nominalTx, status: 'normal' as const };
+  };
 
   const tree = useMemo<TopologyNodeData>(
     () => ({
@@ -71,6 +103,8 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
           model: 'ER8411 v1.0',
           speedLabel: '10 Gbps SFP+',
           portLabel: 'WAN/LAN1',
+          medium: 'fiber',
+          traffic: resolveTraffic('er8411-gw', 5400, 1280, 6200, 1540),
           children: [
             {
               id: 'sg6654xhp-core',
@@ -85,6 +119,17 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
               model: 'SG6654XHP',
               speedLabel: '25 Gbps SFP28',
               portLabel: 'Port 49',
+              medium: 'mclag',
+              stackCount: 2,
+              poeBudget: isFaulty ? '312W / 720W' : '248W / 720W',
+              traffic:
+                isFaulty && anomalyNodeId === 'sg6654xhp-core'
+                  ? resolveTraffic('sg6654xhp-core', 3450, 920, 4800, 1450)
+                  : {
+                      rxMbps: activeStep === 'isolated' ? 2100 : 3450,
+                      txMbps: activeStep === 'isolated' ? 540 : 920,
+                      status: activeStep === 'anomaly-detected' ? 'congested' : 'normal',
+                    },
               children: [
                 {
                   id: 'eap783-atrium',
@@ -99,8 +144,11 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
                   model: 'EAP783 Wi-Fi 7',
                   speedLabel: '10 Gbps PoE++',
                   portLabel: 'Port 12',
+                  medium: 'wired',
+                  poe: true,
                   showLinkAlertBadge: isFaulty && anomalyNodeId === 'eap783-atrium',
                   linkDashed: activeStep === 'isolated',
+                  traffic: resolveTraffic('eap783-atrium', 1840, 420, 2380, 610),
                 },
                 {
                   id: 'vigi-c540-gate',
@@ -108,13 +156,16 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
                   kind: 'device',
                   category: 'ap',
                   productSlug: 'vigi-ipc-c540',
-                  status: 'connected',
-                  healthBucket: 'good',
-                  statusDotTone: 'good',
+                  status: isFaulty && anomalyNodeId === 'vigi-c540-gate' ? 'disconnected' : 'connected',
+                  healthBucket: isFaulty && anomalyNodeId === 'vigi-c540-gate' ? 'poor' : 'good',
+                  statusDotTone: isFaulty && anomalyNodeId === 'vigi-c540-gate' ? 'poor' : 'good',
                   ip: '10.40.0.21',
                   model: 'VIGI C540',
                   speedLabel: '100 Mbps PoE+',
                   portLabel: 'Port 19',
+                  medium: 'wired',
+                  poe: true,
+                  traffic: resolveTraffic('vigi-c540-gate', 48, 12, 88, 24),
                 },
               ],
             },
@@ -124,13 +175,15 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
               kind: 'device',
               category: 'olt',
               productSlug: 'ds-p7001-08',
-              status: 'connected',
-              healthBucket: 'good',
-              statusDotTone: 'good',
+              status: isFaulty && anomalyNodeId === 'olt-core' ? 'disconnected' : 'connected',
+              healthBucket: isFaulty && anomalyNodeId === 'olt-core' ? 'poor' : 'good',
+              statusDotTone: isFaulty && anomalyNodeId === 'olt-core' ? 'poor' : 'good',
               ip: '10.0.0.30',
               model: 'DS-P7001-08',
               speedLabel: '10 Gbps SFP+',
               portLabel: 'Uplink 1',
+              medium: 'fiber',
+              traffic: resolveTraffic('olt-core', 1920, 460, 2640, 680),
               children: [
                 {
                   id: 'onu-floor3',
@@ -138,13 +191,15 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
                   kind: 'device',
                   category: 'switch',
                   productSlug: 'onu-xn020-g3v',
-                  status: 'connected',
-                  healthBucket: 'good',
-                  statusDotTone: 'good',
+                  status: isFaulty && anomalyNodeId === 'onu-floor3' ? 'disconnected' : 'connected',
+                  healthBucket: isFaulty && anomalyNodeId === 'onu-floor3' ? 'poor' : 'good',
+                  statusDotTone: isFaulty && anomalyNodeId === 'onu-floor3' ? 'poor' : 'good',
                   ip: '10.20.3.14',
                   model: 'XN020-G3v',
                   speedLabel: 'GPON 2.5G / -17.4 dBm',
                   portLabel: 'PON 0/1',
+                  medium: 'fiber',
+                  traffic: resolveTraffic('onu-floor3', 860, 210, 1240, 320),
                 },
               ],
             },
@@ -216,11 +271,15 @@ export const TopologyBlastRadiusScene: React.FC<TopologyBlastRadiusSceneProps> =
             <STopologyCanvas
               root={tree}
               layout={layout}
+              showTrafficFlow={showTrafficFlow}
+              trafficPalette={trafficPalette}
+              trafficTimeSec={trafficTimeSec}
               displayOptions={{
                 showLinkLabels: true,
                 showClients: false,
                 showController: false,
                 showHealthStatus: true,
+                showTrafficFlow,
               }}
             />
           </SCard>

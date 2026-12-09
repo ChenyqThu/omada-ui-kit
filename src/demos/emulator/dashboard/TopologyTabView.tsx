@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Checkbox, Popover } from 'antd';
 import type { EChartsOption } from 'echarts';
 import {
   SChart,
   SIcon,
   SInput,
+  SRadioGroup,
   SSelect,
   STooltip,
   useOmadaNotification,
@@ -18,11 +19,72 @@ import {
   type TopologyNodeData,
 } from '../../../omada/components/STopologyCanvas';
 import {
+  ENTERPRISE_CAMPUS_HA_GRAPH,
   TOPOLOGY_HEALTH_SUMMARY,
   TOPOLOGY_QUICK_CONFIG_TILES,
   TOPOLOGY_TREE_DATA,
   type QuickConfigTileItem,
+  type TopologyIconMode,
+  type TopologyTrafficPalette,
 } from '../map/mapData';
+
+export type TopologyPresetKey = 'site-tree' | 'enterprise-ha';
+
+export const TOPOLOGY_PRESET_OPTIONS: Array<{ value: TopologyPresetKey; label: string }> = [
+  { value: 'site-tree', label: 'Headquarters Site' },
+  { value: 'enterprise-ha', label: 'Enterprise 10G HA · Flow' },
+];
+
+export const TRAFFIC_PALETTE_OPTIONS: Array<{ value: TopologyTrafficPalette; label: string }> = [
+  { value: 'omada-emerald', label: 'Omada Emerald' },
+  { value: 'unifi-cyber', label: 'UniFi Cyber' },
+  { value: 'thermal-load', label: 'Thermal Load' },
+  { value: 'brand-accent', label: 'Brand Accent' },
+];
+
+export const ICON_MODE_OPTIONS: Array<{ value: TopologyIconMode; label: string }> = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'omada', label: 'Omada Hardware' },
+  { value: 'generic', label: 'Generic Symbols' },
+];
+
+interface SharedTopologyPreferences {
+  preset: TopologyPresetKey;
+  trafficPalette: TopologyTrafficPalette;
+  iconMode: TopologyIconMode;
+}
+
+const DEFAULT_SHARED_PREFS: SharedTopologyPreferences = {
+  preset: 'site-tree',
+  trafficPalette: 'omada-emerald',
+  iconMode: 'auto',
+};
+
+let sharedTopologyPrefs: SharedTopologyPreferences = { ...DEFAULT_SHARED_PREFS };
+let mountedTopologyViewCount = 0;
+const sharedPrefsListeners = new Set<() => void>();
+
+function updateSharedTopologyPrefs(patch: Partial<SharedTopologyPreferences>) {
+  sharedTopologyPrefs = { ...sharedTopologyPrefs, ...patch };
+  sharedPrefsListeners.forEach((listener) => listener());
+}
+
+function useSharedTopologyPrefs(): [
+  SharedTopologyPreferences,
+  (patch: Partial<SharedTopologyPreferences>) => void,
+] {
+  const [prefs, setPrefs] = useState<SharedTopologyPreferences>(() => ({ ...sharedTopologyPrefs }));
+
+  useEffect(() => {
+    const sync = () => setPrefs({ ...sharedTopologyPrefs });
+    sharedPrefsListeners.add(sync);
+    return () => {
+      sharedPrefsListeners.delete(sync);
+    };
+  }, []);
+
+  return [prefs, updateSharedTopologyPrefs];
+}
 
 export interface TopologyToolbarControlsProps {
   /** Current search query string. */
@@ -33,6 +95,18 @@ export interface TopologyToolbarControlsProps {
   displayOptions: TopologyDisplayOptions;
   /** Called when a display option changes. */
   onDisplayOptionsChange: (next: TopologyDisplayOptions) => void;
+  /** Active topology preset (`'site-tree'` vs `'enterprise-ha'`). */
+  preset?: TopologyPresetKey;
+  /** Called when topology preset changes. */
+  onPresetChange?: (preset: TopologyPresetKey) => void;
+  /** Active SDF traffic flow color palette. */
+  trafficPalette?: TopologyTrafficPalette;
+  /** Called when traffic palette changes. */
+  onTrafficPaletteChange?: (palette: TopologyTrafficPalette) => void;
+  /** Active node icon rendering mode. */
+  iconMode?: TopologyIconMode;
+  /** Called when icon mode changes. */
+  onIconModeChange?: (mode: TopologyIconMode) => void;
   /** Called when Replay/Play button is clicked. */
   onReplay?: () => void;
   /** Called when Export button is clicked. */
@@ -41,22 +115,57 @@ export interface TopologyToolbarControlsProps {
 }
 
 /**
- * Right-aligned Topology top toolbar controls (`Search Name, IP, Model or MAC` +
- * `[Replay | Display Settings | Export]` pill) matching Omada Dashboard -> Topology.
+ * Right-aligned Topology top toolbar controls (`Topology Preset` toggle +
+ * `Search Name, IP, Model or MAC` + `[Replay | Display Settings | Export]` pill)
+ * matching Omada Dashboard -> Topology.
  */
 export const TopologyToolbarControls: React.FC<TopologyToolbarControlsProps> = ({
   searchQuery,
   onSearchChange,
   displayOptions,
   onDisplayOptionsChange,
+  preset: controlledPreset,
+  onPresetChange,
+  trafficPalette: controlledPalette,
+  onTrafficPaletteChange,
+  iconMode: controlledIconMode,
+  onIconModeChange,
   onReplay,
   onExport,
   className = '',
 }) => {
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [sharedPrefs, setSharedPrefs] = useSharedTopologyPrefs();
+
+  const preset = controlledPreset ?? sharedPrefs.preset;
+  const trafficPalette = controlledPalette ?? sharedPrefs.trafficPalette;
+  const iconMode = controlledIconMode ?? sharedPrefs.iconMode;
+
+  const handlePresetChange = (next: TopologyPresetKey) => {
+    if (controlledPreset === undefined) {
+      setSharedPrefs({ preset: next });
+    }
+    onPresetChange?.(next);
+  };
+
+  const handlePaletteChange = (next: TopologyTrafficPalette) => {
+    if (controlledPalette === undefined) {
+      setSharedPrefs({ trafficPalette: next });
+    }
+    onTrafficPaletteChange?.(next);
+  };
+
+  const handleIconModeChange = (next: TopologyIconMode) => {
+    if (controlledIconMode === undefined) {
+      setSharedPrefs({ iconMode: next });
+    }
+    onIconModeChange?.(next);
+  };
+
+  const showTrafficFlow = displayOptions.showTrafficFlow ?? true;
 
   const displayPopoverContent = (
-    <div className="w-[210px] space-y-2 text-[13px]" data-testid="topology-display-popover">
+    <div className="w-[248px] space-y-2.5 text-[13px]" data-testid="topology-display-popover">
       <div className="font-medium text-[var(--omada-text-primary)]">Display Options</div>
       <div className="flex flex-col gap-2">
         <Checkbox
@@ -91,12 +200,72 @@ export const TopologyToolbarControls: React.FC<TopologyToolbarControlsProps> = (
         >
           Health Status Dots
         </Checkbox>
+        <Checkbox
+          checked={showTrafficFlow}
+          onChange={(e) =>
+            onDisplayOptionsChange({ ...displayOptions, showTrafficFlow: e.target.checked })
+          }
+        >
+          Traffic Flow
+        </Checkbox>
+      </div>
+
+      <div className="border-t border-[var(--omada-border-divider)] pt-2.5 space-y-2">
+        <div className="space-y-1">
+          <div className="text-[11px] font-medium text-[var(--omada-text-secondary)]">
+            Topology Preset
+          </div>
+          <SSelect
+            aria-label="Topology Preset"
+            size="small"
+            className="w-full"
+            value={preset}
+            onChange={(val) => handlePresetChange(val as TopologyPresetKey)}
+            options={TOPOLOGY_PRESET_OPTIONS}
+          />
+        </div>
+        <div className="space-y-1">
+          <div className="text-[11px] font-medium text-[var(--omada-text-secondary)]">
+            Traffic Palette
+          </div>
+          <SSelect
+            aria-label="Traffic Palette"
+            size="small"
+            className="w-full"
+            value={trafficPalette}
+            onChange={(val) => handlePaletteChange(val as TopologyTrafficPalette)}
+            options={TRAFFIC_PALETTE_OPTIONS}
+          />
+        </div>
+        <div className="space-y-1">
+          <div className="text-[11px] font-medium text-[var(--omada-text-secondary)]">
+            Icon Style
+          </div>
+          <SSelect
+            aria-label="Icon Style"
+            size="small"
+            className="w-full"
+            value={iconMode}
+            onChange={(val) => handleIconModeChange(val as TopologyIconMode)}
+            options={ICON_MODE_OPTIONS}
+          />
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`.trim()}>
+    <div className={`flex flex-wrap items-center gap-2.5 ${className}`.trim()}>
+      <SRadioGroup
+        variant="capsule"
+        size="small"
+        aria-label="Topology Preset"
+        data-testid="topo-toolbar-preset-toggle"
+        value={preset}
+        onChange={(e) => handlePresetChange(e.target.value as TopologyPresetKey)}
+        options={TOPOLOGY_PRESET_OPTIONS}
+      />
+
       <SInput
         variant="filled"
         allowClear
@@ -169,13 +338,26 @@ export interface TopologyTabViewProps {
   displayOptions?: TopologyDisplayOptions;
   /** Controlled display options setter. */
   onDisplayOptionsChange?: (next: TopologyDisplayOptions) => void;
+  /** Controlled topology preset (`'site-tree'` vs `'enterprise-ha'`). */
+  preset?: TopologyPresetKey;
+  /** Controlled topology preset setter. */
+  onPresetChange?: (preset: TopologyPresetKey) => void;
+  /** Controlled traffic flow palette. */
+  trafficPalette?: TopologyTrafficPalette;
+  /** Controlled traffic flow palette setter. */
+  onTrafficPaletteChange?: (palette: TopologyTrafficPalette) => void;
+  /** Controlled icon mode (`'auto' | 'omada' | 'generic'`). */
+  iconMode?: TopologyIconMode;
+  /** Controlled icon mode setter. */
+  onIconModeChange?: (mode: TopologyIconMode) => void;
   className?: string;
 }
 
 /**
- * Omada Controller v6.3.0.34 `Dashboard -> Topology` workspace.
+ * Omada Controller v6.4 `Dashboard -> Topology` workspace.
  * Combines the `260px` collapsible Left Panel (`Device Health` ECharts donut `9 Total`,
- * `Network Filter`, `2×4` `Quick Config` tiles) with `<STopologyCanvas>`.
+ * `Network Filter`, `2×4` `Quick Config` tiles) with `<STopologyCanvas>` supporting
+ * live SDF traffic flows, 4 traffic palettes, icon modes, and Enterprise 10G HA preset.
  */
 export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
   onOpenDeviceByName,
@@ -185,6 +367,12 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
   onSearchChange,
   displayOptions: controlledDisplay,
   onDisplayOptionsChange,
+  preset: controlledPreset,
+  onPresetChange,
+  trafficPalette: controlledPalette,
+  onTrafficPaletteChange,
+  iconMode: controlledIconMode,
+  onIconModeChange,
   className = '',
 }) => {
   const notification = useOmadaNotification();
@@ -197,19 +385,64 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
     onSearchChange?.(val);
   };
 
-  const [innerDisplay, setInnerDisplay] = useState<TopologyDisplayOptions>(
-    DEFAULT_TOPOLOGY_DISPLAY_OPTIONS,
-  );
+  const [innerDisplay, setInnerDisplay] = useState<TopologyDisplayOptions>(() => ({
+    ...DEFAULT_TOPOLOGY_DISPLAY_OPTIONS,
+    showTrafficFlow: true,
+  }));
   const displayOptions = controlledDisplay ?? innerDisplay;
   const setDisplayOptions = (next: TopologyDisplayOptions) => {
     if (controlledDisplay === undefined) setInnerDisplay(next);
     onDisplayOptionsChange?.(next);
   };
 
+  const [sharedPrefs, setSharedPrefs] = useSharedTopologyPrefs();
+  useEffect(() => {
+    mountedTopologyViewCount += 1;
+    return () => {
+      mountedTopologyViewCount = Math.max(0, mountedTopologyViewCount - 1);
+      if (mountedTopologyViewCount === 0) {
+        sharedTopologyPrefs = { ...DEFAULT_SHARED_PREFS };
+      }
+    };
+  }, []);
+
+  const preset = controlledPreset ?? sharedPrefs.preset;
+  const setPreset = (next: TopologyPresetKey) => {
+    if (controlledPreset === undefined) setSharedPrefs({ preset: next });
+    onPresetChange?.(next);
+  };
+
+  const trafficPalette = controlledPalette ?? sharedPrefs.trafficPalette;
+  const setTrafficPalette = (next: TopologyTrafficPalette) => {
+    if (controlledPalette === undefined) setSharedPrefs({ trafficPalette: next });
+    onTrafficPaletteChange?.(next);
+  };
+
+  const iconMode = controlledIconMode ?? sharedPrefs.iconMode;
+  const setIconMode = (next: TopologyIconMode) => {
+    if (controlledIconMode === undefined) setSharedPrefs({ iconMode: next });
+    onIconModeChange?.(next);
+  };
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [healthFilter, setHealthFilter] = useState<TopologyHealthFilter>(null);
   const [networkFilter, setNetworkFilter] = useState<string>('all');
   const [ssidFilter, setSsidFilter] = useState<string>('all');
+
+  const healthSummary = useMemo(() => {
+    if (preset === 'enterprise-ha') {
+      return {
+        total: 11,
+        rows: [
+          { key: 'good', label: 'Good', count: 9 },
+          { key: 'fair', label: 'Fair', count: 1 },
+          { key: 'poor', label: 'Poor', count: 0 },
+          { key: 'no-data', label: 'No Data', count: 1 },
+        ] as const,
+      };
+    }
+    return TOPOLOGY_HEALTH_SUMMARY;
+  }, [preset]);
 
   const healthColors = useMemo(
     () => ({
@@ -240,7 +473,7 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
           avoidLabelOverlap: false,
           label: { show: false },
           labelLine: { show: false },
-          data: TOPOLOGY_HEALTH_SUMMARY.rows.map((row) => ({
+          data: healthSummary.rows.map((row) => ({
             name: row.label,
             value: row.count,
             itemStyle: {
@@ -252,7 +485,7 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
         },
       ],
     }),
-    [healthColors, donutBorderColor],
+    [healthColors, donutBorderColor, healthSummary],
   );
 
   const handleResetFilters = () => {
@@ -305,12 +538,18 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
       data-testid="dashboard-tab-panel-topology"
     >
       {!hideTopControls && (
-        <div className="flex justify-end">
+        <div className="flex justify-end pr-9">
           <TopologyToolbarControls
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             displayOptions={displayOptions}
             onDisplayOptionsChange={setDisplayOptions}
+            preset={preset}
+            onPresetChange={setPreset}
+            trafficPalette={trafficPalette}
+            onTrafficPaletteChange={setTrafficPalette}
+            iconMode={iconMode}
+            onIconModeChange={setIconMode}
             onReplay={handleReplay}
             onExport={handleExport}
           />
@@ -336,7 +575,7 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
                   <h2 className="m-0 text-[15px] font-medium leading-[22px] text-[var(--omada-text-primary)]">
                     Device Health
                   </h2>
-                  <STooltip title="Aggregated health status across 9 adopted site devices.">
+                  <STooltip title={`Aggregated health status across ${healthSummary.total} adopted site devices.`}>
                     <span className="inline-flex cursor-help items-center">
                       <SIcon name="info" size={16} />
                     </span>
@@ -351,7 +590,7 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
                         data-testid="topo-health-total"
                         className="tabular-nums text-[19px] font-medium leading-none text-[var(--omada-text-primary)]"
                       >
-                        {TOPOLOGY_HEALTH_SUMMARY.total}
+                        {healthSummary.total}
                       </span>
                       <span className="mt-1 text-[11px] leading-none text-[var(--omada-text-tertiary)]">
                         Total
@@ -360,7 +599,7 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    {TOPOLOGY_HEALTH_SUMMARY.rows.map((row) => {
+                    {healthSummary.rows.map((row) => {
                       const active = healthFilter === row.key;
                       return (
                         <button
@@ -417,23 +656,40 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
                     className="omada-map-filled-select w-full"
                     value={networkFilter}
                     onChange={(v) => setNetworkFilter(String(v))}
-                    options={[
-                      { value: 'all', label: 'All Network' },
-                      { value: 'Default', label: 'Default (VLAN 1)' },
-                      { value: 'Corp-LAN', label: 'Corp-LAN (VLAN 10)' },
-                      { value: 'IoT-VLAN20', label: 'IoT-VLAN20' },
-                    ]}
+                    options={
+                      preset === 'enterprise-ha'
+                        ? [
+                            { value: 'all', label: 'All Network' },
+                            { value: 'core', label: 'Core & Gateway (VLAN 1)' },
+                            { value: 'campus-1f', label: '1F Wi-Fi 7 (VLAN 10/30)' },
+                            { value: 'surveillance', label: 'VIGI Surveillance (VLAN 20)' },
+                          ]
+                        : [
+                            { value: 'all', label: 'All Network' },
+                            { value: 'Default', label: 'Default (VLAN 1)' },
+                            { value: 'Corp-LAN', label: 'Corp-LAN (VLAN 10)' },
+                            { value: 'IoT-VLAN20', label: 'IoT-VLAN20' },
+                          ]
+                    }
                   />
                   <SSelect
                     aria-label="Filter by SSID"
                     className="omada-map-filled-select w-full"
                     value={ssidFilter}
                     onChange={(v) => setSsidFilter(String(v))}
-                    options={[
-                      { value: 'all', label: 'All SSID' },
-                      { value: 'Corp-WiFi', label: 'Corp-WiFi' },
-                      { value: 'Guest-WiFi', label: 'Guest-WiFi' },
-                    ]}
+                    options={
+                      preset === 'enterprise-ha'
+                        ? [
+                            { value: 'all', label: 'All SSID' },
+                            { value: 'Omada-Corp-7', label: 'Omada-Corp-7 (6GHz)' },
+                            { value: 'Omada-Guest', label: 'Omada-Guest (5GHz)' },
+                          ]
+                        : [
+                            { value: 'all', label: 'All SSID' },
+                            { value: 'Corp-WiFi', label: 'Corp-WiFi' },
+                            { value: 'Guest-WiFi', label: 'Guest-WiFi' },
+                          ]
+                    }
                   />
                 </div>
               </div>
@@ -503,12 +759,21 @@ export const TopologyTabView: React.FC<TopologyTabViewProps> = ({
         {/* Interactive Topology Canvas */}
         <div className="min-w-0 flex-1">
           <STopologyCanvas
-            root={TOPOLOGY_TREE_DATA}
+            root={preset === 'site-tree' ? TOPOLOGY_TREE_DATA : undefined}
+            graph={preset === 'enterprise-ha' ? ENTERPRISE_CAMPUS_HA_GRAPH : undefined}
             searchQuery={searchQuery}
             healthFilter={healthFilter}
             networkFilter={networkFilter}
             ssidFilter={ssidFilter}
             displayOptions={displayOptions}
+            showTrafficFlow={displayOptions.showTrafficFlow ?? true}
+            onShowTrafficFlowChange={(enabled) =>
+              setDisplayOptions({ ...displayOptions, showTrafficFlow: enabled })
+            }
+            trafficPalette={trafficPalette}
+            onTrafficPaletteChange={setTrafficPalette}
+            iconMode={iconMode}
+            onIconModeChange={setIconMode}
             onOpenDeviceByName={onOpenDeviceByName}
             onSelectNode={handleSelectNode}
             height={584}

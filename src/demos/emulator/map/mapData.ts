@@ -56,6 +56,29 @@ export interface MapGeoLabel {
   kind: 'country' | 'city';
 }
 
+export type TopologyLinkMedium =
+  | 'wired'
+  | 'fiber'
+  | 'wireless'
+  | 'mclag'
+  | 'stp-blocked'
+  | 'ha-sync'
+  | 'vpn';
+
+export type TopologyTrafficPalette =
+  | 'omada-emerald'
+  | 'unifi-cyber'
+  | 'thermal-load'
+  | 'brand-accent';
+
+export type TopologyIconMode = 'auto' | 'omada' | 'generic';
+
+export interface TopologyTrafficStats {
+  rxMbps: number;
+  txMbps: number;
+  status?: 'normal' | 'congested' | 'blocked';
+}
+
 export interface TopologyNodeData {
   id: string;
   name: string;
@@ -76,7 +99,75 @@ export interface TopologyNodeData {
   linkDashed?: boolean;
   showLinkAlertBadge?: boolean;
   collapsible?: boolean;
+  traffic?: TopologyTrafficStats;
+  medium?: TopologyLinkMedium;
+  stackCount?: number;
+  zone?: string;
+  poeBudget?: string;
+  badges?: string[];
+  count?: number;
+  notes?: string;
+  fromPort?: string;
+  toPort?: string;
+  vlan?: Array<string | number>;
+  poe?: boolean;
   children?: TopologyNodeData[];
+}
+
+export interface TopologyGraphZone {
+  id: string;
+  label: string;
+}
+
+export interface TopologyGraphNode {
+  id: string;
+  role: string;
+  label: string;
+  model?: string;
+  icon?: string;
+  ip?: string;
+  mac?: string;
+  zone?: string;
+  stackCount?: number;
+  poeBudget?: string;
+  count?: number;
+  status?: 'connected' | 'disconnected' | 'pending' | 'warning';
+  badges?: string[];
+  notes?: string;
+  pin?: { x: number; y: number };
+}
+
+export interface TopologyGraphLink {
+  from: string;
+  to: string;
+  fromPort?: string;
+  toPort?: string;
+  medium?: TopologyLinkMedium;
+  speed?: string;
+  band?: string;
+  ssid?: string;
+  poe?: boolean;
+  vlan?: Array<string | number>;
+  traffic?: TopologyTrafficStats;
+}
+
+export interface TopologyGraphSeed {
+  schemaVersion: 1;
+  meta: {
+    title: string;
+    subtitle?: string;
+    brand?: 'omada' | 'omada-pro' | 'vigi' | 'festa';
+    theme?: 'light' | 'dark';
+    layout?: 'horizontal' | 'vertical';
+    iconMode?: TopologyIconMode;
+    traffic?: {
+      enabled: boolean;
+      palette: TopologyTrafficPalette;
+    };
+  };
+  zones?: TopologyGraphZone[];
+  nodes: TopologyGraphNode[];
+  links: TopologyGraphLink[];
 }
 
 export interface QuickConfigTileItem {
@@ -352,6 +443,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
       model: 'ER701-5G-Outdoor v1.0',
       network: 'Default',
       linkDashed: true,
+      medium: 'wireless',
+      traffic: { rxMbps: 6, txMbps: 2, status: 'normal' },
       children: [
         {
           id: 'mainoffice-gateway-2',
@@ -367,6 +460,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
           model: 'ER7412-M2 v1.0',
           network: 'Default',
           collapsible: true,
+          medium: 'fiber',
+          traffic: { rxMbps: 5400, txMbps: 1650, status: 'normal' },
           children: [
             {
               id: 'ctooffice-switch-1',
@@ -383,6 +478,9 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               network: 'Default',
               portLabel: '→ #1',
               speedLabel: '1000FDX',
+              medium: 'wired',
+              poeBudget: '94W / 250W',
+              traffic: { rxMbps: 840, txMbps: 210, status: 'normal' },
             },
             {
               id: 'serverroom-switch-2',
@@ -399,6 +497,9 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               network: 'Default',
               portLabel: '→ #1',
               speedLabel: '1000FDX',
+              medium: 'fiber',
+              poeBudget: '185W / 384W',
+              traffic: { rxMbps: 1620, txMbps: 480, status: 'congested' },
             },
             {
               id: 'salesdepartment-switch-3',
@@ -416,6 +517,10 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               portLabel: '→ #1',
               speedLabel: '1000FDX',
               collapsible: true,
+              medium: 'mclag',
+              stackCount: 2,
+              poeBudget: '248W / 384W',
+              traffic: { rxMbps: 4800, txMbps: 1200, status: 'normal' },
               children: [
                 {
                   id: 'coooffice-eap-1',
@@ -433,6 +538,9 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
                   ssid: 'Corp-WiFi',
                   portLabel: '#2 ←',
                   speedLabel: '1000FDX',
+                  medium: 'wired',
+                  poe: true,
+                  traffic: { rxMbps: 1240, txMbps: 310, status: 'normal' },
                 },
                 {
                   id: 'breakroom-eap-2',
@@ -450,6 +558,9 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
                   ssid: 'Guest-WiFi',
                   portLabel: '#3 ←',
                   speedLabel: '1000FDX',
+                  medium: 'wired',
+                  poe: true,
+                  traffic: { rxMbps: 720, txMbps: 180, status: 'normal' },
                 },
                 {
                   id: 'storageroom-eap-3',
@@ -468,6 +579,9 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
                   portLabel: '#4 ←',
                   speedLabel: '1000FDX',
                   collapsible: true,
+                  medium: 'wired',
+                  poe: true,
+                  traffic: { rxMbps: 460, txMbps: 120, status: 'normal' },
                   children: [
                     {
                       id: 'client-starlight',
@@ -481,6 +595,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
                       mac: '8C-9F-2A-11-4B-09',
                       network: 'Default',
                       ssid: 'Corp-WiFi',
+                      medium: 'wireless',
+                      traffic: { rxMbps: 185, txMbps: 42, status: 'normal' },
                     },
                     {
                       id: 'client-neffos',
@@ -494,6 +610,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
                       mac: 'F4-8B-32-77-9C-10',
                       network: 'Default',
                       ssid: 'Corp-WiFi',
+                      medium: 'wireless',
+                      traffic: { rxMbps: 92, txMbps: 24, status: 'normal' },
                     },
                   ],
                 },
@@ -512,6 +630,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               mac: '00-FF-00-16-B6-3E',
               model: 'DS-P7001-08 1.0',
               network: 'Default',
+              medium: 'fiber',
+              traffic: { rxMbps: 1450, txMbps: 390, status: 'normal' },
             },
             {
               id: 'omada-controller',
@@ -525,6 +645,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               mac: '50-91-E3-AA-10-01',
               model: 'Software Controller v6.3',
               network: 'Default',
+              medium: 'wired',
+              traffic: { rxMbps: 5, txMbps: 3, status: 'normal' },
             },
             {
               id: 'client-cc-28',
@@ -537,6 +659,8 @@ export const TOPOLOGY_TREE_DATA: TopologyNodeData = {
               ip: '192.168.0.190',
               mac: 'CC-28-AA-75-E6-02',
               network: 'Default',
+              medium: 'wired',
+              traffic: { rxMbps: 2, txMbps: 1, status: 'normal' },
             },
           ],
         },
@@ -607,3 +731,334 @@ export const TOPOLOGY_QUICK_CONFIG_TILES: QuickConfigTileItem[] = [
     description: 'Adopt pending devices or add hardware by MAC / serial number.',
   },
 ];
+
+/**
+ * Declarative `schemaVersion: 1` Enterprise Campus 10G Wi-Fi 7 & VIGI HA graph
+ * matching `/samples/topology-enterprise-wan.yaml` (Dual-WAN, 20G MC-LAG,
+ * 2× SX3016F stack, RSTP Blocked ring, Wi-Fi 7 6GHz MLO APs, VIGI NVR/Cameras, 3 Zones).
+ */
+export const ENTERPRISE_CAMPUS_HA_GRAPH: TopologyGraphSeed = {
+  schemaVersion: 1,
+  meta: {
+    title: 'Enterprise Campus 10G Wi-Fi 7 & VIGI High-Availability Topology (Demo)',
+    subtitle:
+      'Dual-WAN failover, 20G MC-LAG dual-track aggregation, STP-blocked ring protection, Wi-Fi 7 6GHz MLO APs, and WebGL2 bandwidth-tiered particle traffic flows.',
+    brand: 'omada',
+    layout: 'horizontal',
+    iconMode: 'auto',
+    traffic: {
+      enabled: true,
+      palette: 'omada-emerald',
+    },
+  },
+  zones: [
+    { id: 'core', label: 'Core & Security Gateway' },
+    { id: 'campus-1f', label: '1F Open Office · Wi-Fi 7' },
+    { id: 'surveillance', label: 'VIGI PoE Surveillance & Storage' },
+  ],
+  nodes: [
+    {
+      id: 'isp-fiber',
+      role: 'internet',
+      label: 'ISP 10G Dedicated Fiber',
+      icon: 'generic/isp-cloud',
+      ip: '203.0.113.1',
+      status: 'connected',
+      badges: ['Primary WAN', '10G'],
+    },
+    {
+      id: 'isp-backup',
+      role: 'internet',
+      label: 'Backup 5G / Broadband',
+      icon: 'generic/isp-cloud',
+      ip: '198.51.100.1',
+      status: 'connected',
+      badges: ['Failover'],
+    },
+    {
+      id: 'gw-core',
+      role: 'gateway',
+      label: 'HQ-Core-ER8411',
+      model: 'ER8411',
+      ip: '10.0.0.1',
+      zone: 'core',
+      status: 'connected',
+      badges: ['10G SFP+', 'IPS/IDS'],
+      notes: 'Primary 10G Enterprise VPN Router with Dual-WAN Active/Backup failover.',
+    },
+    {
+      id: 'ctrl-oc300',
+      role: 'controller',
+      label: 'Omada OC300',
+      model: 'OC300',
+      ip: '10.0.0.10',
+      zone: 'core',
+      status: 'connected',
+      badges: ['SDN v6.4'],
+    },
+    {
+      id: 'sw-core',
+      role: 'core-switch',
+      label: 'Core-Agg-SX3016F',
+      model: 'SX3016F',
+      ip: '10.0.0.2',
+      zone: 'core',
+      stackCount: 2,
+      status: 'connected',
+      badges: ['2× Stack', 'L3 Core'],
+      notes: '2-unit 10G Fiber L3 aggregation stack serving campus access switches.',
+    },
+    {
+      id: 'sw-floor1',
+      role: 'poe-switch',
+      label: '1F-Access-SG3428XMP',
+      model: 'SG3428XMP',
+      ip: '10.0.10.2',
+      zone: 'campus-1f',
+      poeBudget: '248W / 384W',
+      status: 'connected',
+      badges: ['PoE++', '10G Uplink'],
+    },
+    {
+      id: 'sw-security',
+      role: 'poe-switch',
+      label: 'Sec-Access-SG2428P',
+      model: 'SG2428P',
+      ip: '10.0.20.2',
+      zone: 'surveillance',
+      poeBudget: '162W / 250W',
+      status: 'connected',
+      badges: ['VLAN 20'],
+    },
+    {
+      id: 'ap-lobby',
+      role: 'ap',
+      label: '1F-Atrium-EAP783',
+      model: 'EAP783',
+      ip: '10.0.10.21',
+      zone: 'campus-1f',
+      status: 'connected',
+      badges: ['Wi-Fi 7', '6GHz 320MHz'],
+    },
+    {
+      id: 'ap-office',
+      role: 'ap',
+      label: '1F-R&D-EAP773',
+      model: 'EAP773',
+      ip: '10.0.10.22',
+      zone: 'campus-1f',
+      status: 'connected',
+      badges: ['Wi-Fi 7', '10G PoE'],
+    },
+    {
+      id: 'ap-plaza',
+      role: 'outdoor-ap',
+      label: 'Plaza-EAP775-Out',
+      model: 'EAP775-Outdoor',
+      ip: '10.0.10.23',
+      zone: 'campus-1f',
+      status: 'warning',
+      badges: ['Outdoor', 'High Load'],
+    },
+    {
+      id: 'clients-corp',
+      role: 'client-group',
+      label: 'Corp Wi-Fi 7 Clients',
+      icon: 'client/laptop',
+      count: 68,
+      status: 'connected',
+      badges: ['68 Active'],
+    },
+    {
+      id: 'clients-guest',
+      role: 'client-group',
+      label: 'Guest & Mobile Devices',
+      icon: 'client/iphone',
+      count: 42,
+      status: 'connected',
+      badges: ['42 Active'],
+    },
+    {
+      id: 'nvr-main',
+      role: 'nvr',
+      label: 'VIGI-NVR4032H',
+      model: 'NVR4032H',
+      ip: '10.0.20.10',
+      zone: 'surveillance',
+      status: 'connected',
+      badges: ['32-Ch 4K'],
+    },
+    {
+      id: 'cam-group',
+      role: 'camera',
+      label: 'VIGI 4K PoE Cameras',
+      model: 'camera-1',
+      count: 16,
+      zone: 'surveillance',
+      status: 'connected',
+      badges: ['16× IPC'],
+    },
+    {
+      id: 'nas-backup',
+      role: 'nas',
+      label: 'Offsite Backup NAS',
+      icon: 'generic/nas',
+      ip: '10.0.20.50',
+      zone: 'surveillance',
+      status: 'connected',
+      badges: ['Generic NAS'],
+    },
+  ],
+  links: [
+    {
+      from: 'isp-fiber',
+      to: 'gw-core',
+      fromPort: 'PON 10G',
+      toPort: 'WAN1 SFP+',
+      medium: 'fiber',
+      speed: '10 Gbps',
+      traffic: { rxMbps: 4200, txMbps: 950 },
+    },
+    {
+      from: 'isp-backup',
+      to: 'gw-core',
+      fromPort: '5G CPE',
+      toPort: 'WAN2 2.5G',
+      medium: 'wired',
+      speed: '2.5 Gbps',
+      traffic: { rxMbps: 8, txMbps: 3 },
+    },
+    {
+      from: 'gw-core',
+      to: 'ctrl-oc300',
+      fromPort: 'Port 8',
+      toPort: 'ETH1',
+      medium: 'wired',
+      speed: '1 Gbps',
+      vlan: [1],
+      traffic: { rxMbps: 18, txMbps: 14 },
+    },
+    {
+      from: 'gw-core',
+      to: 'sw-core',
+      fromPort: 'SFP+ 1-2',
+      toPort: 'LAG 1 (1/0/1-2)',
+      medium: 'mclag',
+      speed: '20 Gbps',
+      vlan: [1, 10, 20, 30],
+      traffic: { rxMbps: 6400, txMbps: 1920 },
+    },
+    {
+      from: 'sw-core',
+      to: 'sw-floor1',
+      fromPort: 'SFP+ 5-6',
+      toPort: 'SFP+ 25-26',
+      medium: 'mclag',
+      speed: '20 Gbps',
+      vlan: [10, 30],
+      traffic: { rxMbps: 5300, txMbps: 1480 },
+    },
+    {
+      from: 'sw-core',
+      to: 'sw-security',
+      fromPort: 'SFP+ 8',
+      toPort: 'SFP+ 25',
+      medium: 'fiber',
+      speed: '10 Gbps',
+      vlan: [20],
+      traffic: { rxMbps: 1280, txMbps: 240 },
+    },
+    {
+      from: 'sw-floor1',
+      to: 'sw-security',
+      fromPort: 'SFP+ 28',
+      toPort: 'SFP+ 28',
+      medium: 'stp-blocked',
+      speed: '10 Gbps',
+      vlan: [10, 20],
+      traffic: { rxMbps: 0, txMbps: 0, status: 'blocked' },
+    },
+    {
+      from: 'sw-floor1',
+      to: 'ap-lobby',
+      fromPort: 'Port 1',
+      toPort: '10G PoE++',
+      medium: 'wired',
+      speed: '10 Gbps',
+      poe: true,
+      vlan: [10, 30],
+      traffic: { rxMbps: 2150, txMbps: 490 },
+    },
+    {
+      from: 'sw-floor1',
+      to: 'ap-office',
+      fromPort: 'Port 2',
+      toPort: '10G PoE++',
+      medium: 'wired',
+      speed: '10 Gbps',
+      poe: true,
+      vlan: [10],
+      traffic: { rxMbps: 1680, txMbps: 620 },
+    },
+    {
+      from: 'sw-floor1',
+      to: 'ap-plaza',
+      fromPort: 'Port 3',
+      toPort: '2.5G PoE+',
+      medium: 'wired',
+      speed: '2.5 Gbps',
+      poe: true,
+      vlan: [30],
+      traffic: { rxMbps: 1750, txMbps: 340, status: 'congested' },
+    },
+    {
+      from: 'ap-lobby',
+      to: 'clients-corp',
+      medium: 'wireless',
+      band: '6GHz MLO',
+      ssid: 'Omada-Corp-7',
+      speed: '5.8 Gbps',
+      traffic: { rxMbps: 1840, txMbps: 410 },
+    },
+    {
+      from: 'ap-office',
+      to: 'clients-guest',
+      medium: 'wireless',
+      band: '5GHz',
+      ssid: 'Omada-Guest',
+      speed: '2.4 Gbps',
+      traffic: { rxMbps: 640, txMbps: 190 },
+    },
+    {
+      from: 'sw-security',
+      to: 'nvr-main',
+      fromPort: 'Port 1',
+      toPort: 'LAN1',
+      medium: 'wired',
+      speed: '2.5 Gbps',
+      vlan: [20],
+      traffic: { rxMbps: 480, txMbps: 95 },
+    },
+    {
+      from: 'sw-security',
+      to: 'cam-group',
+      fromPort: 'Ports 5-20',
+      toPort: 'PoE+',
+      medium: 'wired',
+      speed: '1 Gbps',
+      poe: true,
+      vlan: [20],
+      traffic: { rxMbps: 620, txMbps: 35 },
+    },
+    {
+      from: 'sw-security',
+      to: 'nas-backup',
+      fromPort: 'Port 2',
+      toPort: '10G NIC',
+      medium: 'fiber',
+      speed: '10 Gbps',
+      vlan: [20],
+      traffic: { rxMbps: 890, txMbps: 720 },
+    },
+  ],
+};
