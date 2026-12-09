@@ -97,6 +97,12 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(assetsEntry.SIcon).toBeDefined();
     expect(assetsEntry.SProductImage).toBeDefined();
     expect(assetsEntry.SIllustration).toBeDefined();
+    expect(assetsEntry.hasAnimatedOmadaIllustration).toBeDefined();
+    expect(assetsEntry.OMADA_ANIMATED_ILLUSTRATIONS).toEqual([
+      'speed-test',
+      'deep-packet-inspection',
+      'intellirecover-64',
+    ]);
     expect(assetsEntry.SClientIcon).toBeDefined();
     expect(assetsEntry.SBrandAsset).toBeDefined();
 

@@ -32,7 +32,7 @@
     "blocks": 10,
     "scenes": 9,
     "antdPrimitives": 27,
-    "hooksAndHelpers": 32,
+    "hooksAndHelpers": 33,
     "templates": 5,
     "icons": 610,
     "products": 113,
@@ -341,6 +341,14 @@
       "description": ""
     },
     {
+      "name": "hasAnimatedOmadaIllustration",
+      "category": "assets",
+      "kind": "helper",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/animatedIllustrations.tsx",
+      "description": "Checks whether an illustration slug supports `<SIllustration animated />` vector micro-animations."
+    },
+    {
       "name": "hasOmadaIcon",
       "category": "assets",
       "kind": "helper",
@@ -363,6 +371,14 @@
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/SProductImage.tsx",
       "description": "Checks whether a hardware product slug exists in the bundled Figma product library."
+    },
+    {
+      "name": "OMADA_ANIMATED_ILLUSTRATIONS",
+      "category": "assets",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/assets/animatedIllustrations.tsx",
+      "description": "Slugs in `OMADA_ILLUSTRATIONS` with built-in Light/Dark semantic vector micro-animations (`<SIllustration animated />`)."
     },
     {
       "name": "OMADA_BRAND_ASSETS",
@@ -618,13 +634,19 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/SIllustration.tsx",
-      "description": "Theme-aware Omada illustration backed by `src/assets/illustrations/{light,dark}/`. Automatically selects the dark variant in Dark Mode when available.",
+      "description": "Theme-aware Omada illustration backed by `src/assets/illustrations/{light,dark}/`. Automatically selects the dark variant in Dark Mode when available, and supports opt-in inline vector micro-animations via `animated` on supported slugs.",
       "propsType": "SIllustrationProps",
       "props": [
         {
           "name": "alt",
           "type": "string",
           "optional": true
+        },
+        {
+          "name": "animated",
+          "type": "boolean",
+          "optional": true,
+          "description": "Renders the built-in Light/Dark semantic vector micro-animation when available (`hasAnimatedOmadaIllustration(name)`). Automatically freezes under `<OmadaProvider motionMode=\"deterministic\">` and `prefers-reduced-motion: reduce`, and falls back to the static illustration when `name` has no animated variant."
         },
         {
           "name": "className",

@@ -5,6 +5,7 @@ import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  OMADA_ANIMATED_ILLUSTRATIONS,
   OMADA_BRAND_ASSETS,
   OMADA_CLIENTS,
   OMADA_ICONS,
@@ -15,6 +16,7 @@ import {
   SEmpty,
   SIcon,
   SIllustration,
+  hasAnimatedOmadaIllustration,
   hasOmadaIcon,
   hasOmadaIllustration,
   hasOmadaProductImage,
@@ -130,6 +132,103 @@ describe('Omada Figma Asset Library', () => {
     expect(darkImg).toHaveAttribute('data-asset-theme', 'dark');
     expect(darkSrc).toBeTruthy();
     expect(darkSrc).not.toBe(lightSrc);
+  });
+
+  it('exposes theme-reactive inline animated SVGs for OMADA_ANIMATED_ILLUSTRATIONS via <SIllustration animated />', () => {
+    expect(OMADA_ANIMATED_ILLUSTRATIONS).toEqual([
+      'speed-test',
+      'deep-packet-inspection',
+      'intellirecover-64',
+    ]);
+    expect(hasAnimatedOmadaIllustration('no-data')).toBe(false);
+
+    for (const slug of OMADA_ANIMATED_ILLUSTRATIONS) {
+      expect(hasAnimatedOmadaIllustration(slug)).toBe(true);
+      expect(hasOmadaIllustration(slug)).toBe(true);
+      const themes = new Set(
+        OMADA_ILLUSTRATIONS.filter((e) => e.name === slug).map((e) => e.theme),
+      );
+      expect(themes.has('light')).toBe(true);
+      expect(themes.has('dark')).toBe(true);
+
+      const { container: lightBox, unmount: unmountLight } = render(
+        React.createElement(OmadaProvider, {
+          defaultThemeMode: 'light',
+          children: React.createElement(SIllustration, { name: slug, animated: true, width: 180 }),
+        }),
+      );
+      const lightSvg = lightBox.querySelector('svg[role="img"]');
+      expect(lightSvg, `Missing light animated svg for ${slug}`).not.toBeNull();
+      expect(lightSvg).toHaveAttribute('data-omada-asset', slug);
+      expect(lightSvg).toHaveAttribute('data-asset-theme', 'light');
+      expect(lightSvg).toHaveAttribute('data-omada-animated', 'true');
+      expect(lightSvg?.getAttribute('width')).toBe('180');
+      expect(Number(lightSvg?.getAttribute('height'))).toBeGreaterThan(80);
+      expect(lightSvg?.querySelector('style')?.textContent).toContain('@keyframes');
+      unmountLight();
+
+      const { container: darkBox, unmount: unmountDark } = render(
+        React.createElement(OmadaProvider, {
+          defaultThemeMode: 'dark',
+          children: React.createElement(SIllustration, { name: slug, animated: true, height: 100 }),
+        }),
+      );
+      const darkSvg = darkBox.querySelector('svg[role="img"]');
+      expect(darkSvg, `Missing dark animated svg for ${slug}`).not.toBeNull();
+      expect(darkSvg).toHaveAttribute('data-omada-asset', slug);
+      expect(darkSvg).toHaveAttribute('data-asset-theme', 'dark');
+      expect(darkSvg).toHaveAttribute('data-omada-animated', 'true');
+      expect(darkSvg?.getAttribute('height')).toBe('100');
+      expect(Number(darkSvg?.getAttribute('width'))).toBeGreaterThan(100);
+      expect(darkSvg?.innerHTML).toContain('#242424');
+      unmountDark();
+    }
+  });
+
+  it('produces unique mask/clipPath IDs across multiple mounted animated illustrations, freezes in deterministic motion mode, and falls back to static img for non-animated slugs', () => {
+    const { container, unmount } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        children: React.createElement(
+          'div',
+          null,
+          React.createElement(SIllustration, { name: 'intellirecover-64', animated: true }),
+          React.createElement(SIllustration, { name: 'intellirecover-64', animated: true }),
+          React.createElement(SIllustration, { name: 'deep-packet-inspection', animated: true }),
+          React.createElement(SIllustration, { name: 'deep-packet-inspection', animated: true }),
+          React.createElement(SIllustration, { name: 'no-data', animated: true }),
+        ),
+      }),
+    );
+
+    const maskIds = Array.from(container.querySelectorAll('mask')).map((el) => el.id);
+    const clipIds = Array.from(container.querySelectorAll('clipPath')).map((el) => el.id);
+    expect(maskIds.length).toBe(2);
+    expect(new Set(maskIds).size).toBe(2);
+    expect(clipIds.length).toBe(2);
+    expect(new Set(clipIds).size).toBe(2);
+
+    const fallbackImg = container.querySelector('img[data-omada-asset="no-data"]');
+    expect(fallbackImg).not.toBeNull();
+    unmount();
+
+    const { container: detBox } = render(
+      React.createElement(OmadaProvider, {
+        defaultThemeMode: 'light',
+        motionMode: 'deterministic',
+        syncDocumentTheme: false,
+        children: React.createElement(SIllustration, {
+          name: 'speed-test',
+          animated: true,
+          theme: 'dark',
+        }),
+      }),
+    );
+    const detSvg = detBox.querySelector('svg[role="img"]');
+    expect(detSvg).not.toBeNull();
+    expect(detSvg).toHaveAttribute('data-asset-theme', 'dark');
+    expect(detSvg).toHaveAttribute('data-omada-animated', 'false');
+    expect(detSvg?.querySelector('style')).toBeNull();
   });
 
   it('renders the default no-data illustration inside <SEmpty /> unless illustration={false}', () => {

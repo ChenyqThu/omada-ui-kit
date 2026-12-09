@@ -95,8 +95,11 @@ export {
 } from './icons/OmadaLogo';
 export { SIcon, hasOmadaIcon, type SIconProps } from './assets/SIcon';
 export {
+  OMADA_ANIMATED_ILLUSTRATIONS,
   SIllustration,
+  hasAnimatedOmadaIllustration,
   hasOmadaIllustration,
+  type OmadaAnimatedIllustrationName,
   type SIllustrationProps,
 } from './assets/SIllustration';
 export { SClientIcon, type SClientIconProps } from './assets/SClientIcon';

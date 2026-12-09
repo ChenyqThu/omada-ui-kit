@@ -185,6 +185,7 @@ export const SIntelliRecoverPanel: React.FC<SIntelliRecoverPanelProps> = ({
           <SIllustration
             name="intellirecover-64"
             width={136}
+            animated={isEnabled}
             className="hidden shrink-0 sm:block"
           />
           <div className="min-w-0">

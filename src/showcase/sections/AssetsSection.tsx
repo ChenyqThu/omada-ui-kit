@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  OMADA_ANIMATED_ILLUSTRATIONS,
   OMADA_BRAND_ASSETS,
   OMADA_CLIENTS,
   OMADA_ICONS,
@@ -15,8 +16,10 @@ import {
   SPageHeader,
   SProductImage,
   SSearchInput,
+  SSwitch,
   STabs,
   STag,
+  hasAnimatedOmadaIllustration,
   useOmadaFeedback,
   type OmadaAssetMeta,
   type OmadaBrandAssetName,
@@ -97,6 +100,8 @@ export const AssetsSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AssetTabKey>('icons');
   const [search, setSearch] = useState('');
   const [iconCategory, setIconCategory] = useState<string>('all');
+  const [illustrationFilter, setIllustrationFilter] = useState<'all' | 'animated'>('all');
+  const [animateIllustrations, setAnimateIllustrations] = useState(true);
 
   const query = search.trim().toLowerCase();
 
@@ -113,14 +118,18 @@ export const AssetsSection: React.FC = () => {
   }, [iconCategory, query]);
 
   const filteredIllustrations = useMemo(() => {
-    if (!query) return GROUPED_ILLUSTRATIONS;
-    return GROUPED_ILLUSTRATIONS.filter(
-      (item) =>
+    return GROUPED_ILLUSTRATIONS.filter((item) => {
+      if (illustrationFilter === 'animated' && !hasAnimatedOmadaIllustration(item.name)) {
+        return false;
+      }
+      if (!query) return true;
+      return (
         item.name.toLowerCase().includes(query) ||
         item.figmaName.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query),
-    );
-  }, [query]);
+        item.category.toLowerCase().includes(query)
+      );
+    });
+  }, [illustrationFilter, query]);
 
   const filteredClients = useMemo(() => {
     if (!query) return GROUPED_CLIENTS;
@@ -279,6 +288,45 @@ export const AssetsSection: React.FC = () => {
             </div>
           ))}
 
+        {/* Illustrations Filter & Motion Strip */}
+        {activeTab === 'illustrations' && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--omada-border-divider)] pb-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIllustrationFilter('all')}
+                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                  illustrationFilter === 'all'
+                    ? 'bg-[var(--omada-brand)] text-white'
+                    : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
+                }`}
+              >
+                All ({GROUPED_ILLUSTRATIONS.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setIllustrationFilter('animated')}
+                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                  illustrationFilter === 'animated'
+                    ? 'bg-[var(--omada-brand)] text-white'
+                    : 'bg-[var(--omada-bg-field)] text-[var(--omada-text-secondary)] hover:text-[var(--omada-text-primary)]'
+                }`}
+              >
+                Animated ({OMADA_ANIMATED_ILLUSTRATIONS.length})
+              </button>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[var(--omada-text-secondary)]">
+              <span>Micro-motion</span>
+              <SSwitch
+                agentId="assets.animateIllustrations"
+                size="small"
+                checked={animateIllustrations}
+                onChange={setAnimateIllustrations}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Illustrations Grid */}
         {activeTab === 'illustrations' &&
           (filteredIllustrations.length === 0 ? (
@@ -291,12 +339,18 @@ export const AssetsSection: React.FC = () => {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {filteredIllustrations.map((item) => {
                 const badge = getVariantBadge(item);
+                const isAnimatable = hasAnimatedOmadaIllustration(item.name);
+                const isAnimatedPreview = animateIllustrations && isAnimatable;
                 return (
                   <button
                     key={item.name}
                     type="button"
                     onClick={() =>
-                      void copySnippet(`<SIllustration name="${item.name}" width={180} />`)
+                      void copySnippet(
+                        isAnimatedPreview
+                          ? `<SIllustration name="${item.name}" width={180} animated />`
+                          : `<SIllustration name="${item.name}" width={180} />`,
+                      )
                     }
                     className="flex cursor-pointer flex-col justify-between rounded-md border border-[var(--omada-border-divider)] bg-[var(--omada-bg-surface)] p-3 text-left transition-colors hover:border-[var(--omada-brand)]"
                   >
@@ -304,6 +358,7 @@ export const AssetsSection: React.FC = () => {
                       <SIllustration
                         name={item.name as OmadaIllustrationName}
                         width={160}
+                        animated={isAnimatedPreview}
                         className="max-h-28 w-auto object-contain"
                       />
                     </div>
@@ -316,9 +371,16 @@ export const AssetsSection: React.FC = () => {
                           {item.figmaName}
                         </div>
                       </div>
-                      <STag color={badge.color} variant="subtle">
-                        {badge.label}
-                      </STag>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {isAnimatable && (
+                          <STag color="green" variant="subtle">
+                            Motion
+                          </STag>
+                        )}
+                        <STag color={badge.color} variant="subtle">
+                          {badge.label}
+                        </STag>
+                      </div>
                     </div>
                   </button>
                 );

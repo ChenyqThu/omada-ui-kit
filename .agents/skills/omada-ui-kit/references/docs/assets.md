@@ -2,6 +2,9 @@
 
 Verified asset components backed by 610 icons, 113 hardware models, 134 Light/Dark illustrations, 217 client icons, and 47 brand SVGs. Never guess slugs — search with `query-catalog.mjs`.
 
+### `hasAnimatedOmadaIllustration` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
+Checks whether an illustration slug supports `<SIllustration animated />` vector micro-animations.
+
 ### `hasOmadaIcon` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Checks whether an icon slug exists in the bundled Figma icon library.
 
@@ -70,11 +73,12 @@ Official Omada SVG icon component backed by the 586 Figma icons in `src/assets/i
 | `title` | `string` | No |  |
 
 ### `SIllustration` (`component` · `@chenyqthu/omada-ui-kit/assets`)
-Theme-aware Omada illustration backed by `src/assets/illustrations/{light,dark}/`. Automatically selects the dark variant in Dark Mode when available.
+Theme-aware Omada illustration backed by `src/assets/illustrations/{light,dark}/`. Automatically selects the dark variant in Dark Mode when available, and supports opt-in inline vector micro-animations via `animated` on supported slugs.
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
 | `alt` | `string` | No |  |
+| `animated` | `boolean` | No | Renders the built-in Light/Dark semantic vector micro-animation when available (`hasAnimatedOmadaIllustration(name)`). Automatically freezes under `<OmadaProvider motionMode="deterministic">` and `prefers-reduced-motion: reduce`, and falls back to the static illustration when `name` has no animated variant. |
 | `className` | `string` | No |  |
 | `fallback` | `React.ReactNode` | No |  |
 | `height` | `number \| string` | No |  |

@@ -61,13 +61,13 @@ All official Figma & Omada Controller v6.4 icons, illustrations, client badges, 
 | Component / Manifest | Unique Slugs (Files) | Purpose & Theme Behavior | Key Props / API |
 |---|---|---|---|
 | `SIcon` / `OMADA_ICONS` | `610` slugs (`610` SVGs, `17` categories) | Inline SVG icons; monochrome & duotone outlines adapt via `currentColor` while preserving `#00A870` green accents | `name`, `size`, `color`, `title`, `className`, `style` |
-| `SIllustration` / `OMADA_ILLUSTRATIONS` | `134` slugs (`238` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `intellirecover-64`, `dashboard-olt`, `dashboard-vigi`, etc.) | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
+| `SIllustration` / `OMADA_ILLUSTRATIONS` | `134` slugs (`238` Light/Dark files) | Auto-switches Light/Dark illustrations (`no-data`, `intellirecover-64`, `speed-test`, `deep-packet-inspection`, etc.) with optional inline SVG micro-animations (`OMADA_ANIMATED_ILLUSTRATIONS`) | `name`, `animated`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
 | `SClientIcon` / `OMADA_CLIENTS` | `217` slugs (`245` Light/Dark files) | Client OS, device & vendor badges (`apple`, `android-phone`, `macbook`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SProductImage` / `OMADA_PRODUCTS` | `113` slugs (`168` Light/Dark files) | Hardware gateway, switch, Wi-Fi 7 EAP, GPON OLT/ONU, VIGI NVR & IPC product thumbnails (`er8411`, `sg6654xhp`, `eap783`, `ds-p7001-08`, `onu-xn020-g3v`, `vigi-ipc-c540`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SBrandAsset` / `OMADA_BRAND_ASSETS` | `47` slugs (`81` Light/Dark files) | Official Omada / Pro logos & OAuth brand pills | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
 | `OmadaLogo` / `SDeviceIcon` | `2` core components | Top Bar wordmark SVG + semantic device icon badge fallback | `height`, `className` / `type`, `size` |
 
-Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasOmadaProductImage(name)`, and category filter constant `OMADA_ICON_CATEGORIES`.
+Lookup guards: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedOmadaIllustration(name)`, `hasOmadaProductImage(name)`, animated slug tuple `OMADA_ANIMATED_ILLUSTRATIONS`, and category filter constant `OMADA_ICON_CATEGORIES`.
 
 ---
 

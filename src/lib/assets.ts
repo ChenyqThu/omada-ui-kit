@@ -7,8 +7,11 @@ export {
 } from '../omada/icons/OmadaLogo';
 export { SIcon, hasOmadaIcon, type SIconProps } from '../omada/assets/SIcon';
 export {
+  OMADA_ANIMATED_ILLUSTRATIONS,
   SIllustration,
+  hasAnimatedOmadaIllustration,
   hasOmadaIllustration,
+  type OmadaAnimatedIllustrationName,
   type SIllustrationProps,
 } from '../omada/assets/SIllustration';
 export { SClientIcon, type SClientIconProps } from '../omada/assets/SClientIcon';
