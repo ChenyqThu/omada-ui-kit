@@ -163,6 +163,59 @@ async function fetchHealth(publicUrl) {
   return await res.json();
 }
 
+function resolveSshTarget() {
+  const candidates = [
+    process.env.OMADA_UIKIT_SSH_TARGET?.trim(),
+    'chenyuanquan@chenyuanquandeMac-mini.local',
+    'chenyuanquan@10.176.48.85',
+    'chenyuanquan@100.98.144.119',
+  ].filter(Boolean);
+
+  for (const target of candidates) {
+    const probe = spawnSync(
+      'ssh',
+      [
+        '-o',
+        'BatchMode=yes',
+        '-o',
+        'StrictHostKeyChecking=accept-new',
+        '-o',
+        'ConnectTimeout=3',
+        target,
+        'true',
+      ],
+      { stdio: 'ignore' },
+    );
+    if (probe.status === 0) {
+      return { target, batchMode: true };
+    }
+  }
+  return { target: 'mac-mini', batchMode: false };
+}
+
+function runRemoteSshCommand({ target, batchMode }, remoteCmd) {
+  const sshArgs = batchMode
+    ? ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', target, remoteCmd]
+    : ['-o', 'ConnectTimeout=75', target, remoteCmd];
+  return spawnSync('ssh', sshArgs, { cwd: ROOT_DIR, stdio: 'inherit' });
+}
+
+async function waitForHealthVersion(publicUrl, expectedVersion, attempts) {
+  let health = null;
+  for (let i = 0; i < attempts; i += 1) {
+    await new Promise((r) => setTimeout(r, 2000));
+    try {
+      health = await fetchHealth(publicUrl);
+      if (health.ok && health.version === expectedVersion) {
+        return health;
+      }
+    } catch {
+      // Daemon may be restarting under launchd KeepAlive
+    }
+  }
+  return health;
+}
+
 async function syncRemoteMcp(pkg) {
   const stepLabel = mcpOnly ? '[1/1]' : '[5/5]';
   console.log(`==> ${stepLabel} Updating Remote MCP on Mac mini (${pkg.version})`);
@@ -172,64 +225,87 @@ async function syncRemoteMcp(pkg) {
     'Missing Owner API Key (set OMADA_UIKIT_OWNER_KEY or store in ~/.omada-ui-kit-mcp/credentials-mbp.json)',
   );
 
-  const updateRes = await fetch(`${publicUrl}/admin/update`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${ownerKey}` },
-    signal: AbortSignal.timeout(180_000),
-  });
-  const updateBody = await updateRes.json().catch(() => ({}));
-  assert(
-    updateRes.ok && updateBody.ok,
-    `Remote /admin/update failed (HTTP ${updateRes.status}): ${JSON.stringify(updateBody)}`,
-  );
+  let updateRes = null;
+  let updateBody = {};
+  let updateErr = null;
+  try {
+    updateRes = await fetch(`${publicUrl}/admin/update`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ownerKey}` },
+      signal: AbortSignal.timeout(180_000),
+    });
+    updateBody = await updateRes.json().catch(() => ({}));
+  } catch (err) {
+    updateErr = err;
+  }
+
+  if (!updateRes?.ok || !updateBody.ok) {
+    const failureDetail = updateErr
+      ? updateErr instanceof Error
+        ? updateErr.message
+        : String(updateErr)
+      : `HTTP ${updateRes.status}: ${JSON.stringify(updateBody)}`;
+
+    if (!skipSsh) {
+      const sshInfo = resolveSshTarget();
+      if (sshInfo.batchMode) {
+        console.log(
+          `  ! Remote /admin/update failed (${failureDetail}); recovering via direct SSH (${sshInfo.target})...`,
+        );
+        const sshRes = runRemoteSshCommand(
+          sshInfo,
+          'export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" && cd ~/Projects/omada-ui-kit && git fetch origin && git checkout main && git pull --ff-only origin main && (pnpm install --frozen-lockfile || pnpm install) && pnpm build:lib && node scripts/sync-local-skill.mjs && launchctl kickstart -k "gui/$(id -u)/ink.chenge.omada-uikit-mcp"',
+        );
+        assert(
+          sshRes.status === 0,
+          `Direct SSH recovery via ${sshInfo.target} failed (exit ${sshRes.status})`,
+        );
+        const recovered = await waitForHealthVersion(publicUrl, pkg.version, 6);
+        assert(
+          recovered?.ok && recovered.version === pkg.version,
+          `Remote MCP /health version is ${recovered?.version ?? 'unreachable'} (expected ${pkg.version})`,
+        );
+        console.log(
+          `  ✓ Remote MCP /health verified after direct SSH recovery: v${recovered.version} (${publicUrl})`,
+        );
+        return;
+      }
+    }
+
+    throw new Error(`Remote /admin/update failed (${failureDetail})`);
+  }
+
   console.log(
     `  ✓ Remote /admin/update built commit ${updateBody.commit || 'unknown'} (restarting=${Boolean(updateBody.restarting)})`,
   );
 
-  let health = null;
-  for (let i = 0; i < 8; i += 1) {
-    await new Promise((r) => setTimeout(r, 2000));
-    try {
-      health = await fetchHealth(publicUrl);
-      if (health.ok && health.version === pkg.version) {
-        console.log(`  ✓ Remote MCP /health verified: v${health.version} (${publicUrl})`);
-        return;
-      }
-    } catch {
-      // Daemon may be restarting under launchd KeepAlive
-    }
+  let health = await waitForHealthVersion(publicUrl, pkg.version, 8);
+  if (health?.ok && health.version === pkg.version) {
+    console.log(`  ✓ Remote MCP /health verified: v${health.version} (${publicUrl})`);
+    return;
   }
 
   if (!skipSsh) {
+    const sshInfo = resolveSshTarget();
+    const viaHint = sshInfo.batchMode
+      ? `direct SSH (${sshInfo.target})`
+      : `ssh ${sshInfo.target} (approve Cloudflare Access in browser if prompted)`;
     console.log(
-      `  ! Remote disk updated to commit ${updateBody.commit || 'HEAD'}, restarting pre-0.9.0 launchd daemon via ssh mac-mini (approve Cloudflare Access in browser if prompted)...`,
+      `  ! Remote disk updated to commit ${updateBody.commit || 'HEAD'}, restarting pre-0.9.0 launchd daemon via ${viaHint}...`,
     );
-    const sshRes = spawnSync(
-      'ssh',
-      [
-        '-o',
-        'ConnectTimeout=75',
-        'mac-mini',
-        'launchctl kickstart -k "gui/$(id -u)/ink.chenge.omada-uikit-mcp" && node ~/Projects/omada-ui-kit/scripts/sync-local-skill.mjs',
-      ],
-      { cwd: ROOT_DIR, stdio: 'inherit' },
+    const sshRes = runRemoteSshCommand(
+      sshInfo,
+      'export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" && launchctl kickstart -k "gui/$(id -u)/ink.chenge.omada-uikit-mcp" && node ~/Projects/omada-ui-kit/scripts/sync-local-skill.mjs',
     );
     assert(
       sshRes.status === 0,
-      `ssh mac-mini kickstart failed (exit ${sshRes.status}); approve Cloudflare Access or run 'bash ~/Projects/omada-ui-kit/mcp/deploy/install-mac-mini.sh' on Mac mini.`,
+      `ssh ${sshInfo.target} kickstart failed (exit ${sshRes.status}); approve Cloudflare Access or run 'bash ~/Projects/omada-ui-kit/mcp/deploy/install-mac-mini.sh' on Mac mini.`,
     );
 
-    for (let i = 0; i < 6; i += 1) {
-      await new Promise((r) => setTimeout(r, 2000));
-      try {
-        health = await fetchHealth(publicUrl);
-        if (health.ok && health.version === pkg.version) {
-          console.log(`  ✓ Remote MCP /health verified after restart: v${health.version} (${publicUrl})`);
-          return;
-        }
-      } catch {
-        // Wait for launchd socket bind
-      }
+    health = await waitForHealthVersion(publicUrl, pkg.version, 6);
+    if (health?.ok && health.version === pkg.version) {
+      console.log(`  ✓ Remote MCP /health verified after restart: v${health.version} (${publicUrl})`);
+      return;
     }
   }
 
