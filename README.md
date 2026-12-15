@@ -175,7 +175,8 @@ Including the Omada Controller v6.4 page/section name, usage mode (Single-File H
 - `pnpm dev` — Start local Showcase & Omada Controller v6.4 Emulator
 - `pnpm build:lib` — Build ESM (`dist/index.js`, `./core`, `./blocks`, `./charts`, `./emulator`, `./assets`, `./agent`, `./scenes`), CSS (`dist/style.css` + `dist/style.scoped.css`), Standalone IIFE (`dist/standalone.js` + `dist/assets/`), `.d.ts` (`dist/types/`), `dist/catalog.json`, and `dist/llms.txt`
 - `pnpm typecheck` — Type-check `tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.lib.json`, and `tsconfig.templates.json`
-- `pnpm sync:local-skill` — Sync `skills/omada-ui-kit/` into local user global agent skill directories (`~/.gemini/config/skills/`, plus `~/.agents/skills/` and `~/.claude/skills/` when present)
+- `pnpm sync:local-skill` — Sync `skills/omada-ui-kit/` into local user global agent skill directories (`~/.gemini/config/skills/`, plus `~/.agents/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`, and `~/.codex/skills/` when present)
+- `pnpm sync:release` — Verify local manifests/tag, sync local skills, verify GitHub Release + npm/jsDelivr CDN, and trigger Mac mini Remote MCP `/admin/update` (use `pnpm sync:mcp` to update only Remote MCP)
 - `pnpm build:pages` — Build static site for GitHub Pages (`dist-app/`)
 - `pnpm test` — Run unit test suite
 - `pnpm test:agent-eval` — Run Agent readiness benchmark (progressive disclosure token budget, `verify-demo.mjs` static + `--render` axe suite, and Agent Bridge schema audit)

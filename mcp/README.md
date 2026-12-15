@@ -10,6 +10,7 @@ Full-power **Streamable HTTP MCP** server with dual-mode **OAuth 2.1 + Static Be
 - **Health**: `https://omada-uikit.chenge.ink/health`
 - **Self-Hosted Runtime**: `https://omada-uikit.chenge.ink/runtime/{standalone.js,style.css,assets/...}`
 - **Hosted Prototypes**: `https://omada-uikit.chenge.ink/artifacts/<slug>-<16hex>.html` (30-day TTL, CSP `connect-src 'none'`) + `*.portable.html` download
+- **Self-Update (`POST /admin/update`)**: Owner API Key endpoint used by `pnpm sync:mcp` / `pnpm sync:release` to pull `origin/main`, run `pnpm install --frozen-lockfile && pnpm build:lib`, sync Mac mini global skills, and exit cleanly so `launchd` restarts onto the new version.
 
 ## Exposed MCP Tools (5)
 | Tool | Purpose |

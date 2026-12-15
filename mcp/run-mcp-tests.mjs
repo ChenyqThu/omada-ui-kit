@@ -477,6 +477,13 @@ test('omada-ui-kit MCP server: ES256 JWT & omada_pat_* end-to-end /mcp access, a
   try {
     const { publicUrl } = await app.start();
 
+    const pkg = JSON.parse(
+      fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    );
+    const health = await fetch(`${publicUrl}/health`).then((r) => r.json());
+    assert.equal(health.ok, true);
+    assert.equal(health.version, pkg.version);
+
     const prm = await fetch(`${publicUrl}/.well-known/oauth-protected-resource`).then((r) => r.json());
     assert.ok(prm.authorization_servers.includes(DEFAULT_IDENTITY_ISSUER));
     assert.ok(prm.scopes_supported.includes('uikit:build'));

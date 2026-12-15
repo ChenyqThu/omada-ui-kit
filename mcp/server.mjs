@@ -21,6 +21,15 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const DIST_DIR = path.join(ROOT, 'dist');
 const SKILL_DIR = path.join(ROOT, 'skills/omada-ui-kit');
 
+function readPkgVersion() {
+  try {
+    const livePkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    return livePkg.version || PKG.version;
+  } catch {
+    return PKG.version;
+  }
+}
+
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const ARTIFACT_RE = /^([a-z0-9][a-z0-9._-]{3,120}\.html)$/;
 
@@ -124,6 +133,7 @@ export function createMcpServer({
   identityIssuer,
   fetcher,
   logger,
+  allowExitOnUpdate = false,
 } = {}) {
   const auth = createAuthStore(stateDir, { identityIssuer, fetcher });
   const log = logger || ((line) => console.log(line));
@@ -161,6 +171,7 @@ export function createMcpServer({
 
     if (method === 'initialize') {
       const requestedVersion = typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-03-26';
+      const currentVersion = readPkgVersion();
       return {
         jsonrpc: '2.0',
         id,
@@ -172,10 +183,10 @@ export function createMcpServer({
           },
           serverInfo: {
             name: 'omada-ui-kit',
-            version: PKG.version,
+            version: currentVersion,
           },
           instructions:
-            `TP-Link Omada UI Kit Remote MCP (@chenyqthu/omada-ui-kit@${PKG.version}) for authentic Omada Controller v6.4 interactive React S* prototypes, Controlled Reel Scenes & PRD demos. Always query uikit_query_catalog before using S* components or SIcon/SProductImage slugs, then build & verify via uikit_build_demo (runs AST + Headless Chrome + WCAG 2.1 AA + <|| quick-drawer overlap check + __OMADA_AGENT__ check and hosts fast pre-transpiled previews at /artifacts/*). Use uikit_inspect_agent_bridge to test interactive flows. Sibling MCP boundaries: for 1920x1080 PPTX decks, A4 PDFs, 27-type editorial diagrams, X6 flows, radars, and timelines use the separate LIVE omada-design-system MCP (https://omada-ds.chenge.ink/mcp); for rendered MP4 promo films, FilmManifest validation, keyframe contact sheets, and G0-G4 QA use the separate LIVE omada-reel MCP (https://omada-reel.chenge.ink/mcp).`,
+            `TP-Link Omada UI Kit Remote MCP (@chenyqthu/omada-ui-kit@${currentVersion}) for authentic Omada Controller v6.4 interactive React S* prototypes, Controlled Reel Scenes & PRD demos. Always query uikit_query_catalog before using S* components or SIcon/SProductImage slugs, then build & verify via uikit_build_demo (runs AST + Headless Chrome + WCAG 2.1 AA + <|| quick-drawer overlap check + __OMADA_AGENT__ check and hosts fast pre-transpiled previews at /artifacts/*). Use uikit_inspect_agent_bridge to test interactive flows. Sibling MCP boundaries: for 1920x1080 PPTX decks, A4 PDFs, 27-type editorial diagrams, X6 flows, radars, and timelines use the separate LIVE omada-design-system MCP (https://omada-ds.chenge.ink/mcp); for rendered MP4 promo films, FilmManifest validation, keyframe contact sheets, and G0-G4 QA use the separate LIVE omada-reel MCP (https://omada-reel.chenge.ink/mcp).`,
         },
       };
     }
@@ -210,7 +221,7 @@ export function createMcpServer({
               uri: 'omada-uikit://skill',
               name: 'Omada UI Kit Skill & Guardrails',
               mimeType: 'text/markdown',
-              description: 'Controller v6.3 Dual Agent-UI guardrails, quick-drawer clearance, AntD 6 rules, and standalone template.',
+              description: 'Controller v6.4 Dual Agent-UI guardrails, quick-drawer clearance, AntD 6 rules, and standalone template.',
             },
             {
               uri: 'omada-uikit://llms',
@@ -275,7 +286,7 @@ export function createMcpServer({
         sendJson(res, 200, {
           ok: true,
           service: 'omada-ui-kit-mcp',
-          version: PKG.version,
+          version: readPkgVersion(),
           mcpEndpoint: `${pub}/mcp`,
           oauthMetadata: `${pub}/.well-known/oauth-authorization-server`,
           protectedResourceMetadata: `${pub}/.well-known/oauth-protected-resource`,
@@ -508,17 +519,37 @@ export function createMcpServer({
         return;
       }
 
-      // 8. Admin remote git-pull + rebuild (Owner Key only)
+      // 8. Admin remote git-pull + rebuild + launchd exit-for-restart (Owner Key only)
       if (pathname === '/admin/update' && method === 'POST') {
         const authRes = await auth.verifyAccessToken(req.headers.authorization);
         if (!authRes.ok || authRes.kind !== 'owner') {
           sendJson(res, 403, { error: 'Owner API Key required' });
           return;
         }
-        const { stdout: pullOut } = await execFileAsync('git', ['pull', '--ff-only'], { cwd: ROOT });
+        await execFileAsync('git', ['fetch', 'origin', 'main'], { cwd: ROOT });
+        const { stdout: pullOut } = await execFileAsync(
+          'git',
+          ['pull', '--ff-only', 'origin', 'main'],
+          { cwd: ROOT },
+        );
+        await execFileAsync('pnpm', ['install', '--frozen-lockfile'], { cwd: ROOT });
         await execFileAsync('pnpm', ['build:lib'], { cwd: ROOT });
+        await execFileAsync(process.execPath, ['scripts/sync-local-skill.mjs'], { cwd: ROOT });
         const { stdout: sha } = await execFileAsync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT });
-        sendJson(res, 200, { ok: true, commit: sha.trim(), output: pullOut.trim() });
+        const updatedVersion = readPkgVersion();
+        const willRestart = Boolean(
+          allowExitOnUpdate && process.env.OMADA_UIKIT_NO_RESTART !== '1',
+        );
+        sendJson(res, 200, {
+          ok: true,
+          version: updatedVersion,
+          commit: sha.trim(),
+          restarting: willRestart,
+          output: pullOut.trim(),
+        });
+        if (willRestart) {
+          setTimeout(() => process.exit(0), 250).unref();
+        }
         return;
       }
 
@@ -667,10 +698,10 @@ async function runCli() {
     else if (a === '--state-dir') stateDir = args[++i];
   }
 
-  const app = createMcpServer({ port, bind, publicUrl, stateDir });
+  const app = createMcpServer({ port, bind, publicUrl, stateDir, allowExitOnUpdate: true });
   const info = await app.start();
   console.log(
-    `[omada-ui-kit-mcp] v${PKG.version} listening on http://${info.bind}:${info.port} (public: ${info.publicUrl}, state: ${app.auth.stateDir})`,
+    `[omada-ui-kit-mcp] v${readPkgVersion()} listening on http://${info.bind}:${info.port} (public: ${info.publicUrl}, state: ${app.auth.stateDir})`,
   );
   if (app.auth.createdOwnerKey) {
     console.log(`[omada-ui-kit-mcp] Initialized new Owner API Key at ${app.auth.ownerKeyFile} (0600)`);

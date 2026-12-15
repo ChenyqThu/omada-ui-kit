@@ -32,6 +32,7 @@ echo "==> [2/6] Installing dependencies & building dist/ standalone runtime + ca
 cd "$INSTALL_DIR"
 pnpm install --frozen-lockfile 2>/dev/null || pnpm install
 pnpm build:lib
+node "$INSTALL_DIR/scripts/sync-local-skill.mjs"
 
 echo "==> [3/6] Initializing OAuth 2.1 + Owner API Key state in ${STATE_DIR}"
 node "$INSTALL_DIR/mcp/admin-cli.mjs" init --state-dir "$STATE_DIR"

@@ -27,6 +27,8 @@ const alwaysTargets = [path.join(homeDir, '.gemini/config/skills/omada-ui-kit')]
 const optionalParents = [
   path.join(homeDir, '.agents/skills'),
   path.join(homeDir, '.claude/skills'),
+  path.join(homeDir, '.cursor/skills'),
+  path.join(homeDir, '.codex/skills'),
 ];
 
 if (!fs.existsSync(canonicalSkillDir)) {

@@ -106,7 +106,7 @@ Shared coordination files (`src/omada/index.ts`, `src/lib/*.ts`, `src/showcase/S
 
 Every component, template, or release change MUST satisfy all gates with exit code `0`:
 
-1. **Typed API + Catalog Sync**: Clean `S<Name>Props` + `agentId` support (where interactive), synced via `pnpm build:lib && pnpm sync:local-skill` with zero `COMPONENTS.md` or `.agents/skills/` drift.
+1. **Typed API + Catalog Sync**: Clean `S<Name>Props` + `agentId` support (where interactive), synced via `pnpm build:lib && pnpm sync:local-skill` with zero `COMPONENTS.md` or `.agents/skills/` drift (and `pnpm sync:release` after tagging to align GitHub Release, npm/CDN, local skills & Mac mini Remote MCP).
 2. **Typecheck & Behavioral Unit Tests**: `pnpm typecheck && pnpm test`.
 3. **Agent Readiness & Live `--render` WCAG Gate**: `pnpm test:agent-eval` and `node skills/omada-ui-kit/scripts/verify-demo.mjs --render <targets>`.
 4. **3-Task Headless Chrome Benchmark**: `pnpm test:agent-bench` verifying Browser DOM vs. WebMCP Bridge parity and `[REDACTED]` secret safety.

@@ -123,6 +123,6 @@ import { OmadaAgentProvider } from '@chenyqthu/omada-ui-kit/agent';
    ```bash
    node scripts/verify-demo.mjs [--render] [--against-cdn] <path-to-demo.html-or-Demo.tsx>
    ```
-2. Release sequence for new template/component versions: bump `package.json` → `pnpm build:lib` (syncs CDN version URLs) → `npm publish` → `verify-demo.mjs --render --against-cdn` → `pnpm sync:local-skill`.
+2. Release sequence for new template/component versions: bump `package.json` → `pnpm build:lib` (syncs CDN version URLs & manifests) → `git push` `main` + `v*` tag → `verify-demo.mjs --render --against-cdn` → `pnpm sync:release` (syncs local skills, GitHub Release, npm/CDN & Mac mini Remote MCP).
 3. In React/TSX repos, also run `pnpm typecheck`.
 4. Fix all `[ERROR]` findings until exit code is `0`, and **report exact verification commands and exit codes in your final response.**

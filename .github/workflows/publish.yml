@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-      contents: read
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,3 +47,23 @@ jobs:
 
       - name: Publish to npm via Trusted Publishing
         run: npm publish --provenance --access public --ignore-scripts
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --generate-notes --title "$TAG"
+
+      - name: Sync Remote MCP on Mac mini (when OMADA_UIKIT_OWNER_KEY is set)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          OMADA_UIKIT_OWNER_KEY: ${{ secrets.OMADA_UIKIT_OWNER_KEY }}
+        run: |
+          if [ -n "$OMADA_UIKIT_OWNER_KEY" ]; then
+            curl -fsS -m 180 -X POST https://omada-uikit.chenge.ink/admin/update \
+              -H "Authorization: Bearer ${OMADA_UIKIT_OWNER_KEY}"
+          else
+            echo "OMADA_UIKIT_OWNER_KEY secret not configured; run 'pnpm sync:release' locally."
+          fi
