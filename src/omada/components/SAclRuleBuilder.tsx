@@ -138,9 +138,13 @@ const EndpointCard: React.FC<EndpointCardProps> = ({
           <span className="omada-acl-card-title">{title}</span>
           {tooltip && (
             <Tooltip title={tooltip}>
-              <span className="omada-acl-info-icon" aria-label={`${title} help`}>
+              <button
+                type="button"
+                className="omada-acl-info-icon border-0 bg-transparent p-0"
+                aria-label={`${title} help`}
+              >
                 <Info size={13} />
-              </span>
+              </button>
             </Tooltip>
           )}
         </div>
@@ -295,7 +299,7 @@ export const SAclRuleBuilder: React.FC<SAclRuleBuilderProps> = ({
         onCreateGroup={onCreateGroup}
       />
 
-      <div className="omada-acl-connector" aria-label={`Policy: ${policy}`}>
+      <div role="img" className="omada-acl-connector" aria-label={`Policy: ${policy}`}>
         <span className="omada-acl-connector-label">{policy}</span>
         {policy === 'Permit' ? (
           <svg

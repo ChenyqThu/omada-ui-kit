@@ -1,14 +1,14 @@
 ---
 name: omada-ui-kit
 description: >-
-  Build high-fidelity TP-Link Omada Controller v6.3 PRD demos and React UI prototypes
+  Build high-fidelity TP-Link Omada Controller v6.4 PRD demos and React UI prototypes
   using the omada-ui-kit component library (`S*` components, Ant Design 6 overrides,
   Figma icons/products/illustrations, and single-file zero-build HTML standalone bundle).
   Activate whenever a user asks to build an Omada demo, network management prototype,
   Controller UI page, or single-file HTML mockup.
 ---
 
-# Omada UI Kit (`@chenyqthu/omada-ui-kit@0.8.0`)
+# Omada UI Kit (`@chenyqthu/omada-ui-kit@0.9.0`)
 
 Build authentic **Omada Controller v6.4** UIs under the **Dual Agent-UI Paradigm**:
 - **Build Better**: Load only the needed slice below, compose verified `S*` Blocks/templates, and run `verify-demo.mjs --render` (Chromium + WCAG 2.1 AA + `<||` overlap check).
@@ -20,8 +20,8 @@ Build authentic **Omada Controller v6.4** UIs under the **Dual Agent-UI Paradigm
 | :--- | :--- |
 | Overview & subpaths | `references/llms.txt` |
 | Single-file HTML (`window.OmadaUI`, `dist/assets/`) | `references/standalone.md` |
-| Shells & reusable blocks (`SEmulatorShell`, `SFilterTableBlock`, drawers, wizards) | `references/docs/blocks.md` |
-| Layout & headers (`OmadaProvider`, `SAppShell`, `SPageHeader`) | `references/docs/layout.md` |
+| Shells & reusable blocks (`SEmulatorShell`, `SFilterTableBlock`, `SCloudOrgManagerBlock`, `SCentralSiteOverviewBlock`, drawers, wizards) | `references/docs/blocks.md` |
+| Layout & headers (`OmadaProvider`, `SAppShell` incl. `central` & `cloud-portal` variants, `SPageHeader`) | `references/docs/layout.md` |
 | Inputs, selects, switches, schedules, forms | `references/docs/input.md` |
 | Cards, KPIs, `STable`, `STabs`, tags, port panels | `references/docs/data-display.md` |
 | ECharts & health gauges/radars/rulers | `references/docs/charts.md` |
@@ -31,13 +31,13 @@ Build authentic **Omada Controller v6.4** UIs under the **Dual Agent-UI Paradigm
 | Verified `SIcon`/`SProductImage`/`SIllustration`/`SClientIcon`/`SBrandAsset` slugs | `references/docs/assets.md` or `query-catalog.mjs search-icons <q>` |
 | Agent Bridge & WebMCP (`OmadaAgentProvider`, `agentId`, `snapshot`/`query`/`act`) | `references/docs/agent.md` |
 | Custom widgets (`useControllableState`, `useSelection`, `useDragSelect`, `useRovingFocus`) | `references/docs/custom-component.md` |
-| Single-component props / starter template | `node scripts/query-catalog.mjs component <Name>` / `template <id> --html` |
+| Single-component props / starter template (`dashboard`, `inventory`, `acl-rules`, `settings`, `analytics-logs`, `topology`, `cloud-portal`, `cbc-central`) | `node scripts/query-catalog.mjs component <Name>` / `template <id> --html` |
 
 ## 2. Choose Output Mode
 
 ### Mode A — Single-File HTML Demo (Zero Build, `file://` Safe)
 
-Use classic `<script>` tags (never `<script type="module">`) and **always pin exact CDN versions** (`@0.8.0` + `@babel/standalone@7.28.4` — never `@latest` or unversioned Babel):
+Use classic `<script>` tags (never `<script type="module">`) and **always pin exact CDN versions** (`@0.9.0` + `@babel/standalone@7.28.4` — never `@latest` or unversioned Babel):
 
 ```html
 <!doctype html>
@@ -46,8 +46,8 @@ Use classic `<script>` tags (never `<script type="module">`) and **always pin ex
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Omada PRD Demo</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"></script>
   </head>
   <body style="margin: 0;">
@@ -119,9 +119,10 @@ import { OmadaAgentProvider } from '@chenyqthu/omada-ui-kit/agent';
 
 ## 4. Mandatory Verification Gate & Reporting
 
-1. Run the verifier on every generated/edited demo (`--render` adds Headless Chrome + `axe-core` WCAG 2.1 AA checks):
+1. Run the verifier on every generated/edited demo (`--render` adds Headless Chrome + `axe-core` WCAG 2.1 AA checks; `--against-cdn` tests unrewritten jsDelivr CDN URLs against published npm):
    ```bash
-   node scripts/verify-demo.mjs [--render] <path-to-demo.html-or-Demo.tsx>
+   node scripts/verify-demo.mjs [--render] [--against-cdn] <path-to-demo.html-or-Demo.tsx>
    ```
-2. In React/TSX repos, also run `pnpm typecheck`.
-3. Fix all `[ERROR]` findings until exit code is `0`, and **report exact verification commands and exit codes in your final response.**
+2. Release sequence for new template/component versions: bump `package.json` → `pnpm build:lib` (syncs CDN version URLs) → `npm publish` → `verify-demo.mjs --render --against-cdn` → `pnpm sync:local-skill`.
+3. In React/TSX repos, also run `pnpm typecheck`.
+4. Fix all `[ERROR]` findings until exit code is `0`, and **report exact verification commands and exit codes in your final response.**

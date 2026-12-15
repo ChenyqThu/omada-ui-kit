@@ -21,6 +21,10 @@ import analyticsHtml from '../../../skills/omada-ui-kit/templates/analytics-logs
 import analyticsTsx from '../../../skills/omada-ui-kit/templates/analytics-logs.tsx?raw';
 import topologyHtml from '../../../skills/omada-ui-kit/templates/topology.html?raw';
 import topologyTsx from '../../../skills/omada-ui-kit/templates/topology.tsx?raw';
+import cloudPortalHtml from '../../../skills/omada-ui-kit/templates/cloud-portal.html?raw';
+import cloudPortalTsx from '../../../skills/omada-ui-kit/templates/cloud-portal.tsx?raw';
+import cbcCentralHtml from '../../../skills/omada-ui-kit/templates/cbc-central.html?raw';
+import cbcCentralTsx from '../../../skills/omada-ui-kit/templates/cbc-central.tsx?raw';
 
 interface TemplateItem {
   id: string;
@@ -86,6 +90,24 @@ const TEMPLATES: TemplateItem[] = [
     cliCommand: 'node skills/omada-ui-kit/scripts/query-catalog.mjs template topology --html',
     html: topologyHtml,
     tsx: topologyTsx,
+  },
+  {
+    id: 'cloud-portal',
+    title: 'Omada Cloud Portal Organization Manager',
+    summary: 'Cloud Portal top bar (CBC/CAC/AIO switcher, centered logo, Design Hub BETA) paired with 4-column Card/Table organization cards and launch inspector drawer (CDN standalone requires >= 0.9.0).',
+    blocks: ['SAppShell', 'SCloudOrgManagerBlock', 'SDetailInspectorDrawer', 'SModal', 'OmadaAgentProvider'],
+    cliCommand: 'node skills/omada-ui-kit/scripts/query-catalog.mjs template cloud-portal --html',
+    html: cloudPortalHtml,
+    tsx: cloudPortalTsx,
+  },
+  {
+    id: 'cbc-central',
+    title: 'Omada CBC Central Converged Workspace',
+    summary: 'Converged Central shell with 48x48 concave multi-service icon tabs (Central / Network / Guard), integrated sidebar site switcher, SCentralSiteOverviewBlock, and SHealthFilterBar (CDN standalone requires >= 0.9.0).',
+    blocks: ['SAppShell', 'SCentralSiteOverviewBlock', 'SHealthFilterBar', 'SVigiConvergenceStrip', 'SDetailInspectorDrawer', 'OmadaAgentProvider'],
+    cliCommand: 'node skills/omada-ui-kit/scripts/query-catalog.mjs template cbc-central --html',
+    html: cbcCentralHtml,
+    tsx: cbcCentralTsx,
   },
 ];
 

@@ -1,8 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { OmadaProvider } from '@/omada';
+import { OmadaAgentProvider, OmadaProvider, SHealthFilterBar } from '@/omada';
 import {
+  CENTRAL_GUARD_NAV_GROUPS,
+  CENTRAL_NAV_GROUPS,
+  CENTRAL_NETWORK_GLOBAL_NAV_GROUPS,
   SAppShell,
   type SNavGroup,
 } from '@/omada/layout/SAppShell';
@@ -159,6 +162,269 @@ describe('SAppShell enhancements', () => {
     // Collapse sidebar to 52px
     fireEvent.click(screen.getByTestId('sidebar-collapse-btn'));
     expect(screen.getByTestId('omada-sidebar')).toHaveStyle({ width: '52px' });
+  });
+
+  it('supports cloud-portal shellVariant with CBC selector and Design Hub BETA', () => {
+    const onSystemCategoryChange = vi.fn();
+    renderWithTheme(
+      <SAppShell
+        shellVariant="cloud-portal"
+        navGroups={[]}
+        activeKey="orgs"
+        onSelect={vi.fn()}
+        onSystemCategoryChange={onSystemCategoryChange}
+      >
+        <div>Cloud Portal Body</div>
+      </SAppShell>,
+    );
+
+    expect(screen.queryByTestId('omada-sidebar')).not.toBeInTheDocument();
+    expect(screen.getByText('Design Hub')).toBeInTheDocument();
+    expect(screen.getByText('BETA')).toBeInTheDocument();
+
+    const selectorBtn = screen.getByRole('button', {
+      name: /System category: Cloud Based Systems/i,
+    });
+    fireEvent.click(selectorBtn);
+    fireEvent.click(screen.getByText('Cloud Assisted Controllers'));
+    expect(onSystemCategoryChange).toHaveBeenCalledWith('cac');
+  });
+
+  it('supports central 网安一体 concave service tabs, sidebarScopes, top collapse, and agentId', async () => {
+    const onServiceChange = vi.fn();
+    render(
+      <OmadaProvider defaultThemeMode="light">
+        <OmadaAgentProvider exposeWindowBridge>
+          <SAppShell
+            agentId="central.shell"
+            shellVariant="central"
+            navGroups={CENTRAL_NAV_GROUPS}
+            activeKey="dashboard"
+            onSelect={vi.fn()}
+            activeServiceKey="network"
+            onServiceChange={onServiceChange}
+            sidebarScopes={[
+              { key: 'global', label: 'Global View' },
+              { key: 'office', label: 'office' },
+            ]}
+          >
+            <div>Central Body</div>
+          </SAppShell>
+        </OmadaAgentProvider>
+      </OmadaProvider>,
+    );
+
+    const centralTab = screen.getByRole('button', { name: 'Central' });
+    const networkTab = screen.getByRole('button', { name: 'Network' });
+    const guardTab = screen.getByRole('button', { name: 'Guard' });
+
+    expect(networkTab).toHaveClass('omada-central-service-tab-active');
+    expect(centralTab).not.toHaveClass('omada-central-service-tab-active');
+    expect(guardTab).not.toHaveClass('omada-central-service-tab-active');
+    expect(
+      screen.getByRole('button', { name: /Site scope: Global View/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(guardTab);
+    expect(onServiceChange).toHaveBeenCalledWith('guard');
+
+    fireEvent.click(screen.getByTestId('sidebar-collapse-btn'));
+    expect(screen.getByTestId('omada-sidebar')).toHaveStyle({ width: '52px' });
+
+    const bridge = (
+      window as unknown as {
+        __OMADA_AGENT__?: { act: (id: string, action: string, val?: unknown) => unknown };
+      }
+    ).__OMADA_AGENT__;
+    expect(bridge).toBeDefined();
+    act(() => {
+      bridge?.act('central.shell', 'selectService', 'central');
+    });
+    expect(onServiceChange).toHaveBeenCalledWith('central');
+  });
+
+  it('renders non-null <SIcon> SVGs across all Central nav presets, supports uncontrolled activeSite + setCollapsed("false") + error validation, and exposes Sign Out label when collapsed', () => {
+    const groupsUnderTest = [
+      ...CENTRAL_NAV_GROUPS,
+      ...CENTRAL_NETWORK_GLOBAL_NAV_GROUPS,
+      ...CENTRAL_GUARD_NAV_GROUPS,
+    ];
+    const { container, unmount } = renderWithTheme(
+      <OmadaAgentProvider exposeWindowBridge>
+        <SAppShell
+          agentId="shell.uncontrolled"
+          shellVariant="central"
+          navGroups={groupsUnderTest}
+          activeKey="dashboard"
+          onSelect={vi.fn()}
+          defaultCollapsed
+        >
+          <div>Presets Check</div>
+        </SAppShell>
+      </OmadaAgentProvider>,
+    );
+
+    const expectedIconCount = groupsUnderTest.reduce((sum, g) => sum + g.items.length, 0);
+    const renderedIcons = container.querySelectorAll('[data-omada-icon] svg');
+    expect(renderedIcons.length).toBeGreaterThanOrEqual(expectedIconCount);
+
+    const bridge = (
+      window as unknown as {
+        __OMADA_AGENT__?: {
+          act: (id: string, action: string, val?: unknown) => { ok: boolean; result?: unknown };
+          snapshot: () => { controls: Array<{ id: string; value?: unknown }> };
+        };
+      }
+    ).__OMADA_AGENT__;
+    expect(bridge).toBeDefined();
+
+    let siteRes: { ok: boolean; result?: unknown } | undefined;
+    let expandRes: { ok: boolean; result?: unknown } | undefined;
+    let badSvcRes: { ok: boolean } | undefined;
+    let badNavRes: { ok: boolean } | undefined;
+    act(() => {
+      siteRes = bridge?.act('shell.uncontrolled', 'selectSite', 'west');
+      expandRes = bridge?.act('shell.uncontrolled', 'setCollapsed', 'false');
+      badSvcRes = bridge?.act('shell.uncontrolled', 'selectService', 'non-existent');
+      badNavRes = bridge?.act('shell.uncontrolled', 'selectNav', 'non-existent');
+    });
+
+    expect(siteRes?.ok).toBe(true);
+    expect(expandRes).toMatchObject({ ok: true, result: false });
+    expect(badSvcRes?.ok).toBe(false);
+    expect(badNavRes?.ok).toBe(false);
+    expect(screen.getByTestId('omada-sidebar')).toHaveStyle({ width: '216px' });
+
+    const snap = bridge?.snapshot();
+    const shellCtrl = snap?.controls.find((c) => c.id === 'shell.uncontrolled');
+    expect(shellCtrl?.value).toMatchObject({ activeSite: 'west', collapsed: false });
+    unmount();
+
+    renderWithTheme(
+      <SAppShell
+        shellVariant="account"
+        defaultCollapsed
+        onSignOut={vi.fn()}
+        navGroups={nestedNavGroups}
+        activeKey="dashboard"
+        onSelect={vi.fn()}
+      >
+        <div>Collapsed Account</div>
+      </SAppShell>,
+    );
+    expect(screen.getByRole('button', { name: 'Sign Out' })).toBeInTheDocument();
+  });
+
+  it('rejects parent nav group selection, non-boolean setCollapsed strings, unknown scopes/categories, and supports Dark mode', () => {
+    const onSelect = vi.fn();
+    const onServiceChange = vi.fn();
+    const { container } = renderWithTheme(
+      <OmadaAgentProvider exposeWindowBridge>
+        <SAppShell
+          agentId="shell.strict"
+          shellVariant="central"
+          navGroups={nestedNavGroups}
+          activeKey="dashboard"
+          onSelect={onSelect}
+          activeServiceKey="network"
+          onServiceChange={onServiceChange}
+          sidebarScopes={[
+            { key: 'global', label: 'Global View' },
+            { key: 'office', label: 'office' },
+          ]}
+        >
+          <div>Strict Central Dark</div>
+        </SAppShell>
+      </OmadaAgentProvider>,
+      'dark',
+    );
+
+    expect(container.querySelector('header.omada-topbar, header.\\@container')).toBeInTheDocument();
+    const bridge = (
+      window as unknown as {
+        __OMADA_AGENT__?: {
+          act: (id: string, action: string, val?: unknown) => { ok: boolean; error?: string; result?: unknown };
+        };
+      }
+    ).__OMADA_AGENT__;
+
+    let parentNavRes: { ok: boolean; error?: string } | undefined;
+    let badBoolRes: { ok: boolean; error?: string } | undefined;
+    let offBoolRes: { ok: boolean; result?: unknown } | undefined;
+    let badScopeRes: { ok: boolean; error?: string } | undefined;
+    let badCatRes: { ok: boolean; error?: string } | undefined;
+    let scopeRes: { ok: boolean; result?: unknown } | undefined;
+
+    act(() => {
+      // 'network' has children in nestedNavGroups -> must NOT trigger leaf navigation
+      parentNavRes = bridge?.act('shell.strict', 'selectNav', 'network');
+      badBoolRes = bridge?.act('shell.strict', 'setCollapsed', 'maybe');
+      offBoolRes = bridge?.act('shell.strict', 'setCollapsed', 'off');
+      badScopeRes = bridge?.act('shell.strict', 'selectSidebarScope', 'non-existent');
+      badCatRes = bridge?.act('shell.strict', 'selectSystemCategory', 'non-existent');
+      scopeRes = bridge?.act('shell.strict', 'selectSidebarScope', 'office');
+    });
+
+    expect(parentNavRes?.ok).toBe(false);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(badBoolRes?.ok).toBe(false);
+    expect(offBoolRes).toMatchObject({ ok: true, result: false });
+    expect(badScopeRes?.ok).toBe(false);
+    expect(badCatRes?.ok).toBe(false);
+    expect(scopeRes).toMatchObject({ ok: true, result: 'office' });
+  });
+});
+
+describe('SHealthFilterBar', () => {
+  it('switches active health filter via click, arrow keys, skips disabled items, and validates Agent Bridge actions', () => {
+    const onChange = vi.fn();
+    render(
+      <OmadaProvider defaultThemeMode="light">
+        <OmadaAgentProvider exposeWindowBridge>
+          <SHealthFilterBar
+            agentId="sites.health"
+            onChange={onChange}
+            items={[
+              { key: 'disabled-first', label: 'Disabled', tone: 'no-data', disabled: true },
+              { key: 'all', label: 'All', count: 3, tone: 'all' },
+              { key: 'good', label: 'Good', count: 1, tone: 'good' },
+              { key: 'fair', label: 'Fair', count: 1, tone: 'fair' },
+              { key: 'poor', label: 'Poor', count: 0, tone: 'poor' },
+              { key: 'no-data', label: 'No Data', count: 1, tone: 'no-data' },
+            ]}
+          />
+        </OmadaAgentProvider>
+      </OmadaProvider>,
+    );
+
+    const allRadio = screen.getByRole('radio', { name: /All \(3\)/i });
+    expect(allRadio).toHaveAttribute('aria-checked', 'true');
+
+    const goodRadio = screen.getByRole('radio', { name: /Good \(1\)/i });
+    fireEvent.click(goodRadio);
+    expect(onChange).toHaveBeenCalledWith('good');
+    expect(goodRadio).toHaveAttribute('aria-checked', 'true');
+
+    fireEvent.keyDown(goodRadio, { key: 'ArrowDown' });
+    expect(onChange).toHaveBeenCalledWith('fair');
+
+    const bridge = (
+      window as unknown as {
+        __OMADA_AGENT__?: { act: (id: string, action: string, val?: unknown) => { ok: boolean } };
+      }
+    ).__OMADA_AGENT__;
+    let okRes: { ok: boolean } | undefined;
+    let disabledRes: { ok: boolean } | undefined;
+    let unknownRes: { ok: boolean } | undefined;
+    act(() => {
+      okRes = bridge?.act('sites.health', 'setValue', 'no-data');
+      disabledRes = bridge?.act('sites.health', 'setValue', 'disabled-first');
+      unknownRes = bridge?.act('sites.health', 'setValue', 'bogus');
+    });
+    expect(okRes?.ok).toBe(true);
+    expect(disabledRes?.ok).toBe(false);
+    expect(unknownRes?.ok).toBe(false);
+    expect(onChange).toHaveBeenCalledWith('no-data');
   });
 });
 

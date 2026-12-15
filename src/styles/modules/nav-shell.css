@@ -8,6 +8,96 @@
     border-radius: 6px 6px 0 0;
   }
 
+  /* Central / 网安一体 48x48 multi-service icon tabs with 20px concave bottom fillets */
+  .omada-central-service-tab {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px 10px 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--omada-topbar-tab-inactive);
+    transition: color 0.15s ease;
+  }
+
+  .omada-central-service-tab:focus-visible {
+    outline: none;
+    z-index: 3;
+  }
+
+  .omada-central-service-tab:focus-visible .omada-central-service-tab-mask {
+    box-shadow: 0 0 0 2px var(--omada-topbar-text);
+  }
+
+  .omada-central-service-tab-active:focus-visible .omada-central-service-tab-mask {
+    box-shadow: 0 0 0 2px var(--omada-border-focus);
+  }
+
+  .omada-central-service-tab-mask {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+  }
+
+  .omada-central-service-tab:not(.omada-central-service-tab-active):hover
+    .omada-central-service-tab-mask {
+    background-color: var(--omada-topbar-tab-hover);
+    color: var(--omada-topbar-text);
+  }
+
+  .omada-central-service-tab-active {
+    background-color: var(--omada-central-tab-bg, var(--omada-bg-surface));
+    color: var(--omada-brand-text);
+    z-index: 2;
+  }
+
+  .omada-central-service-tab-active::before,
+  .omada-central-service-tab-active::after {
+    position: absolute;
+    bottom: 0;
+    content: "";
+    width: 20px;
+    height: 20px;
+    border-radius: 20px;
+    background: transparent;
+    pointer-events: none;
+    box-shadow: 0 0 0 20px var(--omada-central-tab-bg, var(--omada-bg-surface));
+  }
+
+  .omada-central-service-tab-active::before {
+    left: -20px;
+    clip-path: inset(50% -1px 0px 50%);
+  }
+
+  .omada-central-service-tab-active::after {
+    right: -20px;
+    clip-path: inset(50% 50% 0px -1px);
+  }
+
+  .omada-cloud-beta-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background-color: var(--omada-color-warning);
+    color: var(--omada-badge-dark-text);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .omada-sidebar-popover {
+    --ant-tooltip-arrow-background-color: var(--omada-bg-popover);
+  }
+
+  .omada-sidebar-popover .ant-popover-container,
   .omada-sidebar-popover .ant-popover-inner {
     background-color: var(--omada-bg-popover);
     border: 1px solid var(--omada-border-divider);

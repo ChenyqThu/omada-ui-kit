@@ -32,6 +32,11 @@
   /* Top Bar */
   --omada-topbar-bg: linear-gradient(90deg, #038069 0%, #026E64 100%);
   --omada-topbar-text: #FFFFFF;
+  --omada-topbar-tab-hover: rgba(255, 255, 255, 0.16);
+  --omada-topbar-pill-bg: rgba(0, 0, 0, 0.16);
+  --omada-topbar-pill-bg-hover: rgba(0, 0, 0, 0.24);
+  --omada-topbar-tab-inactive: rgba(255, 255, 255, 0.72);
+  --omada-badge-dark-text: #1F1F1F;
 
   /* Link */
   --omada-link: #0069CB;
@@ -43,6 +48,7 @@
   --omada-color-error: #EE385C;
   --omada-color-error-hover: #FF5B7B;
   --omada-color-error-bg: rgba(238, 56, 92, 0.12);
+  --omada-color-error-text: #C41D3D;
   --omada-color-warning: #FF8C27;
   --omada-color-warning-bg: rgba(255, 140, 39, 0.12);
   --omada-color-warning-minor: #FFCB00;
@@ -148,6 +154,11 @@
 
   --omada-topbar-bg: #2C2C2C;
   --omada-topbar-text: #FFFFFF;
+  --omada-topbar-tab-hover: rgba(255, 255, 255, 0.16);
+  --omada-topbar-pill-bg: rgba(255, 255, 255, 0.10);
+  --omada-topbar-pill-bg-hover: rgba(255, 255, 255, 0.18);
+  --omada-topbar-tab-inactive: rgba(255, 255, 255, 0.72);
+  --omada-badge-dark-text: #1F1F1F;
 
   --omada-link: #33A0E9;
   --omada-link-hover: #297BCC;
@@ -157,6 +168,7 @@
   --omada-color-error: #FF4D62;
   --omada-color-error-hover: #FF5B7B;
   --omada-color-error-bg: rgba(238, 56, 92, 0.20);
+  --omada-color-error-text: #FF8596;
   --omada-color-warning: #F19151;
   --omada-color-warning-bg: rgba(241, 145, 81, 0.20);
   --omada-color-warning-minor: #CCA200;

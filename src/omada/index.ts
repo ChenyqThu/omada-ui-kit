@@ -87,10 +87,15 @@ export {
 
 // Icons, Official Figma Asset Library & Brand
 export {
+  CentralServiceSvg,
+  GuardServiceSvg,
+  NetworkServiceSvg,
   OmadaLogo,
+  OmadaProLogo,
   SDeviceIcon,
   type OmadaDeviceType,
   type OmadaLogoProps,
+  type OmadaServiceSvgProps,
   type SDeviceIconProps,
 } from './icons/OmadaLogo';
 export { SIcon, hasOmadaIcon, type SIconProps } from './assets/SIcon';
@@ -141,12 +146,18 @@ export {
 
 // Layout Shell
 export {
+  CENTRAL_GUARD_NAV_GROUPS,
+  CENTRAL_NAV_GROUPS,
+  CENTRAL_NETWORK_GLOBAL_NAV_GROUPS,
+  DEFAULT_CENTRAL_SERVICE_TABS,
+  DEFAULT_CLOUD_SYSTEM_CATEGORIES,
   SAppShell,
   type SAppShellEdition,
   type SAppShellProps,
   type SAppShellServiceItem,
   type SAppShellTopNavItem,
   type SAppShellVariant,
+  type SCloudSystemCategoryItem,
   type SNavGroup,
   type SNavItem,
   type SSiteOption,
@@ -208,6 +219,12 @@ export {
   type STabsProps,
   type STabsVariant,
 } from './components/STabs';
+export {
+  SHealthFilterBar,
+  type SHealthFilterBarProps,
+  type SHealthFilterItem,
+  type SHealthFilterTone,
+} from './components/SHealthFilterBar';
 export {
   SCustomTag,
   STag,

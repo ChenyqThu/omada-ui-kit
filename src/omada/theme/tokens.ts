@@ -73,6 +73,11 @@ export interface SemanticTokenSet {
   // Top Bar
   topBarBg: string;
   topBarText: string;
+  topBarTabHover: string;
+  topBarPillBg: string;
+  topBarPillBgHover: string;
+  topBarTabInactive: string;
+  badgeDarkText: string;
   // Links
   link: string;
   linkHover: string;
@@ -82,6 +87,7 @@ export interface SemanticTokenSet {
   error: string;
   errorHover: string;
   errorBg: string;
+  errorText: string;
   warning: string;
   warningBg: string;
   warningMinor: string;
@@ -146,6 +152,11 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     brandBgSubtlest: 'rgba(0, 168, 112, 0.08)',
     topBarBg: 'linear-gradient(90deg, #038069 0%, #026E64 100%)',
     topBarText: '#FFFFFF',
+    topBarTabHover: 'rgba(255, 255, 255, 0.16)',
+    topBarPillBg: 'rgba(0, 0, 0, 0.16)',
+    topBarPillBgHover: 'rgba(0, 0, 0, 0.24)',
+    topBarTabInactive: 'rgba(255, 255, 255, 0.72)',
+    badgeDarkText: '#1F1F1F',
     link: '#0069CB',
     linkHover: '#0D89FD',
     success: '#00A870',
@@ -153,6 +164,7 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     error: '#EE385C',
     errorHover: '#FF5B7B',
     errorBg: 'rgba(238, 56, 92, 0.12)',
+    errorText: '#C41D3D',
     warning: '#FF8C27',
     warningBg: 'rgba(255, 140, 39, 0.12)',
     warningMinor: '#FFCB00',
@@ -210,6 +222,11 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     brandBgSubtlest: 'rgba(0, 168, 112, 0.12)',
     topBarBg: '#2C2C2C',
     topBarText: '#FFFFFF',
+    topBarTabHover: 'rgba(255, 255, 255, 0.16)',
+    topBarPillBg: 'rgba(255, 255, 255, 0.10)',
+    topBarPillBgHover: 'rgba(255, 255, 255, 0.18)',
+    topBarTabInactive: 'rgba(255, 255, 255, 0.72)',
+    badgeDarkText: '#1F1F1F',
     link: '#33A0E9',
     linkHover: '#297BCC',
     success: '#00A870',
@@ -217,6 +234,7 @@ export const omadaSemanticTokens: Record<ResolvedTheme, SemanticTokenSet> = {
     error: '#FF4D62',
     errorHover: '#FF5B7B',
     errorBg: 'rgba(238, 56, 92, 0.20)',
+    errorText: '#FF8596',
     warning: '#F19151',
     warningBg: 'rgba(241, 145, 81, 0.20)',
     warningMinor: '#CCA200',

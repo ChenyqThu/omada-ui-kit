@@ -77,6 +77,7 @@ function mapAnchorItems(
       <span className="inline-flex items-center gap-1.5 text-[var(--omada-color-error)]">
         <span>{item.title}</span>
         <span
+          role="img"
           aria-label="Section has errors"
           className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--omada-color-error)]"
         />

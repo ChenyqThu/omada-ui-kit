@@ -92,6 +92,7 @@ export const SApDistributionRuler: React.FC<SApDistributionRulerProps> = ({
                       alt={cluster.apNames.join(', ')}
                     />
                     <span
+                      role="img"
                       className="tabular-nums absolute -top-[5px] -right-[7px] flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--omada-brand)] px-1 text-[10px] font-semibold leading-none text-white"
                       aria-label={`${cluster.count} APs`}
                     >

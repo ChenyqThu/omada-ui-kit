@@ -50,6 +50,7 @@ function buildCollapsedDropdownItem(hiddenItems: SBreadcrumbItem[]): AntdBreadcr
     key: '__omada-breadcrumb-collapsed__',
     title: (
       <span
+        role="img"
         aria-label={`Show ${hiddenItems.length} hidden levels`}
         className="inline-flex h-5 items-center rounded px-1 text-[var(--omada-text-secondary)] hover:bg-[var(--omada-bg-field-hover)] hover:text-[var(--omada-text-primary)]"
       >
@@ -109,6 +110,7 @@ export const SBreadcrumb: React.FC<SBreadcrumbProps> = ({
 
       const inner = (
         <span
+          role={item.iconOnly && accessibleLabel ? 'img' : undefined}
           aria-label={item.iconOnly ? accessibleLabel : undefined}
           className={`inline-flex items-center gap-1.5 rounded px-1 py-0.5 ${
             !isLast && (item.onClick || item.href)

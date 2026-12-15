@@ -1,21 +1,33 @@
 import { act, createRef, useState } from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   OmadaProvider,
+  SAclRuleBuilder,
+  SAnchor,
+  SAvatar,
+  SBreadcrumb,
   SCascader,
   SCategoryKpiCarousel,
   SCheckbox,
+  SCollapse,
+  SForm,
+  SFormItem,
+  SInlineFormRow,
   SInput,
   SMasterDetailSplitBlock,
   SNumberInput,
   SPageHeader,
   SPasswordInput,
+  SProgress,
   SRadio,
+  SRate,
   SSearchInput,
   SSelect,
   SSettingsPageShell,
+  SSettingsRow,
   SSlider,
   SSwitch,
   STabs,
@@ -478,5 +490,97 @@ describe('Accessibility, Roving Focus, Scoped Theme & forwardRef', () => {
     expect(passwordRef.current).not.toBeNull();
     expect(numberRef.current).not.toBeNull();
     expect(textAreaRef.current).not.toBeNull();
+  });
+
+  it('passes axe-core WCAG 2.1 A/AA across SSettingsRow tooltip, SFormItem, SProgress, SSlider, SRate, SCollapse accordion, and STransfer', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <OmadaProvider>
+        <main>
+          <SSettingsRow label="DNS Proxy" tooltip="Forwards DNS queries">
+            <SSwitch aria-label="DNS Proxy" />
+          </SSettingsRow>
+
+          <SInlineFormRow label="Rule Name" htmlFor="acl-rule-name" tooltip="Unique ACL identifier">
+            <SInput id="acl-rule-name" />
+          </SInlineFormRow>
+
+          <SAclRuleBuilder
+            policy="Permit"
+            source={{ type: 'network', items: [] }}
+            destination={{ type: 'network', items: [] }}
+            sourceTypeOptions={[{ value: 'network', label: 'Network' }]}
+            destinationTypeOptions={[{ value: 'network', label: 'Network' }]}
+            getItemsForType={(_, side) =>
+              side === 'source'
+                ? [{ value: 'lan', label: 'Default LAN' }]
+                : [{ value: 'wan', label: 'WAN' }]
+            }
+            sourceTooltip="Source tip"
+            destinationTooltip="Dest tip"
+            onSourceChange={() => {}}
+            onDestinationChange={() => {}}
+          />
+
+          <SBreadcrumb
+            maxItems={3}
+            items={[
+              { key: 'root', title: 'Global Root', iconOnly: true, icon: <span>G</span> },
+              { key: 'org', title: 'Org' },
+              { key: 'site', title: 'Site' },
+              { key: 'devices', title: 'Devices' },
+            ]}
+          />
+
+          <SAnchor items={[{ key: 'sec-a', href: '#sec-a', title: 'Sec A', status: 'error' }]} />
+
+          <SAvatar name="Admin" status="online" />
+
+          <SForm>
+            <SFormItem label="DHCP Server" name="dhcp" valuePropName="checked">
+              <SSwitch />
+            </SFormItem>
+            <SFormItem label="VLAN ID" name="vlan">
+              <SNumberInput />
+            </SFormItem>
+          </SForm>
+
+          <SProgress percent={70} status="warning" />
+          <SProgress indeterminate label="Uploading" />
+          <SProgress variant="budget" label="PoE" used={180} total={384} />
+
+          <SSlider aria-label="Tx Power" defaultValue={20} />
+          <SSlider range aria-label="RSSI Window" defaultValue={[-80, -40]} />
+
+          <SRate defaultValue={4} />
+
+          <SCollapse
+            accordion
+            defaultActiveKey={['1']}
+            items={[
+              { key: '1', label: 'Panel One', children: <div>Body 1</div> },
+              { key: '2', label: 'Panel Two', children: <div>Body 2</div> },
+            ]}
+          />
+
+          <STransfer dataSource={[{ key: 'a', title: 'AP-1' }]} targetKeys={[]} />
+        </main>
+      </OmadaProvider>,
+    );
+
+    // Verify SCollapse accordion closes Panel One when Panel Two is clicked
+    const panelOneItem = screen.getByText('Panel One').closest('.ant-collapse-item');
+    const panelTwoItem = screen.getByText('Panel Two').closest('.ant-collapse-item');
+    expect(panelOneItem).toHaveClass('ant-collapse-item-active');
+    expect(panelTwoItem).not.toHaveClass('ant-collapse-item-active');
+    await user.click(screen.getByText('Panel Two'));
+    expect(panelTwoItem).toHaveClass('ant-collapse-item-active');
+    expect(panelOneItem).not.toHaveClass('ant-collapse-item-active');
+
+    const results = await axe.run(container, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(results.violations).toEqual([]);
   });
 });

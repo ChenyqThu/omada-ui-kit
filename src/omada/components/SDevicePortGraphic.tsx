@@ -285,6 +285,7 @@ export const PortBadgeTile: React.FC<PortBadgeTileProps> = ({
 
   return (
     <span
+      role="img"
       aria-label={`Port ${port.port} ${SPEED_DISPLAY_LABEL[port.linkStatus]}`}
       data-port-status={port.linkStatus}
       style={style}
@@ -511,6 +512,7 @@ export const SDevicePortGraphic: React.FC<SDevicePortGraphicProps> = ({
                             }
                           >
                             <div
+                              role="group"
                               aria-label={port.connectionName ?? `Port ${port.port} peer`}
                               className="flex h-[38px] w-[38px] items-center justify-center"
                             >

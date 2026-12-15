@@ -556,7 +556,7 @@ export function STable<T extends object>({
                     <SButton
                       variant="secondary"
                       icon={<Columns3 size={14} />}
-                      aria-label="Column settings"
+                      aria-label="Columns settings"
                     >
                       Columns
                     </SButton>

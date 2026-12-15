@@ -2,6 +2,7 @@
  * Zero-dependency OAuth 2.1 + Static Owner API Key Store for Omada UI Kit MCP.
  * Supports:
  * - Static Owner Bearer API Key (`omada_uikit_ak_...`)
+ * - Unified Omada Identity (`https://id.omada.ink`) ES256 JWKS JWT & `omada_pat_*` introspection
  * - RFC 7591 Dynamic Client Registration (`POST /register`)
  * - OAuth 2.1 Authorization Code + PKCE S256 (`GET/POST /authorize` gated by Owner Key)
  * - OAuth 2.1 Token Endpoint (`POST /token`: `authorization_code`, `client_credentials`, `refresh_token`)
@@ -11,8 +12,45 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+const subtle = crypto.webcrypto.subtle;
+
 export const DEFAULT_STATE_DIR =
   process.env.OMADA_UIKIT_MCP_STATE_DIR || path.join(os.homedir(), '.omada-ui-kit-mcp');
+export const DEFAULT_IDENTITY_ISSUER = (
+  process.env.OMADA_IDENTITY_ISSUER || 'https://id.omada.ink'
+).replace(/\/+$/, '');
+export const REQUIRED_MCP_SCOPE = 'uikit:build';
+
+const JWKS_CACHE_TTL_MS = 5 * 60 * 1000;
+const PAT_CACHE_TTL_MS = 60 * 1000;
+
+function parseScopes(rawScopes, rawScopeStr) {
+  if (Array.isArray(rawScopes)) {
+    return [...new Set(rawScopes.map((s) => String(s).trim()).filter(Boolean))];
+  }
+  if (typeof rawScopeStr === 'string') {
+    return [...new Set(rawScopeStr.split(/\s+/).map((s) => s.trim()).filter(Boolean))];
+  }
+  return [];
+}
+
+function hasRequiredScope(scopes, requiredScope = REQUIRED_MCP_SCOPE) {
+  return Array.isArray(scopes) && (scopes.includes('*') || scopes.includes(requiredScope));
+}
+
+function tryDecodeJwt(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+  try {
+    const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (!header || typeof header !== 'object' || Array.isArray(header)) return null;
+    if (!claims || typeof claims !== 'object' || Array.isArray(claims)) return null;
+    return { parts, header, claims };
+  } catch {
+    return null;
+  }
+}
 
 function sha256Hex(value) {
   return crypto.createHash('sha256').update(String(value), 'utf8').digest('hex');
@@ -53,10 +91,20 @@ export function isValidRedirectUri(uri) {
   }
 }
 
-export function createAuthStore(stateDir = DEFAULT_STATE_DIR) {
+export function createAuthStore(stateDir = DEFAULT_STATE_DIR, options = {}) {
   const dir = path.resolve(stateDir);
   const authPath = path.join(dir, 'auth.json');
   const ownerKeyFile = path.join(dir, 'owner-key.txt');
+  const identityIssuer = String(
+    options.identityIssuer || process.env.OMADA_IDENTITY_ISSUER || DEFAULT_IDENTITY_ISSUER,
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  const fetcher = options.fetcher || globalThis.fetch;
+  const requiredScope = options.requiredScope || REQUIRED_MCP_SCOPE;
+
+  let jwksCache = null;
+  const patCache = new Map();
 
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   try {
@@ -428,7 +476,130 @@ export function createAuthStore(stateDir = DEFAULT_STATE_DIR) {
     throw err;
   }
 
-  function verifyAccessToken(authHeader) {
+  async function loadIdentityJwks() {
+    if (!identityIssuer || typeof fetcher !== 'function') return [];
+    const now = Date.now();
+    if (jwksCache && jwksCache.issuer === identityIssuer && jwksCache.expiresAt > now) {
+      return jwksCache.keys;
+    }
+    const res = await fetcher(`${identityIssuer}/.well-known/jwks.json`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const keys = Array.isArray(data?.keys) ? data.keys : [];
+    jwksCache = { issuer: identityIssuer, keys, expiresAt: Date.now() + JWKS_CACHE_TTL_MS };
+    return keys;
+  }
+
+  async function verifyIdentityJwt({ parts, header, claims }) {
+    if (!identityIssuer || header.alg !== 'ES256') return { ok: false };
+
+    const sigBuf = Buffer.from(parts[2], 'base64url');
+    if (sigBuf.length === 0 || sigBuf.toString('base64url') !== parts[2]) {
+      return { ok: false };
+    }
+    const sigBytes = new Uint8Array(sigBuf);
+    const dataBytes = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+
+    const jwks = await loadIdentityJwks().catch(() => []);
+    const candidates = header.kid ? jwks.filter((k) => k.kid === header.kid) : jwks;
+    if (candidates.length === 0) return { ok: false };
+
+    let verified = false;
+    for (const jwk of candidates) {
+      try {
+        const pubKey = await subtle.importKey(
+          'jwk',
+          jwk,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['verify'],
+        );
+        if (await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pubKey, sigBytes, dataBytes)) {
+          verified = true;
+          break;
+        }
+      } catch {
+        // try next key
+      }
+    }
+    if (!verified) return { ok: false };
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (typeof claims.exp !== 'number' || !Number.isFinite(claims.exp) || claims.exp <= nowSec) {
+      return { ok: false, error: 'token_expired' };
+    }
+    if (typeof claims.nbf === 'number' && claims.nbf > nowSec) {
+      return { ok: false };
+    }
+    if (String(claims.iss || '').replace(/\/+$/, '') !== identityIssuer) {
+      return { ok: false };
+    }
+
+    const sub = String(claims.sub || '');
+    const email = String(claims.email || '');
+    const role = String(claims.role || '');
+    const scopes = parseScopes(claims.scopes, claims.scope);
+    if (!hasRequiredScope(scopes, requiredScope)) {
+      return { ok: false, error: 'insufficient_scope', requiredScope, sub, email, role, scopes };
+    }
+    return { ok: true, kind: 'omada-id', sub, email, role, scopes };
+  }
+
+  async function verifyIdentityPat(token) {
+    if (!identityIssuer || typeof fetcher !== 'function') return { ok: false };
+    const tokenHash = sha256Hex(token);
+    const now = Date.now();
+    const cached = patCache.get(tokenHash);
+    let data;
+
+    if (cached && cached.expiresAt > now) {
+      data = cached.data;
+    } else {
+      try {
+        const res = await fetcher(`${identityIssuer}/api/oauth/introspect`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        if (!res.ok) return { ok: false };
+        data = await res.json();
+      } catch {
+        return { ok: false };
+      }
+      if (!data || data.active !== true) return { ok: false };
+      if (typeof data.exp === 'number' && data.exp <= Math.floor(now / 1000)) {
+        return { ok: false, error: 'token_expired' };
+      }
+      if (patCache.size >= 512) {
+        for (const [k, v] of patCache.entries()) {
+          if (!v || v.expiresAt <= now) patCache.delete(k);
+        }
+      }
+      const ttlExpiresAt =
+        typeof data.exp === 'number'
+          ? Math.min(now + PAT_CACHE_TTL_MS, data.exp * 1000)
+          : now + PAT_CACHE_TTL_MS;
+      patCache.set(tokenHash, { data, expiresAt: ttlExpiresAt });
+    }
+
+    if (typeof data.exp === 'number' && data.exp <= Math.floor(Date.now() / 1000)) {
+      patCache.delete(tokenHash);
+      return { ok: false, error: 'token_expired' };
+    }
+
+    const sub = String(data.sub || '');
+    const email = String(data.email || '');
+    const role = String(data.role || '');
+    const scopes = parseScopes(data.scopes, data.scope);
+    if (!hasRequiredScope(scopes, requiredScope)) {
+      return { ok: false, error: 'insufficient_scope', requiredScope, sub, email, role, scopes };
+    }
+    return { ok: true, kind: 'omada-id', sub, email, role, scopes };
+  }
+
+  async function verifyAccessToken(authHeader) {
     if (!authHeader || typeof authHeader !== 'string') return { ok: false };
     const m = authHeader.match(/^Bearer\s+(.+)$/i);
     if (!m) return { ok: false };
@@ -437,6 +608,19 @@ export function createAuthStore(stateDir = DEFAULT_STATE_DIR) {
 
     if (verifyOwnerKey(token)) {
       return { ok: true, kind: 'owner', clientId: 'owner', scope: 'read build admin' };
+    }
+
+    if (token.startsWith('omada_pat_')) {
+      return verifyIdentityPat(token);
+    }
+
+    const jwt = tryDecodeJwt(token);
+    if (
+      jwt &&
+      typeof jwt.claims.iss === 'string' &&
+      jwt.claims.iss.replace(/\/+$/, '') === identityIssuer
+    ) {
+      return verifyIdentityJwt(jwt);
     }
 
     const { state } = loadState();
@@ -514,6 +698,7 @@ export function createAuthStore(stateDir = DEFAULT_STATE_DIR) {
     stateDir: dir,
     authPath,
     ownerKeyFile,
+    identityIssuer,
     createdOwnerKey: boot.createdOwnerKey,
     verifyOwnerKey,
     registerClient,

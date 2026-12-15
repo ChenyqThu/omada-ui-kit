@@ -253,6 +253,11 @@ function main() {
         ),
       expectedSubstring: '<SButton> does not accept `type=`',
     },
+    {
+      name: 'generic-span-aria-prohibited-attr.tsx',
+      code: `import { OmadaProvider } from '@chenyqthu/omada-ui-kit';\nexport const X = () => <OmadaProvider><span tabIndex={0} aria-label="Prohibited generic label">i</span></OmadaProvider>;\n`,
+      expectedSubstring: 'aria-prohibited-attr',
+    },
   ];
 
   fs.rmSync(TMP_MUTATION_DIR, { recursive: true, force: true });
@@ -412,7 +417,11 @@ function main() {
     'SRangePicker',
     'STabs',
     'STable',
+    'SHealthFilterBar',
+    'SAppShell',
     'SFilterTableBlock',
+    'SCloudOrgManagerBlock',
+    'SCentralSiteOverviewBlock',
     'SDrawer',
     'SDetailInspectorDrawer',
     'SModal',
@@ -473,8 +482,17 @@ function main() {
     try {
       const renderPositiveTargets = [
         path.join(ROOT_DIR, 'examples/single-file-demo.html'),
+        path.join(SKILL_DIR, 'templates/dashboard.html'),
+        path.join(SKILL_DIR, 'templates/inventory.html'),
+        path.join(SKILL_DIR, 'templates/acl-rules.html'),
         path.join(SKILL_DIR, 'templates/settings.html'),
+        path.join(SKILL_DIR, 'templates/analytics-logs.html'),
+        path.join(SKILL_DIR, 'templates/topology.html'),
         path.join(SKILL_DIR, 'templates/inventory.tsx'),
+        path.join(SKILL_DIR, 'templates/cloud-portal.html'),
+        path.join(SKILL_DIR, 'templates/cloud-portal.tsx'),
+        path.join(SKILL_DIR, 'templates/cbc-central.html'),
+        path.join(SKILL_DIR, 'templates/cbc-central.tsx'),
       ];
       const renderPass = runVerifier(renderPositiveTargets, ['--render']);
       assert(
@@ -551,7 +569,7 @@ function main() {
       );
 
       console.log('[5/5] Headless Chrome --render + axe WCAG 2.1 A/AA Runtime Gate:');
-      console.log('  - Positive HTML + TSX live renders passed: 3/3 (0 runtime errors, 0 axe violations)');
+      console.log(`  - Positive HTML + TSX live renders passed: ${renderPositiveTargets.length}/${renderPositiveTargets.length} (0 runtime errors, 0 axe violations)`);
       console.log('  - Runtime adversarial catches passed:      4/4 (render crash, axe label, <|| overlap, mis-wired Agent Bridge)\n');
     } finally {
       fs.rmSync(TMP_MUTATION_DIR, { recursive: true, force: true });

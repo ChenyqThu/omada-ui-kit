@@ -27,29 +27,26 @@ export const SInlineFormRow: React.FC<SInlineFormRowProps> = ({
 }) => {
   return (
     <div className={`omada-acl-editor-row ${className}`.trim()}>
-      {htmlFor ? (
-        <label htmlFor={htmlFor} className="omada-acl-editor-label inline-flex items-center gap-1.5">
+      <div className="omada-acl-editor-label inline-flex items-center gap-1.5">
+        {htmlFor ? (
+          <label htmlFor={htmlFor} className="cursor-pointer">
+            {label}
+          </label>
+        ) : (
           <span>{label}</span>
-          {tooltip && (
-            <Tooltip title={tooltip}>
-              <span className="omada-acl-info-icon" aria-label="Help">
-                <Info size={14} />
-              </span>
-            </Tooltip>
-          )}
-        </label>
-      ) : (
-        <span className="omada-acl-editor-label inline-flex items-center gap-1.5">
-          <span>{label}</span>
-          {tooltip && (
-            <Tooltip title={tooltip}>
-              <span className="omada-acl-info-icon" aria-label="Help">
-                <Info size={14} />
-              </span>
-            </Tooltip>
-          )}
-        </span>
-      )}
+        )}
+        {tooltip && (
+          <Tooltip title={tooltip}>
+            <button
+              type="button"
+              aria-label={typeof label === 'string' ? `${label} info` : 'More info'}
+              className="omada-acl-info-icon border-0 bg-transparent p-0"
+            >
+              <Info size={14} />
+            </button>
+          </Tooltip>
+        )}
+      </div>
       <div className="omada-acl-editor-control">{children}</div>
     </div>
   );

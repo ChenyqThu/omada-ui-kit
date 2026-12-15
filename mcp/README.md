@@ -1,4 +1,4 @@
-# Omada UI Kit Remote MCP (`@chenyqthu/omada-ui-kit@0.8.0`)
+# Omada UI Kit Remote MCP (`@chenyqthu/omada-ui-kit@0.9.0`)
 
 Full-power **Streamable HTTP MCP** server with dual-mode **OAuth 2.1 + Static Bearer API Key** authentication, self-hosted `/runtime/*` React 19 + Ant Design 6 + ECharts standalone bundle, server-side JSX/TSX pre-transpilation, Headless Chrome WCAG 2.1 AA + `<||` overlap verification, and live `window.__OMADA_AGENT__` inspection.
 

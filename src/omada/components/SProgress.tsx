@@ -97,11 +97,21 @@ export const SProgress: React.FC<SProgressProps> = ({
 
   const iconSize = isCircle ? 26 : 14;
 
+  const defaultProgressLabel =
+    typeof label === 'string' && label.trim().length > 0
+      ? label
+      : isBudget
+        ? 'Resource usage'
+        : 'Progress';
+  const resolvedAriaLabel =
+    rest['aria-label'] ?? (rest['aria-labelledby'] ? undefined : defaultProgressLabel);
+
   const resolvedFormat: ProgressProps['format'] =
     format ??
     (resolvedStatus === 'warning'
       ? () => (
           <span
+            role="img"
             aria-label="Warning"
             className="inline-flex items-center justify-center"
           >
@@ -111,6 +121,7 @@ export const SProgress: React.FC<SProgressProps> = ({
       : resolvedStatus === 'exception' && !isCircle
         ? () => (
             <span
+              role="img"
               aria-label="Error"
               className="inline-flex items-center justify-center"
             >
@@ -120,6 +131,7 @@ export const SProgress: React.FC<SProgressProps> = ({
         : resolvedStatus === 'success' && !isCircle
           ? () => (
               <span
+                role="img"
                 aria-label="Success"
                 className="inline-flex items-center justify-center"
               >
@@ -148,6 +160,8 @@ export const SProgress: React.FC<SProgressProps> = ({
         )}
         <div
           role="progressbar"
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={rest['aria-labelledby']}
           aria-busy="true"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -221,6 +235,7 @@ export const SProgress: React.FC<SProgressProps> = ({
         showInfo={isBudget ? false : showInfo}
         format={resolvedFormat}
         {...rest}
+        aria-label={resolvedAriaLabel}
       />
       {label && isCircle && (
         <div className="text-xs font-medium text-[var(--omada-text-secondary)]">

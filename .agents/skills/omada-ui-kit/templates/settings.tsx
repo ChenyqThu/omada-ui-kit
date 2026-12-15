@@ -96,7 +96,10 @@ const SettingsContent: React.FC = () => {
         </SSettingsInfoBanner>
 
         <SSettingsSection title={tab === 'dns-proxy' ? 'DNS Proxy Policy' : 'Cache Retention'}>
-          <SSettingsRow label="Service Status">
+          <SSettingsRow
+            label="Service Status"
+            tooltip="Forwards client DNS lookups over encrypted upstream resolvers."
+          >
             <SSwitch
               agentId="dns.enabled"
               aria-label="Service Status"

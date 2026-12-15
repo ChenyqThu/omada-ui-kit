@@ -50,6 +50,13 @@ const BORDERED_DEPRECATED_TAGS = new Set([
   'STimeRangePicker',
 ]);
 
+const GENERIC_HTML_TAGS = new Set(['span', 'div', 'p', 'i']);
+const PROHIBITED_ARIA_ON_GENERIC = new Set([
+  'aria-label',
+  'aria-labelledby',
+  'aria-roledescription',
+]);
+
 const EXTRA_DOM_PASSTHROUGH_PROPS = new Set([
   'accept',
   'alt',
@@ -698,7 +705,7 @@ function validateHtmlDocumentHygiene(htmlContent, errors, expectedVersion = '0.5
       );
     } else if (
       url.includes('@chenyqthu/omada-ui-kit') &&
-      !/@chenyqthu\/omada-ui-kit@\d+\.\d+\.\d+/.test(url)
+      !/@chenyqthu\/omada-ui-kit@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?/.test(url)
     ) {
       errors.push(
         `Line ${line}: Unpinned Omada UI Kit CDN URL "${url}". Lock to @chenyqthu/omada-ui-kit@${expectedVersion}.`,
@@ -920,6 +927,17 @@ function verifySingleTarget(targetArg, ctx) {
           `Line ${line}: Icon-only <${tagName}> is missing an accessible name; add \`aria-label="..."\`.`,
         );
       }
+
+      // 8. Prohibited ARIA naming attributes on generic HTML elements without a role
+      if (GENERIC_HTML_TAGS.has(tagName) && !hasSpread && !attrMap.has('role')) {
+        for (const attr of attrs) {
+          if (PROHIBITED_ARIA_ON_GENERIC.has(attr.name)) {
+            errors.push(
+              `Line ${attr.line}: \`${attr.name}\` on generic <${tagName}> without a semantic \`role\` violates WCAG 4.1.2 (axe \`aria-prohibited-attr\`). Use <button type="button"> for interactive triggers or add an explicit \`role\` (e.g., \`role="img"\`, \`role="group"\`).`,
+            );
+          }
+        }
+      }
     }
   }
 
@@ -985,7 +1003,7 @@ function verifySingleTarget(targetArg, ctx) {
 }
 
 const USAGE_TEXT =
-  'Usage: node verify-demo.mjs [--engine=ts-ast|lexical] [--render] [--strict-contrast] <path-to-demo.html|tsx> [...]';
+  'Usage: node verify-demo.mjs [--engine=ts-ast|lexical] [--render] [--strict-contrast] [--against-cdn] <path-to-demo.html|tsx> [...]';
 
 const MIME_BY_EXT = {
   '.html': 'text/html; charset=utf-8',
@@ -1042,16 +1060,18 @@ function resolveChromeExecutable() {
   return undefined;
 }
 
-function buildRenderableHtmlForTarget(targetPath, rawContent, ts) {
+function buildRenderableHtmlForTarget(targetPath, rawContent, ts, againstCdn = false) {
   const isHtml = targetPath.toLowerCase().endsWith('.html');
   if (isHtml) {
-    let rewritten = rawContent
-      // Route CDN or relative ../dist/* URLs to local ephemeral /__omada_dist__/*
-      .replace(
-        /(?:https?:)?\/\/cdn\.jsdelivr\.net\/npm\/@chenyqthu\/omada-ui-kit@[^/"']+\/dist\//g,
-        '/__omada_dist__/',
-      )
-      .replace(/(["'])\.\.\/dist\//g, '$1/__omada_dist__/');
+    let rewritten = againstCdn
+      ? rawContent
+      : rawContent
+          // Route CDN or relative ../dist/* URLs to local ephemeral /__omada_dist__/*
+          .replace(
+            /(?:https?:)?\/\/cdn\.jsdelivr\.net\/npm\/@chenyqthu\/omada-ui-kit@[^/"']+\/dist\//g,
+            '/__omada_dist__/',
+          )
+          .replace(/(["'])\.\.\/dist\//g, '$1/__omada_dist__/');
 
     if (ts) {
       // Remove external @babel/standalone script and pre-transpile <script type="text/babel"> locally
@@ -1175,9 +1195,10 @@ ${safeCjs}
 }
 
 async function runRenderAndAxeVerification(targets, options) {
-  const { ts, strictContrast } = options;
+  const { ts, strictContrast, againstCdn } = options;
   const distDir = resolveDistDir();
-  if (!distDir) {
+  const needsLocalDist = !againstCdn || targets.some((t) => !t.toLowerCase().endsWith('.html'));
+  if (needsLocalDist && !distDir) {
     console.error(
       'ERROR [--render] Missing built dist/standalone.js + dist/style.css. Run "pnpm build:lib" before running --render.',
     );
@@ -1272,7 +1293,7 @@ async function runRenderAndAxeVerification(targets, options) {
 
       let htmlPayload;
       try {
-        htmlPayload = buildRenderableHtmlForTarget(targetPath, rawContent, ts);
+        htmlPayload = buildRenderableHtmlForTarget(targetPath, rawContent, ts, againstCdn);
       } catch (err) {
         console.error(
           `ERROR [${targetArg}] (--render) ${err instanceof Error ? err.message : String(err)}`,
@@ -1498,7 +1519,7 @@ async function runRenderAndAxeVerification(targets, options) {
           allPassed = false;
         } else {
           console.log(
-            `PASS [${targetArg}] (--render @1440x900 + axe WCAG 2.1 A/AA${strictContrast ? ' + color-contrast' : ', contrast opt-in'}): 0 runtime errors, 0 broken images, 0 overlaps, 0 axe violations${domChecks.agentSummary ? `, ${domChecks.agentSummary}` : ''}.`,
+            `PASS [${targetArg}] (--render @1440x900${againstCdn ? ' [CDN]' : ''} + axe WCAG 2.1 A/AA${strictContrast ? ' + color-contrast' : ', contrast opt-in'}): 0 runtime errors, 0 broken images, 0 overlaps, 0 axe violations${domChecks.agentSummary ? `, ${domChecks.agentSummary}` : ''}.`,
           );
         }
       } finally {
@@ -1591,6 +1612,7 @@ function parseCliArgs(argv) {
   let forceLexical = false;
   let renderMode = false;
   let strictContrast = false;
+  let againstCdn = false;
   let showHelp = false;
   const positional = [];
   let afterDoubleDash = false;
@@ -1615,6 +1637,10 @@ function parseCliArgs(argv) {
     }
     if (arg === '--strict-contrast') {
       strictContrast = true;
+      continue;
+    }
+    if (arg === '--against-cdn') {
+      againstCdn = true;
       continue;
     }
     if (arg === '--engine=lexical') {
@@ -1642,11 +1668,11 @@ function parseCliArgs(argv) {
     positional.push(arg);
   }
 
-  return { forceLexical, renderMode, strictContrast, showHelp, positional };
+  return { forceLexical, renderMode, strictContrast, againstCdn, showHelp, positional };
 }
 
 async function main() {
-  const { forceLexical, renderMode, strictContrast, showHelp, positional } = parseCliArgs(
+  const { forceLexical, renderMode, strictContrast, againstCdn, showHelp, positional } = parseCliArgs(
     process.argv.slice(2),
   );
 
@@ -1724,6 +1750,7 @@ async function main() {
     const renderOk = await runRenderAndAxeVerification(staticallyPassedTargets, {
       ts: tsForRender,
       strictContrast,
+      againstCdn,
     });
     if (!renderOk) {
       hasFailure = true;

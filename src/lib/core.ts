@@ -52,21 +52,32 @@ export {
 
 // Brand & Lightweight Layout Icons
 export {
+  CentralServiceSvg,
+  GuardServiceSvg,
+  NetworkServiceSvg,
   OmadaLogo,
+  OmadaProLogo,
   SDeviceIcon,
   type OmadaDeviceType,
   type OmadaLogoProps,
+  type OmadaServiceSvgProps,
   type SDeviceIconProps,
 } from '../omada/icons/OmadaLogo';
 
 // Core Layout Shell
 export {
+  CENTRAL_GUARD_NAV_GROUPS,
+  CENTRAL_NAV_GROUPS,
+  CENTRAL_NETWORK_GLOBAL_NAV_GROUPS,
+  DEFAULT_CENTRAL_SERVICE_TABS,
+  DEFAULT_CLOUD_SYSTEM_CATEGORIES,
   SAppShell,
   type SAppShellEdition,
   type SAppShellProps,
   type SAppShellServiceItem,
   type SAppShellTopNavItem,
   type SAppShellVariant,
+  type SCloudSystemCategoryItem,
   type SNavGroup,
   type SNavItem,
   type SSiteOption,
@@ -128,6 +139,12 @@ export {
   type STabsProps,
   type STabsVariant,
 } from '../omada/components/STabs';
+export {
+  SHealthFilterBar,
+  type SHealthFilterBarProps,
+  type SHealthFilterItem,
+  type SHealthFilterTone,
+} from '../omada/components/SHealthFilterBar';
 export {
   SCustomTag,
   STag,

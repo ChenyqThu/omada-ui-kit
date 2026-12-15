@@ -672,7 +672,11 @@ function buildRecipes(pkgName, pkgVersion) {
         'SRangePicker',
         'STabs',
         'STable',
+        'SHealthFilterBar',
+        'SAppShell',
         'SFilterTableBlock',
+        'SCloudOrgManagerBlock',
+        'SCentralSiteOverviewBlock',
         'SDrawer',
         'SDetailInspectorDrawer',
         'SModal',
@@ -719,6 +723,20 @@ function buildRecipes(pkgName, pkgVersion) {
       ],
       notes:
         'Drive every intermediate frame via pure props (activeStep, focusRegion, drawerProgress 0..1, highlightedRowKey, telemetrySnapshot) and query OMADA_SCENE_MANIFEST for anchor discovery.',
+    },
+    {
+      id: 'cloud-portal-central',
+      title: 'Omada Cloud Portal & CBC Central Converged Shell',
+      summary:
+        'Use SAppShell shellVariant="cloud-portal" + SCloudOrgManagerBlock for Cloud Portal organization management, and shellVariant="central" + SCentralSiteOverviewBlock + SHealthFilterBar for converged Central/Network/Guard multi-service navigation.',
+      components: [
+        'SAppShell',
+        'SCloudOrgManagerBlock',
+        'SCentralSiteOverviewBlock',
+        'SHealthFilterBar',
+        'SVigiConvergenceStrip',
+        'SDetailInspectorDrawer',
+      ],
     },
   ];
 }
@@ -778,6 +796,24 @@ function buildTemplatesMetadata() {
       components: ['OmadaAgentProvider', 'SDonutChart', 'SProductImage', 'SDeviceStatus', 'SDescriptions', 'SRadioGroup', 'SSwitch', 'STag', 'SButton'],
       htmlFile: 'templates/topology.html',
       tsxFile: 'templates/topology.tsx',
+    },
+    {
+      id: 'cloud-portal',
+      title: 'Omada Cloud Portal Organization Manager',
+      summary: 'Cloud Portal shell (CBC/CAC/AIO selector, centered logo, Design Hub BETA) paired with SCloudOrgManagerBlock Card/Table views and SDetailInspectorDrawer.',
+      blocks: ['SCloudOrgManagerBlock', 'SDetailInspectorDrawer'],
+      components: ['OmadaAgentProvider', 'SAppShell', 'SDescriptions', 'SModal', 'SInput', 'SSelect', 'STag', 'SButton'],
+      htmlFile: 'templates/cloud-portal.html',
+      tsxFile: 'templates/cloud-portal.tsx',
+    },
+    {
+      id: 'cbc-central',
+      title: 'Omada CBC Central Converged Workspace',
+      summary: 'Omada Central shell with concave 3-service tabs (Central / Network / Guard), integrated sidebar site switcher, SCentralSiteOverviewBlock, and SHealthFilterBar.',
+      blocks: ['SCentralSiteOverviewBlock', 'SDetailInspectorDrawer'],
+      components: ['OmadaAgentProvider', 'SAppShell', 'SHealthFilterBar', 'SVigiConvergenceStrip', 'SDescriptions', 'STag'],
+      htmlFile: 'templates/cbc-central.html',
+      tsxFile: 'templates/cbc-central.tsx',
     },
   ];
 }
@@ -1177,7 +1213,7 @@ All 9 scenes stamp stable \`data-reel-scene\`, \`data-reel-step\`, and \`data-re
       `## Built-in \`agentId\` Component Coverage
 Pass \`agentId="domain.control"\` inside \`<OmadaAgentProvider>\` to register deterministic controls automatically:
 - **Inputs & Selections**: \`SSwitch\`, \`SSelect\`, \`SInput\` (optional \`secret\`), \`SPasswordInput\` (\`secret: true\` default), \`SNumberInput\`, \`SCheckbox\`, \`SCheckboxGroup\` (\`SCheckbox.Group\`), \`SRadio\`, \`SRadioGroup\` (\`SRadio.Group\`), \`SDatePicker\`, \`SRangePicker\`
-- **Navigation, Tables & Shells**: \`STabs\`, \`STable\`, \`SFilterTableBlock\`, \`SExpandableSection\`, \`SSettingsPageShell\`
+- **Navigation, Tables & Shells**: \`STabs\`, \`STable\`, \`SHealthFilterBar\`, \`SAppShell\`, \`SFilterTableBlock\`, \`SCloudOrgManagerBlock\`, \`SCentralSiteOverviewBlock\`, \`SExpandableSection\`, \`SSettingsPageShell\`
 - **Overlays & Wizards**: \`SDrawer\`, \`SDetailInspectorDrawer\`, \`SModal\`, \`SInfoDialog\`, \`SStepModal\`
 
 ## External Browser Agent & WebMCP Protocol
@@ -1215,13 +1251,15 @@ if (window.__OMADA_AGENT__) {
 
 function syncSkillVersionStrings(skillDir, pkgName, pkgVersion) {
   const escapedPkg = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pkgVerRe = new RegExp(`${escapedPkg}@\\d+\\.\\d+\\.\\d+`, 'g');
+  const semverPattern = '\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?';
+  const pkgVerRe = new RegExp(`${escapedPkg}@${semverPattern}`, 'g');
+  const backtickVerRe = new RegExp(`\\(\\\`@${semverPattern}\\\` \\+`, 'g');
   const skillMdPath = path.join(skillDir, 'SKILL.md');
   if (fs.existsSync(skillMdPath)) {
     const updatedSkill = fs
       .readFileSync(skillMdPath, 'utf8')
       .replace(pkgVerRe, `${pkgName}@${pkgVersion}`)
-      .replace(/\(`@\d+\.\d+\.\d+` \+/g, `(\`@${pkgVersion}\` +`);
+      .replace(backtickVerRe, `(\`@${pkgVersion}\` +`);
     fs.writeFileSync(skillMdPath, updatedSkill, 'utf8');
   }
   const tplDir = path.join(skillDir, 'templates');
@@ -1233,6 +1271,51 @@ function syncSkillVersionStrings(skillDir, pkgName, pkgVersion) {
         .readFileSync(tplPath, 'utf8')
         .replace(pkgVerRe, `${pkgName}@${pkgVersion}`);
       fs.writeFileSync(tplPath, updatedHtml, 'utf8');
+    }
+  }
+  const exampleHtmlPath = path.join(ROOT_DIR, 'examples/single-file-demo.html');
+  if (fs.existsSync(exampleHtmlPath)) {
+    const updatedExample = fs
+      .readFileSync(exampleHtmlPath, 'utf8')
+      .replace(pkgVerRe, `${pkgName}@${pkgVersion}`);
+    fs.writeFileSync(exampleHtmlPath, updatedExample, 'utf8');
+  }
+  const readmePath = path.join(ROOT_DIR, 'README.md');
+  if (fs.existsSync(readmePath)) {
+    const updatedReadme = fs
+      .readFileSync(readmePath, 'utf8')
+      .replace(pkgVerRe, `${pkgName}@${pkgVersion}`);
+    fs.writeFileSync(readmePath, updatedReadme, 'utf8');
+  }
+  const mcpReadmePath = path.join(ROOT_DIR, 'mcp/README.md');
+  if (fs.existsSync(mcpReadmePath)) {
+    const updatedMcpReadme = fs
+      .readFileSync(mcpReadmePath, 'utf8')
+      .replace(pkgVerRe, `${pkgName}@${pkgVersion}`);
+    fs.writeFileSync(mcpReadmePath, updatedMcpReadme, 'utf8');
+  }
+  for (const manifestRel of ['plugin.json', '.claude-plugin/plugin.json']) {
+    const manifestPath = path.join(ROOT_DIR, manifestRel);
+    if (fs.existsSync(manifestPath)) {
+      const manifestJson = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (manifestJson.version !== pkgVersion) {
+        manifestJson.version = pkgVersion;
+        fs.writeFileSync(manifestPath, `${JSON.stringify(manifestJson, null, 2)}\n`, 'utf8');
+      }
+    }
+  }
+  const agentSkillSectionPath = path.join(
+    ROOT_DIR,
+    'src/showcase/sections/AgentSkillSection.tsx',
+  );
+  if (fs.existsSync(agentSkillSectionPath)) {
+    const current = fs.readFileSync(agentSkillSectionPath, 'utf8');
+    const updated = current.replace(
+      new RegExp(`(const PKG_VERSION =[\\s\\S]*?: ')${semverPattern}(';)`, 'm'),
+      `$1${pkgVersion}$2`,
+    );
+    if (updated !== current) {
+      fs.writeFileSync(agentSkillSectionPath, updated, 'utf8');
     }
   }
 }

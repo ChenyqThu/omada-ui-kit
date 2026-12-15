@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "package": {
     "name": "@chenyqthu/omada-ui-kit",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "description": "Omada Controller v6.4 React UI component library (Ant Design 6 + Design Tokens + Figma Assets + Controlled Reel Scenes + Single-file HTML standalone bundle)",
     "entries": {
       "import": "@chenyqthu/omada-ui-kit",
@@ -20,20 +20,20 @@
       "llmsTxt": "@chenyqthu/omada-ui-kit/llms.txt"
     },
     "cdn": {
-      "jsdelivrCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
-      "jsdelivrStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
-      "pinnedCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
-      "pinnedStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
+      "jsdelivrCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css",
+      "jsdelivrStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js",
+      "pinnedCss": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css",
+      "pinnedStandalone": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js",
       "babelStandalone": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
     }
   },
   "counts": {
-    "components": 130,
-    "blocks": 10,
+    "components": 137,
+    "blocks": 12,
     "scenes": 9,
     "antdPrimitives": 27,
     "hooksAndHelpers": 47,
-    "templates": 6,
+    "templates": 8,
     "icons": 610,
     "products": 585,
     "illustrations": 180,
@@ -341,6 +341,27 @@
       "description": ""
     },
     {
+      "name": "CentralServiceSvg",
+      "category": "assets",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/icons/OmadaLogo.tsx",
+      "description": "Omada Central top-bar service glyph.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
       "name": "GENERIC_TOPOLOGY_ICON_NAMES",
       "category": "assets",
       "kind": "data",
@@ -373,6 +394,27 @@
       "description": "Returns the runtime or CDN URL for a generic topology icon symbol."
     },
     {
+      "name": "GuardServiceSvg",
+      "category": "assets",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/icons/OmadaLogo.tsx",
+      "description": "Omada Guard top-bar service glyph.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
       "name": "hasAnimatedOmadaIllustration",
       "category": "assets",
       "kind": "helper",
@@ -403,6 +445,27 @@
       "subpath": "@chenyqthu/omada-ui-kit/assets",
       "sourcePath": "src/omada/assets/SProductImage.tsx",
       "description": "Checks whether a hardware product slug exists in the bundled product library."
+    },
+    {
+      "name": "NetworkServiceSvg",
+      "category": "assets",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/icons/OmadaLogo.tsx",
+      "description": "Omada Network top-bar service glyph.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
     },
     {
       "name": "OMADA_ANIMATED_ILLUSTRATIONS",
@@ -484,6 +547,27 @@
       "sourcePath": "src/omada/icons/OmadaLogo.tsx",
       "description": "Official Omada wordmark SVG exported from Figma node `25947:13603`. Uses `currentColor` so it adapts to Top Bar (`#FFFFFF`) and light/dark surfaces.",
       "propsType": "OmadaLogoProps",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "OmadaProLogo",
+      "category": "assets",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/assets",
+      "sourcePath": "src/omada/icons/OmadaLogo.tsx",
+      "description": "Official Omada Pro wordmark SVG (`omada-pro.svg`) using `currentColor` for lightweight core/shell bundles without importing the entire OAuth/brand media catalog.",
       "props": [
         {
           "name": "className",
@@ -945,6 +1029,259 @@
           "type": "number",
           "optional": true,
           "description": "Total item count while `status === 'processing'`."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SCentralSiteOverviewBlock",
+      "category": "blocks",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/blocks",
+      "sourcePath": "src/omada/blocks/SCentralSiteOverviewBlock.tsx",
+      "description": "Omada Central / Network multi-site convergence overview block combining: - Overview header (`Total Sites` / `Total Devices`) & `44px` hardware KPI strip with abnormal warning badges - `Site List | Site Map` underline tabs - `Search Site Name` + `<SHealthFilterBar>` (`All | Good | Fair | Poor | No Data`) + `+ Add New Site` - Multi-site inventory `<STable>` and interactive SVG Site Map distribution view",
+      "propsType": "SCentralSiteOverviewBlockProps",
+      "props": [
+        {
+          "name": "activeView",
+          "type": "SCentralOverviewTab",
+          "optional": true
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional deterministic Agent Bridge control ID."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultFavoriteIds",
+          "type": "readonly string[]",
+          "optional": true,
+          "description": "Initial list of favorited site IDs in uncontrolled mode."
+        },
+        {
+          "name": "defaultHealthFilter",
+          "type": "SHealthFilterTone",
+          "optional": true
+        },
+        {
+          "name": "defaultSearchValue",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultView",
+          "type": "SCentralOverviewTab",
+          "optional": true
+        },
+        {
+          "name": "favoriteIds",
+          "type": "readonly string[]",
+          "optional": true,
+          "description": "Controlled list of favorited site IDs."
+        },
+        {
+          "name": "hardwareSummary",
+          "type": "readonly SCentralHardwareKpi[]",
+          "optional": true
+        },
+        {
+          "name": "healthFilter",
+          "type": "SHealthFilterTone",
+          "optional": true
+        },
+        {
+          "name": "mode",
+          "type": "SCentralOverviewMode",
+          "optional": true,
+          "description": "`network` renders Omada Network Overview; `central` includes converged Guard surveillance columns."
+        },
+        {
+          "name": "onAddSite",
+          "type": "() => void",
+          "optional": true
+        },
+        {
+          "name": "onCloneSite",
+          "type": "(site: SCentralSiteRow) => void",
+          "optional": true
+        },
+        {
+          "name": "onFavoriteIdsChange",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "description": "Called with the updated list of favorited site IDs."
+        },
+        {
+          "name": "onHealthFilterChange",
+          "type": "(tone: SHealthFilterTone) => void",
+          "optional": true
+        },
+        {
+          "name": "onLaunchSiteService",
+          "type": "( site: SCentralSiteRow, service: 'network' | 'guard', ) => void",
+          "optional": true
+        },
+        {
+          "name": "onSearchChange",
+          "type": "(value: string) => void",
+          "optional": true
+        },
+        {
+          "name": "onSelectSite",
+          "type": "(site: SCentralSiteRow) => void",
+          "optional": true
+        },
+        {
+          "name": "onToggleFavorite",
+          "type": "(siteId: string, nextFavorite: boolean) => void",
+          "optional": true,
+          "description": "Per-item favorite toggle callback (fires in both controlled and uncontrolled modes)."
+        },
+        {
+          "name": "onViewChange",
+          "type": "(view: SCentralOverviewTab) => void",
+          "optional": true
+        },
+        {
+          "name": "searchValue",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "sites",
+          "type": "readonly SCentralSiteRow[]",
+          "optional": false
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "optional": true
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SCloudOrgManagerBlock",
+      "category": "blocks",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/blocks",
+      "sourcePath": "src/omada/blocks/SCloudOrgManagerBlock.tsx",
+      "description": "Omada Cloud Portal (`#/orgManager`) organization & controller manager block combining search + `+ Add` + Card/Table toggle toolbar, 4-column responsive organization cards with wireframe tier/MSP badges & service quick-launch footers, and dense `40px` tabular inventory view.",
+      "propsType": "SCloudOrgManagerBlockProps",
+      "props": [
+        {
+          "name": "addLabel",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional deterministic Agent Bridge control ID."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultFavoriteIds",
+          "type": "readonly string[]",
+          "optional": true,
+          "description": "Initial list of favorited organization IDs in uncontrolled mode."
+        },
+        {
+          "name": "defaultSearchValue",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultViewMode",
+          "type": "SCloudOrgViewMode",
+          "optional": true
+        },
+        {
+          "name": "favoriteIds",
+          "type": "readonly string[]",
+          "optional": true,
+          "description": "Controlled list of favorited organization IDs."
+        },
+        {
+          "name": "onAddClick",
+          "type": "() => void",
+          "optional": true
+        },
+        {
+          "name": "onFavoriteIdsChange",
+          "type": "(ids: string[]) => void",
+          "optional": true,
+          "description": "Called with the updated list of favorited organization IDs."
+        },
+        {
+          "name": "onLaunchOrg",
+          "type": "(org: SCloudOrgItem, service?: SCloudServiceKey) => void",
+          "optional": true
+        },
+        {
+          "name": "onOrgAction",
+          "type": "( org: SCloudOrgItem, actionKey: 'settings' | 'license' | 'delete', ) => void",
+          "optional": true
+        },
+        {
+          "name": "onSearchChange",
+          "type": "(value: string) => void",
+          "optional": true
+        },
+        {
+          "name": "onToggleFavorite",
+          "type": "(orgId: string, nextFavorite: boolean) => void",
+          "optional": true,
+          "description": "Per-item favorite toggle callback (fires in both controlled and uncontrolled modes)."
+        },
+        {
+          "name": "onViewModeChange",
+          "type": "(mode: SCloudOrgViewMode) => void",
+          "optional": true
+        },
+        {
+          "name": "organizations",
+          "type": "readonly SCloudOrgItem[]",
+          "optional": false,
+          "description": "Cloud organizations / controllers displayed in Card and Table views."
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "searchValue",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled search keyword."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "viewMode",
+          "type": "SCloudOrgViewMode",
+          "optional": true,
+          "description": "Controlled view mode (`card` | `table`)."
         }
       ],
       "acceptsDomProps": false
@@ -2898,6 +3235,64 @@
           "type": "V",
           "optional": false,
           "description": "Current committed cell value (or live value in controlled batch mode)."
+        }
+      ],
+      "acceptsDomProps": false
+    },
+    {
+      "name": "SHealthFilterBar",
+      "category": "data-display",
+      "kind": "component",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/components/SHealthFilterBar.tsx",
+      "description": "Omada Central / Network `32px` segmented health filter pill bar (`All | Good | Fair | Poor | No Data`) with `24px` elevated active tab, semantic health dots, roving keyboard focus, and Agent Bridge support.",
+      "propsType": "SHealthFilterBarProps",
+      "props": [
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional deterministic Agent Bridge control ID."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "optional": true,
+          "description": "Accessible label for the radiogroup container."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "optional": true,
+          "description": "Initial active segment key in uncontrolled mode."
+        },
+        {
+          "name": "items",
+          "type": "readonly SHealthFilterItem[]",
+          "optional": false,
+          "description": "Filter segment options (e.g., All, Good, Fair, Poor, No Data)."
+        },
+        {
+          "name": "onChange",
+          "type": "(key: string) => void",
+          "optional": true,
+          "description": "Invoked when the active segment changes."
+        },
+        {
+          "name": "style",
+          "type": "React.CSSProperties",
+          "optional": true
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "optional": true,
+          "description": "Controlled active segment key."
         }
       ],
       "acceptsDomProps": false
@@ -9098,6 +9493,46 @@
       "description": "Validates a candidate file against `accept` extensions/MIME patterns and `maxSizeBytes`."
     },
     {
+      "name": "CENTRAL_GUARD_NAV_GROUPS",
+      "category": "layout",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/layout/SAppShell.tsx",
+      "description": "Default Central -> Guard surveillance sidebar navigation groups."
+    },
+    {
+      "name": "CENTRAL_NAV_GROUPS",
+      "category": "layout",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/layout/SAppShell.tsx",
+      "description": "Default Central Home sidebar navigation groups (`Dashboard`, `Devices`, `Licenses`, `Logs`, `Accounts`, `Settings`)."
+    },
+    {
+      "name": "CENTRAL_NETWORK_GLOBAL_NAV_GROUPS",
+      "category": "layout",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/layout/SAppShell.tsx",
+      "description": "Default Central -> Network Global View sidebar navigation groups."
+    },
+    {
+      "name": "DEFAULT_CENTRAL_SERVICE_TABS",
+      "category": "layout",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/layout/SAppShell.tsx",
+      "description": "Default Omada Central service tabs (`Central`, `Network`, `Guard`) with `20px` bottom-concave glyphs."
+    },
+    {
+      "name": "DEFAULT_CLOUD_SYSTEM_CATEGORIES",
+      "category": "layout",
+      "kind": "data",
+      "subpath": "@chenyqthu/omada-ui-kit/core",
+      "sourcePath": "src/omada/layout/SAppShell.tsx",
+      "description": "Default Omada Cloud Portal system categories (`CBC`, `CAC`, `AIO`) for `shellVariant=\"cloud-portal\"`."
+    },
+    {
       "name": "SAnchor",
       "category": "layout",
       "kind": "component",
@@ -9157,7 +9592,7 @@
       "kind": "component",
       "subpath": "@chenyqthu/omada-ui-kit/core",
       "sourcePath": "src/omada/layout/SAppShell.tsx",
-      "description": "Omada Controller v6.3 layout shell: - `56px` gradient Top Bar supporting `standard` / `pro` (`<SBrandAsset name=\"omada-pro\" />`) / `msp` editions and `controller` / `central` / `portal` / `account` shell variants - `216px` / `52px` collapsible left Sidebar with nested collapsible `children` submenus - Light / Dark / System theme switcher & scrollable content viewport",
+      "description": "Omada layout shell supporting: - `controller`: classic 56px Top Bar + site selector + 216px/52px collapsible Sidebar - `central`: Omada CBC (网安一体) Top Bar with Organization switcher, 48x48 concave multi-service icon tabs (`Central` / `Network` / `Guard`), centered brand mark, top sidebar collapse toggle, and optional integrated sidebar site selector - `cloud-portal`: Omada Cloud Portal (`#/orgManager`) Top Bar with System Category selector (`CBC` / `CAC` / `AIO`), centered brand mark, `Design Hub BETA`, and full-width workspace - `portal` / `account`: horizontal Portal navigation and Account management variants",
       "propsType": "SAppShellProps",
       "props": [
         {
@@ -9177,7 +9612,17 @@
           "optional": true
         },
         {
+          "name": "activeSidebarScope",
+          "type": "string",
+          "optional": true
+        },
+        {
           "name": "activeSite",
+          "type": "string",
+          "optional": true
+        },
+        {
+          "name": "activeSystemCategory",
           "type": "string",
           "optional": true
         },
@@ -9185,6 +9630,12 @@
           "name": "activeTopNavKey",
           "type": "string",
           "optional": true
+        },
+        {
+          "name": "agentId",
+          "type": "string",
+          "optional": true,
+          "description": "Optional deterministic Agent Bridge control ID."
         },
         {
           "name": "children",
@@ -9208,26 +9659,64 @@
           "optional": true
         },
         {
+          "name": "defaultServiceKey",
+          "type": "string",
+          "optional": true,
+          "description": "Initial Central service tab key in uncontrolled mode."
+        },
+        {
+          "name": "defaultSidebarScope",
+          "type": "string",
+          "optional": true,
+          "description": "Initial sidebar scope key in uncontrolled mode."
+        },
+        {
+          "name": "defaultSite",
+          "type": "string",
+          "optional": true,
+          "description": "Initial active site key in uncontrolled mode."
+        },
+        {
+          "name": "defaultSystemCategory",
+          "type": "string",
+          "optional": true,
+          "description": "Initial Cloud Portal system category key in uncontrolled mode."
+        },
+        {
+          "name": "defaultTopNavKey",
+          "type": "string",
+          "optional": true,
+          "description": "Initial portal top-bar navigation key in uncontrolled mode."
+        },
+        {
           "name": "edition",
           "type": "SAppShellEdition",
           "optional": true,
-          "description": "Top Bar branding & tier presentation (`standard`, `pro` using `<SBrandAsset name=\"omada-pro\" />`, or `msp`)."
+          "description": "Top Bar branding & tier presentation (`standard`, `pro` using `<OmadaProLogo />`, or `msp`)."
         },
         {
           "name": "embedded",
           "type": "boolean",
           "optional": true,
-          "description": "Bounded container mode (`h-[520px]`) for embedded previews and showcase demos."
+          "description": "Bounded container mode (`h-[540px]`) for embedded previews and showcase demos."
         },
         {
           "name": "navGroups",
           "type": "SNavGroup[]",
-          "optional": false
+          "optional": false,
+          "description": "Sidebar navigation sections and items (see `CENTRAL_NAV_GROUPS`, `CENTRAL_NETWORK_GLOBAL_NAV_GROUPS`, `CENTRAL_GUARD_NAV_GROUPS`)."
         },
         {
           "name": "notificationCount",
           "type": "number",
-          "optional": true
+          "optional": true,
+          "description": "Unread notification badge count displayed in Top Bar (defaults to `3`; set `0` to hide)."
+        },
+        {
+          "name": "onAddSystemClick",
+          "type": "() => void",
+          "optional": true,
+          "description": "Callback for `+ Add New System` footer action in the Cloud Portal system dropdown."
         },
         {
           "name": "onCollapsedChange",
@@ -9235,9 +9724,44 @@
           "optional": true
         },
         {
+          "name": "onDesignHubClick",
+          "type": "() => void",
+          "optional": true
+        },
+        {
+          "name": "onDownloadAppClick",
+          "type": "() => void",
+          "optional": true,
+          "description": "Optional desktop app download utility button rendered in Top Bar when provided."
+        },
+        {
+          "name": "onGlobalAddClick",
+          "type": "() => void",
+          "optional": true,
+          "description": "Optional global quick-add action button (`+`) rendered in Top Bar when provided."
+        },
+        {
+          "name": "onManageOrganizations",
+          "type": "() => void",
+          "optional": true,
+          "description": "Footer link in Central's Organization switcher dropdown."
+        },
+        {
+          "name": "onMoreClick",
+          "type": "() => void",
+          "optional": true,
+          "description": "Optional overflow more (`⋮`) action button rendered in Top Bar when provided."
+        },
+        {
           "name": "onNotificationClick",
           "type": "() => void",
           "optional": true
+        },
+        {
+          "name": "onRefresh",
+          "type": "() => void",
+          "optional": true,
+          "description": "Optional refresh utility button rendered in Top Bar when provided."
         },
         {
           "name": "onSearchClick",
@@ -9255,6 +9779,11 @@
           "optional": true
         },
         {
+          "name": "onSidebarScopeChange",
+          "type": "(scopeKey: string) => void",
+          "optional": true
+        },
+        {
           "name": "onSignOut",
           "type": "() => void",
           "optional": true
@@ -9262,6 +9791,11 @@
         {
           "name": "onSiteChange",
           "type": "(siteKey: string) => void",
+          "optional": true
+        },
+        {
+          "name": "onSystemCategoryChange",
+          "type": "(categoryKey: string) => void",
           "optional": true
         },
         {
@@ -9279,24 +9813,48 @@
           "name": "serviceTabs",
           "type": "SAppShellServiceItem[]",
           "optional": true,
-          "description": "Service switcher tabs used when `shellVariant=\"central\"`."
+          "description": "Service switcher tabs used when `shellVariant=\"central\"` (defaults to `DEFAULT_CENTRAL_SERVICE_TABS`)."
         },
         {
           "name": "shellVariant",
           "type": "SAppShellVariant",
           "optional": true,
-          "description": "Shell presentation variant (`controller`, `central`, `portal`, or `account`)."
+          "description": "Shell presentation variant (`controller`, `central`, `portal`, `cloud-portal`, or `account`)."
+        },
+        {
+          "name": "showDesignHub",
+          "type": "boolean",
+          "optional": true,
+          "description": "Shows `Design Hub BETA` entry in the Cloud Portal header (default `true` for `cloud-portal`)."
         },
         {
           "name": "showSidebar",
           "type": "boolean",
           "optional": true,
-          "description": "Whether to display the left sidebar (defaults to `true`)."
+          "description": "Whether to display the left sidebar (defaults to `false` for `cloud-portal`, `true` otherwise)."
+        },
+        {
+          "name": "sidebarCollapsePlacement",
+          "type": "'top' | 'bottom'",
+          "optional": true,
+          "description": "Places sidebar collapse toggle at `'top'` (Central default) or `'bottom'` (Controller default)."
+        },
+        {
+          "name": "sidebarScopes",
+          "type": "SSiteOption[]",
+          "optional": true,
+          "description": "Integrated Global/Site selector options rendered inside the Left Sidebar (used in Central Network mode)."
         },
         {
           "name": "sites",
           "type": "SSiteOption[]",
           "optional": true
+        },
+        {
+          "name": "systemCategories",
+          "type": "SCloudSystemCategoryItem[]",
+          "optional": true,
+          "description": "System category switcher options used when `shellVariant=\"cloud-portal\"` (defaults to `DEFAULT_CLOUD_SYSTEM_CATEGORIES`)."
         },
         {
           "name": "topBarExtra",
@@ -10667,6 +11225,46 @@
       ],
       "htmlFile": "templates/topology.html",
       "tsxFile": "templates/topology.tsx"
+    },
+    {
+      "id": "cloud-portal",
+      "title": "Omada Cloud Portal Organization Manager",
+      "summary": "Cloud Portal shell (CBC/CAC/AIO selector, centered logo, Design Hub BETA) paired with SCloudOrgManagerBlock Card/Table views and SDetailInspectorDrawer.",
+      "blocks": [
+        "SCloudOrgManagerBlock",
+        "SDetailInspectorDrawer"
+      ],
+      "components": [
+        "OmadaAgentProvider",
+        "SAppShell",
+        "SDescriptions",
+        "SModal",
+        "SInput",
+        "SSelect",
+        "STag",
+        "SButton"
+      ],
+      "htmlFile": "templates/cloud-portal.html",
+      "tsxFile": "templates/cloud-portal.tsx"
+    },
+    {
+      "id": "cbc-central",
+      "title": "Omada CBC Central Converged Workspace",
+      "summary": "Omada Central shell with concave 3-service tabs (Central / Network / Guard), integrated sidebar site switcher, SCentralSiteOverviewBlock, and SHealthFilterBar.",
+      "blocks": [
+        "SCentralSiteOverviewBlock",
+        "SDetailInspectorDrawer"
+      ],
+      "components": [
+        "OmadaAgentProvider",
+        "SAppShell",
+        "SHealthFilterBar",
+        "SVigiConvergenceStrip",
+        "SDescriptions",
+        "STag"
+      ],
+      "htmlFile": "templates/cbc-central.html",
+      "tsxFile": "templates/cbc-central.tsx"
     }
   ],
   "tokens": {
@@ -10704,6 +11302,11 @@
         "brandBgSubtlest": "rgba(0, 168, 112, 0.08)",
         "topBarBg": "linear-gradient(90deg, #038069 0%, #026E64 100%)",
         "topBarText": "#FFFFFF",
+        "topBarTabHover": "rgba(255, 255, 255, 0.16)",
+        "topBarPillBg": "rgba(0, 0, 0, 0.16)",
+        "topBarPillBgHover": "rgba(0, 0, 0, 0.24)",
+        "topBarTabInactive": "rgba(255, 255, 255, 0.72)",
+        "badgeDarkText": "#1F1F1F",
         "link": "#0069CB",
         "linkHover": "#0D89FD",
         "success": "#00A870",
@@ -10711,6 +11314,7 @@
         "error": "#EE385C",
         "errorHover": "#FF5B7B",
         "errorBg": "rgba(238, 56, 92, 0.12)",
+        "errorText": "#C41D3D",
         "warning": "#FF8C27",
         "warningBg": "rgba(255, 140, 39, 0.12)",
         "warningMinor": "#FFCB00",
@@ -10768,6 +11372,11 @@
         "brandBgSubtlest": "rgba(0, 168, 112, 0.12)",
         "topBarBg": "#2C2C2C",
         "topBarText": "#FFFFFF",
+        "topBarTabHover": "rgba(255, 255, 255, 0.16)",
+        "topBarPillBg": "rgba(255, 255, 255, 0.10)",
+        "topBarPillBgHover": "rgba(255, 255, 255, 0.18)",
+        "topBarTabInactive": "rgba(255, 255, 255, 0.72)",
+        "badgeDarkText": "#1F1F1F",
         "link": "#33A0E9",
         "linkHover": "#297BCC",
         "success": "#00A870",
@@ -10775,6 +11384,7 @@
         "error": "#FF4D62",
         "errorHover": "#FF5B7B",
         "errorBg": "rgba(238, 56, 92, 0.20)",
+        "errorText": "#FF8596",
         "warning": "#F19151",
         "warningBg": "rgba(241, 145, 81, 0.20)",
         "warningMinor": "#CCA200",
@@ -27449,13 +28059,13 @@
         "SIcon"
       ],
       "cdnUrls": {
-        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
-        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
+        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css",
+        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js",
         "babel": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
       },
       "pinnedUrls": {
-        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css",
-        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js",
+        "css": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css",
+        "js": "https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js",
         "babel": "https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"
       }
     },
@@ -27577,7 +28187,11 @@
         "SRangePicker",
         "STabs",
         "STable",
+        "SHealthFilterBar",
+        "SAppShell",
         "SFilterTableBlock",
+        "SCloudOrgManagerBlock",
+        "SCentralSiteOverviewBlock",
         "SDrawer",
         "SDetailInspectorDrawer",
         "SModal",
@@ -27621,6 +28235,19 @@
         "VigiOpenApiEcosystemScene"
       ],
       "notes": "Drive every intermediate frame via pure props (activeStep, focusRegion, drawerProgress 0..1, highlightedRowKey, telemetrySnapshot) and query OMADA_SCENE_MANIFEST for anchor discovery."
+    },
+    {
+      "id": "cloud-portal-central",
+      "title": "Omada Cloud Portal & CBC Central Converged Shell",
+      "summary": "Use SAppShell shellVariant=\"cloud-portal\" + SCloudOrgManagerBlock for Cloud Portal organization management, and shellVariant=\"central\" + SCentralSiteOverviewBlock + SHealthFilterBar for converged Central/Network/Guard multi-service navigation.",
+      "components": [
+        "SAppShell",
+        "SCloudOrgManagerBlock",
+        "SCentralSiteOverviewBlock",
+        "SHealthFilterBar",
+        "SVigiConvergenceStrip",
+        "SDetailInspectorDrawer"
+      ]
     }
   ]
 }

@@ -1,8 +1,13 @@
 export {
+  CentralServiceSvg,
+  GuardServiceSvg,
+  NetworkServiceSvg,
   OmadaLogo,
+  OmadaProLogo,
   SDeviceIcon,
   type OmadaDeviceType,
   type OmadaLogoProps,
+  type OmadaServiceSvgProps,
   type SDeviceIconProps,
 } from '../omada/icons/OmadaLogo';
 export { SIcon, hasOmadaIcon, type SIconProps } from '../omada/assets/SIcon';

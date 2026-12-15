@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-import { DEFAULT_STATE_DIR, createAuthStore } from './oauth.mjs';
+import { DEFAULT_STATE_DIR, REQUIRED_MCP_SCOPE, createAuthStore } from './oauth.mjs';
 import { ROOT, TOOLS, callTool, findChromeExecutable, pruneOldArtifacts } from './tools.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -121,8 +121,12 @@ export function createMcpServer({
   bind = process.env.OMADA_UIKIT_BIND || '127.0.0.1',
   publicUrl = (process.env.OMADA_UIKIT_PUBLIC_URL || '').replace(/\/+$/, ''),
   stateDir = DEFAULT_STATE_DIR,
+  identityIssuer,
+  fetcher,
+  logger,
 } = {}) {
-  const auth = createAuthStore(stateDir);
+  const auth = createAuthStore(stateDir, { identityIssuer, fetcher });
+  const log = logger || ((line) => console.log(line));
   const artifactsDir = path.join(auth.stateDir, 'artifacts');
   fs.mkdirSync(artifactsDir, { recursive: true });
   const startedAt = Date.now();
@@ -135,7 +139,7 @@ export function createMcpServer({
   const sweepTimer = setInterval(() => pruneOldArtifacts(artifactsDir), 6 * 3600 * 1000);
   sweepTimer.unref();
 
-  async function handleRpcMessage(msg) {
+  async function handleRpcMessage(msg, authRes = null) {
     if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
       return jsonRpcError(msg?.id ?? null, -32600, 'Invalid JSON-RPC 2.0 request');
     }
@@ -145,6 +149,14 @@ export function createMcpServer({
 
     if (!hasId || method.startsWith('notifications/')) {
       return null;
+    }
+
+    const actor = authRes?.email || authRes?.clientId || authRes?.kind || 'unknown';
+    if (method === 'tools/call') {
+      const toolName = String(params.name || '');
+      log(`[omada-ui-kit-mcp] tools/call tool=${toolName} kind=${authRes?.kind || 'unknown'} actor: ${actor}`);
+    } else {
+      log(`[omada-ui-kit-mcp] rpc method=${method} kind=${authRes?.kind || 'unknown'} actor: ${actor}`);
     }
 
     if (method === 'initialize') {
@@ -283,9 +295,9 @@ export function createMcpServer({
       ) {
         sendJson(res, 200, {
           resource: `${pub}/mcp`,
-          authorization_servers: [pub],
+          authorization_servers: [...new Set([auth.identityIssuer, pub].filter(Boolean))],
           bearer_methods_supported: ['header'],
-          scopes_supported: ['read', 'build'],
+          scopes_supported: ['openid', 'profile', 'email', REQUIRED_MCP_SCOPE, 'read', 'build'],
         });
         return;
       }
@@ -498,7 +510,7 @@ export function createMcpServer({
 
       // 8. Admin remote git-pull + rebuild (Owner Key only)
       if (pathname === '/admin/update' && method === 'POST') {
-        const authRes = auth.verifyAccessToken(req.headers.authorization);
+        const authRes = await auth.verifyAccessToken(req.headers.authorization);
         if (!authRes.ok || authRes.kind !== 'owner') {
           sendJson(res, 403, { error: 'Owner API Key required' });
           return;
@@ -512,8 +524,23 @@ export function createMcpServer({
 
       // 9. MCP Streamable HTTP Endpoint (/mcp)
       if (pathname === '/mcp') {
-        const authRes = auth.verifyAccessToken(req.headers.authorization);
+        const authRes = await auth.verifyAccessToken(req.headers.authorization);
         if (!authRes.ok) {
+          if (authRes.error === 'insufficient_scope') {
+            const reqScope = authRes.requiredScope || REQUIRED_MCP_SCOPE;
+            sendJson(
+              res,
+              403,
+              {
+                error: 'insufficient_scope',
+                error_description: `Token lacks required scope: ${reqScope}`,
+              },
+              {
+                'WWW-Authenticate': `Bearer realm="omada-ui-kit", error="insufficient_scope", scope="${reqScope}", resource_metadata="${pub}/.well-known/oauth-protected-resource"`,
+              },
+            );
+            return;
+          }
           sendJson(
             res,
             401,
@@ -575,7 +602,7 @@ export function createMcpServer({
           if (Array.isArray(parsed)) {
             const replies = [];
             for (const item of parsed) {
-              const r = await handleRpcMessage(item);
+              const r = await handleRpcMessage(item, authRes);
               if (r !== null) replies.push(r);
             }
             if (replies.length === 0) {
@@ -587,7 +614,7 @@ export function createMcpServer({
             return;
           }
 
-          const reply = await handleRpcMessage(parsed);
+          const reply = await handleRpcMessage(parsed, authRes);
           if (reply === null) {
             res.writeHead(202, extraHeaders);
             res.end();

@@ -65,18 +65,20 @@ All official Figma & Omada Controller v6.4 icons, illustrations, client badges, 
 | `SClientIcon` / `OMADA_CLIENTS` | `275` slugs (`319` Light/Dark files) | Client OS, device & vendor badges (`apple`, `android-phone`, `macbook`, etc.) | `name`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SProductImage` / `OMADA_PRODUCTS` | `585` slugs (`1,112` Light/Dark files) | Hardware gateway, switch, Wi-Fi 7 EAP, GPON OLT/ONU, VIGI NVR & IPC product thumbnails with Controller 6.4 SKU resolution & online CDN fallback | `name`, `model`, `roleHint`, `onlineFallback`, `size`, `theme`, `alt`, `loading`, `fallback` |
 | `SBrandAsset` / `OMADA_BRAND_ASSETS` | `47` slugs (`81` Light/Dark files) | Official Omada / Pro logos & OAuth brand pills | `name`, `width`, `height`, `theme`, `alt`, `loading`, `fallback` |
-| `OmadaLogo` / `SDeviceIcon` | `2` core components | Top Bar wordmark SVG + semantic device icon badge fallback | `height`, `className` / `type`, `size` |
+| `OmadaLogo` / `OmadaProLogo` / `CentralServiceSvg` / `NetworkServiceSvg` / `GuardServiceSvg` / `SDeviceIcon` | `6` core SVG components | Top Bar wordmarks, Central service glyphs & semantic device icon badge | `height`, `size`, `className` / `type`, `size` |
 
 Lookup guards & helpers: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `hasAnimatedOmadaIllustration(name)`, `hasOmadaProductImage(name)`, animated slug list `OMADA_ANIMATED_ILLUSTRATIONS`, category filter constant `OMADA_ICON_CATEGORIES`, `OMADA_GENERIC_TOPOLOGY_ICONS` (`GENERIC_TOPOLOGY_ICON_NAMES`, `18` vendor-neutral `currentColor` SVGs), `resolveOmadaProductSlug(modelOrSku, roleHint?)`, `resolveOmadaOnlineModelUrl(modelOrSku, theme?, cdnBase?)`, and `OMADA_ASSET_CDN_BASE` (`'https://assets.omada.ink'`).
 
 ---
 
-## 3. Component Reference (`130` Components + `10` Blocks + `9` Scenes + `11` Hooks)
+## 3. Component Reference (`137` Components total — including `12` Blocks & `9` Scenes — plus `11` Hooks)
 
 ### Reusable Page Blocks (`@chenyqthu/omada-ui-kit/blocks`)
 | Component / Constant | Purpose | Key Props / API |
 |---|---|---|
 | `SEmulatorShell` / `EMULATOR_NAV_GROUPS` / `EMULATOR_GLOBAL_NAV_GROUPS` | Omada Controller v6.4 shell (`56px` Top Bar with native Light/Dark/System switcher, `216px`/`52px` Sidebar, grouped mega-popovers, `scope="site" \| "global"`, `<||` quick-drawer handle) | `activeKey`, `onSelect`, `scope`, `extraNavItems`, `activeSite`, `onSiteChange`, `onRefresh`, `onOpenShowcase`, `onToggleQuickDrawer`, `showQuickDrawerHandle`, `collapsed`, `onCollapsedChange` |
+| `SCloudOrgManagerBlock` | Omada Cloud Portal (`#/orgManager`) organization & controller manager with search, Card/Table view toggle, tier/MSP tags, alert pills & service quick-launch footers | `agentId`, `organizations`, `viewMode`, `defaultViewMode`, `onViewModeChange`, `searchValue`, `onSearchChange`, `onAddClick`, `onLaunchOrg`, `favoriteIds`, `defaultFavoriteIds`, `onFavoriteIdsChange`, `onToggleFavorite`, `onOrgAction` |
+| `SCentralSiteOverviewBlock` | Omada Central / Network multi-site overview combining hardware KPI strip, `Site List`/`Site Map` tabs, `SHealthFilterBar`, and converged Network + Guard row actions | `agentId`, `mode`, `title`, `sites`, `hardwareSummary`, `activeView`, `onViewChange`, `healthFilter`, `onHealthFilterChange`, `searchValue`, `onSearchChange`, `onAddSite`, `onSelectSite`, `onCloneSite`, `onLaunchSiteService`, `favoriteIds`, `defaultFavoriteIds`, `onFavoriteIdsChange`, `onToggleFavorite` |
 | `SFilterTableBlock` | Controller list + underline tabs + search/filter toolbar + `<||` clearance + batch action strip + `<STable>` | `title`, `subtitle`, `tabs`, `activeTab`, `onTabChange`, `searchPlaceholder`, `searchValue`, `onSearchChange`, `filters`, `primaryAction`, `extraActions`, `selectedCount`, `batchActions`, `onClearSelection`, `tableProps`, `clearQuickDrawer`, `agentId` |
 | `SInlineRuleEditorLayout` / `SInlineFormRow` | Full-pane Back + Title inline rule/profile editor with `210px` aligned rows & sticky Submit/Cancel footer | `title`, `onBack`, `onSubmit`, `onCancel`, `primaryText`, `cancelText`, `submitting`, `onHelpClick`, `footerExtra` / `label`, `tooltip`, `htmlFor` |
 | `SDetailInspectorDrawer` | 2-stage expandable inspector drawer (`420px` quick view ↔ `1040px` full detail view) with status badge & tabs (`content` / `children`) | `open`, `onClose`, `title`, `subtitle`, `icon`, `status`, `statusLabel`, `expandable`, `defaultWidth`, `expandedWidth`, `tabs`, `activeTab`, `onTabChange`, `headerExtra`, `footer`, `agentId` |
@@ -89,7 +91,7 @@ Lookup guards & helpers: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `ha
 ### Layout & Navigation (`@chenyqthu/omada-ui-kit/core`)
 | Component | Purpose | Key Props / API |
 |---|---|---|
-| `SAppShell` | `56px` Top Bar + `216px`/`52px` collapsible Sidebar with nested Level-2 submenus | `navGroups`, `activeKey`, `onSelect`, `edition`, `shellVariant`, `sites`, `activeSite`, `topNavItems`, `serviceTabs` |
+| `SAppShell` | `56px` Top Bar (`controller`, `central` 网安一体 concave tabs, `cloud-portal`, `portal`, `account`) + `216px`/`52px` collapsible Sidebar with nested submenus & integrated site scope | `navGroups`, `activeKey`, `onSelect`, `edition`, `shellVariant`, `sites`, `activeSite`, `topNavItems`, `serviceTabs`, `activeServiceKey`, `onServiceChange`, `systemCategories`, `activeSystemCategory`, `sidebarScopes`, `agentId` |
 | `SPageHeader` | Standard page header with optional Back, Tabs & Actions | `title`, `description`, `subtitle`, `onBack`, `tabs`, `extra` |
 | `SDropdown` | Action, searchable, grouped, checkable & multi-level dropdown menu | `items`, `widthPreset`, `searchable`, `selectable`, `selectedKeys`, `header`, `footer` |
 | `SPagination` | Omada pagination bar (`default`, `simple`, `minimal`) | `variant`, `total`, `current`, `pageSize`, `showSummary`, `summaryRender`, `onChange` |
@@ -137,6 +139,7 @@ Lookup guards & helpers: `hasOmadaIcon(name)`, `hasOmadaIllustration(name)`, `ha
 |---|---|---|
 | `SCard` / `SKpiCard` | Hairline `8px` card + tabular KPI card with optional click filter | `title`, `subtitle`, `extra`, `padding` / `value`, `meta`, `accentColor`, `active` |
 | `STabs` | 4-variant Omada Tabs (`line`, `capsule`, `page`, `filter`) with `useRovingFocus` & `tabpanel` ARIA | `variant`, `size`, `bordered`, `block`, `pill`, `items`, `activeKey`, `onChange`, `agentId` |
+| `SHealthFilterBar` | Omada Central / Network `32px` segmented health filter pill bar (`All \| Good \| Fair \| Poor \| No Data`) with status dots & roving focus | `agentId`, `items`, `value`, `defaultValue`, `onChange`, `ariaLabel` |
 | `STag` / `SCustomTag` | Semantic status pill (`20px`) & closable multi-select chip (`24px`) | `color`, `variant`, `closable` |
 | `STable` | Data table with toolbar, `filters`, `columnSettings`, `densityToggle`, expandable rows & selection | `toolbar`, `columnSettings`, `densityToggle`, `expandable`, `rowSelection`, `columns`, `dataSource`, `agentId`, `agentLabel` |
 | `SEditableCell` | Inline `28px` table cell editor (`text`, `number`, `select`) | `value`, `type`, `options`, `onSave`, `placeholder`, `disabled` |

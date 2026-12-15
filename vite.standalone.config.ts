@@ -36,7 +36,7 @@ function externalizeStandaloneAssets(): Plugin {
     name: 'omada-standalone-external-assets',
     enforce: 'pre',
     load(id) {
-      if (/[?&]raw\b/.test(id)) return null;
+      const isRaw = /[?&]raw\b/.test(id);
       const cleanId = id.split('?')[0].replace(/\\/g, '/');
       if (!cleanId.startsWith(`${assetsRoot}/`)) {
         return null;
@@ -62,6 +62,10 @@ function externalizeStandaloneAssets(): Plugin {
         /^(light|dark)\/(no-data|upgrade)\.svg$/i.test(relPath)
       ) {
         return null;
+      }
+
+      if (isRaw) {
+        return `export default ${JSON.stringify(`__OMADA_EXT_SVG__:assets/${group}/${relPath}`)};`;
       }
 
       return `export default ${JSON.stringify(`assets/${group}/${relPath}`)};`;

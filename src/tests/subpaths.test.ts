@@ -17,7 +17,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 function collectStaticImportClosure(entryFile: string): string[] {
   const visited = new Set<string>();
   const queue = [path.resolve(entryFile)];
-  const importRe = /(?:import\s+[^'"]*?from\s+|import\s+)['"]([^'"]+)['"]/g;
+  const importRe = /(?:(?:import|export)\s+[^'"]*?from\s+|import\s+)['"]([^'"]+)['"]/g;
 
   while (queue.length > 0) {
     const file = queue.shift()!;
@@ -45,6 +45,7 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(coreEntry.SPageHeader).toBeDefined();
     expect(coreEntry.SButton).toBeDefined();
     expect(coreEntry.STable).toBeDefined();
+    expect(coreEntry.SHealthFilterBar).toBeDefined();
     expect(coreEntry.SEmpty).toBeDefined();
     expect('SChart' in coreEntry).toBe(false);
     expect('SIllustration' in coreEntry).toBe(false);
@@ -53,6 +54,8 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(blocksEntry.SEmulatorShell).toBeDefined();
     expect(blocksEntry.EMULATOR_NAV_GROUPS).toBeDefined();
     expect(blocksEntry.EMULATOR_GLOBAL_NAV_GROUPS).toBeDefined();
+    expect(blocksEntry.SCloudOrgManagerBlock).toBeDefined();
+    expect(blocksEntry.SCentralSiteOverviewBlock).toBeDefined();
     expect(blocksEntry.SFilterTableBlock).toBeDefined();
     expect(blocksEntry.SInlineRuleEditorLayout).toBeDefined();
     expect(blocksEntry.SInlineFormRow).toBeDefined();
@@ -110,6 +113,11 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
     expect(scenesEntry.VigiOpenApiEcosystemScene).toBeDefined();
 
     expect(assetsEntry.SIcon).toBeDefined();
+    expect(assetsEntry.OmadaLogo).toBeDefined();
+    expect(assetsEntry.OmadaProLogo).toBeDefined();
+    expect(assetsEntry.CentralServiceSvg).toBeDefined();
+    expect(assetsEntry.NetworkServiceSvg).toBeDefined();
+    expect(assetsEntry.GuardServiceSvg).toBeDefined();
     expect(assetsEntry.SProductImage).toBeDefined();
     expect(assetsEntry.hasOmadaProductImage).toBeDefined();
     expect(assetsEntry.SIllustration).toBeDefined();
@@ -158,19 +166,28 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
 
   it('keeps heavy ECharts and full asset catalogs decoupled from dist subpaths when dist/ exists', () => {
     const coreDist = path.join(DIST_DIR, 'core.js');
-    if (!fs.existsSync(coreDist)) return;
+    if (!fs.existsSync(coreDist)) {
+      if (process.env.CI) {
+        throw new Error(`Missing built core entry in CI: ${coreDist}`);
+      }
+      return;
+    }
 
     const coreClosure = collectStaticImportClosure(coreDist);
     expect(coreClosure.some((id) => id.includes('echarts'))).toBe(false);
     expect(coreClosure.some((id) => id.includes('asset-illustrations'))).toBe(false);
     expect(coreClosure.some((id) => id.includes('asset-products'))).toBe(false);
     expect(coreClosure.some((id) => id.includes('asset-clients'))).toBe(false);
+    expect(coreClosure.some((id) => id.includes('asset-brand'))).toBe(false);
+    expect(coreClosure.some((id) => id.includes('asset-manifests'))).toBe(false);
 
     const blocksClosure = collectStaticImportClosure(path.join(DIST_DIR, 'blocks.js'));
     expect(blocksClosure.some((id) => id.includes('echarts'))).toBe(false);
     expect(blocksClosure.some((id) => id.includes('asset-illustrations'))).toBe(false);
     expect(blocksClosure.some((id) => id.includes('asset-products'))).toBe(false);
     expect(blocksClosure.some((id) => id.includes('asset-clients'))).toBe(false);
+    expect(blocksClosure.some((id) => id.includes('asset-brand'))).toBe(false);
+    expect(blocksClosure.some((id) => id.includes('asset-manifests'))).toBe(false);
 
     const chartsClosure = collectStaticImportClosure(path.join(DIST_DIR, 'charts.js'));
     expect(chartsClosure.some((id) => id.includes('echarts'))).toBe(true);
@@ -200,6 +217,8 @@ describe('ESM Subpath Entrypoints & Tree-Shaking', () => {
 
     const standaloneDistPath = path.join(DIST_DIR, 'standalone.js');
     if (fs.existsSync(standaloneDistPath)) {
+      const standaloneSize = fs.statSync(standaloneDistPath).size;
+      expect(standaloneSize).toBeLessThanOrEqual(4.5 * 1024 * 1024);
       const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as {
         version: string;
       };

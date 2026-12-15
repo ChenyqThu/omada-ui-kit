@@ -27,6 +27,16 @@
     border-color: var(--omada-brand);
   }
 
+  /* Keep AntD table measurement row layout intact while hiding interactive descendants from focus/a11y */
+  .ant-table-measure-row button,
+  .ant-table-measure-row input,
+  .ant-table-measure-row select,
+  .ant-table-measure-row textarea,
+  .ant-table-measure-row a,
+  .ant-table-measure-row [tabindex] {
+    visibility: hidden;
+  }
+
   /* SDescriptions */
   .omada-descriptions.ant-descriptions-bordered .ant-descriptions-view {
     border-color: var(--omada-border-divider);

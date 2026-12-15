@@ -19,6 +19,61 @@ Omada Controller v6.4 Batch Provisioning / Execution Result Notification card (`
 | `style` | `React.CSSProperties` | No |  |
 | `totalCount` | `number` | No | Total item count while `status === 'processing'`. |
 
+### `SCentralSiteOverviewBlock` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
+Omada Central / Network multi-site convergence overview block combining: - Overview header (`Total Sites` / `Total Devices`) & `44px` hardware KPI strip with abnormal warning badges - `Site List | Site Map` underline tabs - `Search Site Name` + `<SHealthFilterBar>` (`All | Good | Fair | Poor | No Data`) + `+ Add New Site` - Multi-site inventory `<STable>` and interactive SVG Site Map distribution view
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `activeView` | `SCentralOverviewTab` | No |  |
+| `agentId` | `string` | No | Optional deterministic Agent Bridge control ID. |
+| `className` | `string` | No |  |
+| `defaultFavoriteIds` | `readonly string[]` | No | Initial list of favorited site IDs in uncontrolled mode. |
+| `defaultHealthFilter` | `SHealthFilterTone` | No |  |
+| `defaultSearchValue` | `string` | No |  |
+| `defaultView` | `SCentralOverviewTab` | No |  |
+| `favoriteIds` | `readonly string[]` | No | Controlled list of favorited site IDs. |
+| `hardwareSummary` | `readonly SCentralHardwareKpi[]` | No |  |
+| `healthFilter` | `SHealthFilterTone` | No |  |
+| `mode` | `SCentralOverviewMode` | No | `network` renders Omada Network Overview; `central` includes converged Guard surveillance columns. |
+| `onAddSite` | `() => void` | No |  |
+| `onCloneSite` | `(site: SCentralSiteRow) => void` | No |  |
+| `onFavoriteIdsChange` | `(ids: string[]) => void` | No | Called with the updated list of favorited site IDs. |
+| `onHealthFilterChange` | `(tone: SHealthFilterTone) => void` | No |  |
+| `onLaunchSiteService` | `( site: SCentralSiteRow, service: 'network' \| 'guard', ) => void` | No |  |
+| `onSearchChange` | `(value: string) => void` | No |  |
+| `onSelectSite` | `(site: SCentralSiteRow) => void` | No |  |
+| `onToggleFavorite` | `(siteId: string, nextFavorite: boolean) => void` | No | Per-item favorite toggle callback (fires in both controlled and uncontrolled modes). |
+| `onViewChange` | `(view: SCentralOverviewTab) => void` | No |  |
+| `searchValue` | `string` | No |  |
+| `sites` | `readonly SCentralSiteRow[]` | Yes |  |
+| `style` | `React.CSSProperties` | No |  |
+| `title` | `string` | No |  |
+
+### `SCloudOrgManagerBlock` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
+Omada Cloud Portal (`#/orgManager`) organization & controller manager block combining search + `+ Add` + Card/Table toggle toolbar, 4-column responsive organization cards with wireframe tier/MSP badges & service quick-launch footers, and dense `40px` tabular inventory view.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `addLabel` | `string` | No |  |
+| `agentId` | `string` | No | Optional deterministic Agent Bridge control ID. |
+| `className` | `string` | No |  |
+| `defaultFavoriteIds` | `readonly string[]` | No | Initial list of favorited organization IDs in uncontrolled mode. |
+| `defaultSearchValue` | `string` | No |  |
+| `defaultViewMode` | `SCloudOrgViewMode` | No |  |
+| `favoriteIds` | `readonly string[]` | No | Controlled list of favorited organization IDs. |
+| `onAddClick` | `() => void` | No |  |
+| `onFavoriteIdsChange` | `(ids: string[]) => void` | No | Called with the updated list of favorited organization IDs. |
+| `onLaunchOrg` | `(org: SCloudOrgItem, service?: SCloudServiceKey) => void` | No |  |
+| `onOrgAction` | `( org: SCloudOrgItem, actionKey: 'settings' \| 'license' \| 'delete', ) => void` | No |  |
+| `onSearchChange` | `(value: string) => void` | No |  |
+| `onToggleFavorite` | `(orgId: string, nextFavorite: boolean) => void` | No | Per-item favorite toggle callback (fires in both controlled and uncontrolled modes). |
+| `onViewModeChange` | `(mode: SCloudOrgViewMode) => void` | No |  |
+| `organizations` | `readonly SCloudOrgItem[]` | Yes | Cloud organizations / controllers displayed in Card and Table views. |
+| `searchPlaceholder` | `string` | No |  |
+| `searchValue` | `string` | No | Controlled search keyword. |
+| `style` | `React.CSSProperties` | No |  |
+| `viewMode` | `SCloudOrgViewMode` | No | Controlled view mode (`card` \| `table`). |
+
 ### `SDetailInspectorDrawer` (`component` · `@chenyqthu/omada-ui-kit/blocks`)
 Omada Controller 2-stage slide-out inspector drawer (`420px` <-> `1040px`) combining device/client title header, status dot, expand toggle, and underline tabs.
 

@@ -216,4 +216,32 @@ describe('Catalog, Progressive Docs, Skill Bundle & COMPONENTS.md Zero-Drift Gat
       }
     }
   });
+
+  it('tracks all template pairs on disk and includes newly added Cloud/Central props in catalog.json', () => {
+    const templateDir = path.join(SKILL_DIR, 'templates');
+    const templateFiles = fs
+      .readdirSync(templateDir)
+      .filter((f) => f.endsWith('.html') || f.endsWith('.tsx'));
+    const basenames = new Set(templateFiles.map((f) => f.replace(/\.(?:html|tsx)$/, '')));
+    for (const base of basenames) {
+      expect(fs.existsSync(path.join(templateDir, `${base}.html`))).toBe(true);
+      expect(fs.existsSync(path.join(templateDir, `${base}.tsx`))).toBe(true);
+    }
+    expect(catalog.counts.templates).toBeGreaterThanOrEqual(basenames.size);
+
+    const compMap = new Map(catalog.components.map((c) => [c.name, c]));
+    const shellProps = new Set((compMap.get('SAppShell')?.props ?? []).map((p) => p.name));
+    expect(shellProps.has('defaultServiceKey')).toBe(true);
+    expect(shellProps.has('sidebarScopes')).toBe(true);
+
+    const orgProps = new Set((compMap.get('SCloudOrgManagerBlock')?.props ?? []).map((p) => p.name));
+    expect(orgProps.has('favoriteIds')).toBe(true);
+    expect(orgProps.has('onFavoriteIdsChange')).toBe(true);
+
+    const siteProps = new Set(
+      (compMap.get('SCentralSiteOverviewBlock')?.props ?? []).map((p) => p.name),
+    );
+    expect(siteProps.has('onCloneSite')).toBe(true);
+    expect(siteProps.has('favoriteIds')).toBe(true);
+  });
 });

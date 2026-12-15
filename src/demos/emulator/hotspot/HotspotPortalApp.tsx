@@ -830,6 +830,10 @@ export const HotspotPortalApp: React.FC<HotspotPortalAppProps> = ({
         return (
           <div className="flex items-center gap-3">
             <div
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
               className="omada-hotspot-progress-track"
               aria-label={`${record.usedAmount} of ${record.totalAmount} used`}
             >

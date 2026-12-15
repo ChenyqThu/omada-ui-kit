@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Rate, type RateProps } from 'antd';
+import { Rate, Tooltip, type RateProps } from 'antd';
 import { SIcon } from '../assets/SIcon';
 
 export type SRateSize = 'sm' | 'md' | 'lg';
@@ -50,6 +50,8 @@ export const SRate: React.FC<SRateProps> = ({
   captions,
   captionRenderer,
   character,
+  tooltips,
+  characterRender,
   className = '',
   style,
   ...rest
@@ -84,6 +86,36 @@ export const SRate: React.FC<SRateProps> = ({
     return defaultCaption(activeDisplayValue);
   })();
 
+  const resolvedCharacterRender: RateProps['characterRender'] =
+    characterRender ??
+    ((node, { index = 0 }) => {
+      const tip = tooltips?.[index];
+      const fallbackLabel =
+        typeof tip === 'string' && tip.trim().length > 0
+          ? tip
+          : `${index + 1} ${index === 0 ? 'star' : 'stars'}`;
+
+      let labeledNode = node;
+      if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+        const inner = node.props.children;
+        if (React.isValidElement<Record<string, unknown>>(inner) && !inner.props['aria-label']) {
+          labeledNode = React.cloneElement(
+            node,
+            undefined,
+            React.cloneElement(inner, { 'aria-label': fallbackLabel }),
+          );
+        }
+      }
+
+      if (tip === undefined) {
+        return labeledNode;
+      }
+      if (typeof tip === 'object' && tip !== null && !React.isValidElement(tip)) {
+        return <Tooltip {...tip}>{labeledNode}</Tooltip>;
+      }
+      return <Tooltip title={tip}>{labeledNode}</Tooltip>;
+    });
+
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`.trim()}>
       <Rate
@@ -94,6 +126,7 @@ export const SRate: React.FC<SRateProps> = ({
         onChange={handleChange}
         onHoverChange={handleHoverChange}
         character={character ?? <SIcon name="rate-off" size={pxSize} aria-hidden />}
+        characterRender={resolvedCharacterRender}
         className="omada-rate"
         style={{ fontSize: pxSize, ...style }}
         {...rest}

@@ -6,6 +6,10 @@ import {
   hasAnimatedOmadaIllustration,
   type OmadaAnimatedIllustrationName,
 } from './animatedIllustrations';
+import {
+  EXTERNAL_RAW_SVG_PREFIX,
+  ILLUSTRATION_RAW_SVG_MAP,
+} from './animated/svgMotionEngine';
 import { OMADA_ILLUSTRATIONS, type OmadaIllustrationName } from './assetsManifest';
 import { ThemedAssetImage, resolveThemedAssetEntry } from './ThemedAssetImage';
 
@@ -15,10 +19,32 @@ export {
   type OmadaAnimatedIllustrationName,
 };
 
-const ILLUSTRATION_URL_MAP = import.meta.glob<string>(
-  '../../assets/illustrations/**/*.{svg,png}',
+const ILLUSTRATION_PNG_URL_MAP = import.meta.glob<string>(
+  '../../assets/illustrations/**/*.png',
   { eager: true, import: 'default' },
 );
+
+const svgDataUriCache: Record<string, string> = {};
+
+const ILLUSTRATION_URL_MAP: Record<string, string> = new Proxy(ILLUSTRATION_PNG_URL_MAP, {
+  get(target, prop: string | symbol) {
+    if (typeof prop !== 'string') return Reflect.get(target, prop);
+    if (prop in target) return target[prop];
+    if (prop in svgDataUriCache) return svgDataUriCache[prop];
+    if (prop.startsWith('../../assets/illustrations/') && prop.endsWith('.svg')) {
+      const rel = prop.slice('../../assets/illustrations/'.length);
+      const raw = ILLUSTRATION_RAW_SVG_MAP[`../../../assets/illustrations/${rel}`];
+      if (typeof raw === 'string' && raw.length > 0) {
+        const resolved = raw.startsWith(EXTERNAL_RAW_SVG_PREFIX)
+          ? raw.slice(EXTERNAL_RAW_SVG_PREFIX.length)
+          : `data:image/svg+xml;utf8,${encodeURIComponent(raw)}`;
+        svgDataUriCache[prop] = resolved;
+        return resolved;
+      }
+    }
+    return undefined;
+  },
+});
 
 let illustrationNamesCache: Set<string> | null = null;
 

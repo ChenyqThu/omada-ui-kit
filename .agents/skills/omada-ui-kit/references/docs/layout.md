@@ -14,36 +14,57 @@ Omada Anchor (`35368:149692`): - Right-rail vertical TOC (and horizontal strip) 
 - **Inherited AntD props**: `affix`, `bounds`, `className`, `classNames`, `getContainer`, `getCurrentAnchor`, `offsetTop`, `onChange`, `onClick`, `replace`, `rootClassName`, `showInkInFixed`, `style`, `styles`, `targetOffset`
 
 ### `SAppShell` (`component` · `@chenyqthu/omada-ui-kit/core`)
-Omada Controller v6.3 layout shell: - `56px` gradient Top Bar supporting `standard` / `pro` (`<SBrandAsset name="omada-pro" />`) / `msp` editions and `controller` / `central` / `portal` / `account` shell variants - `216px` / `52px` collapsible left Sidebar with nested collapsible `children` submenus - Light / Dark / System theme switcher & scrollable content viewport
+Omada layout shell supporting: - `controller`: classic 56px Top Bar + site selector + 216px/52px collapsible Sidebar - `central`: Omada CBC (网安一体) Top Bar with Organization switcher, 48x48 concave multi-service icon tabs (`Central` / `Network` / `Guard`), centered brand mark, top sidebar collapse toggle, and optional integrated sidebar site selector - `cloud-portal`: Omada Cloud Portal (`#/orgManager`) Top Bar with System Category selector (`CBC` / `CAC` / `AIO`), centered brand mark, `Design Hub BETA`, and full-width workspace - `portal` / `account`: horizontal Portal navigation and Account management variants
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |
 | `accountTitle` | `React.ReactNode` | No | Context title shown next to the logo when `shellVariant="account"`. |
 | `activeKey` | `string` | Yes |  |
 | `activeServiceKey` | `string` | No |  |
+| `activeSidebarScope` | `string` | No |  |
 | `activeSite` | `string` | No |  |
+| `activeSystemCategory` | `string` | No |  |
 | `activeTopNavKey` | `string` | No |  |
+| `agentId` | `string` | No | Optional deterministic Agent Bridge control ID. |
 | `children` | `React.ReactNode` | Yes |  |
 | `className` | `string` | No |  |
 | `collapsed` | `boolean` | No | Controlled sidebar collapsed state. |
 | `defaultCollapsed` | `boolean` | No |  |
-| `edition` | `SAppShellEdition` | No | Top Bar branding & tier presentation (`standard`, `pro` using `<SBrandAsset name="omada-pro" />`, or `msp`). |
-| `embedded` | `boolean` | No | Bounded container mode (`h-[520px]`) for embedded previews and showcase demos. |
-| `navGroups` | `SNavGroup[]` | Yes |  |
-| `notificationCount` | `number` | No |  |
+| `defaultServiceKey` | `string` | No | Initial Central service tab key in uncontrolled mode. |
+| `defaultSidebarScope` | `string` | No | Initial sidebar scope key in uncontrolled mode. |
+| `defaultSite` | `string` | No | Initial active site key in uncontrolled mode. |
+| `defaultSystemCategory` | `string` | No | Initial Cloud Portal system category key in uncontrolled mode. |
+| `defaultTopNavKey` | `string` | No | Initial portal top-bar navigation key in uncontrolled mode. |
+| `edition` | `SAppShellEdition` | No | Top Bar branding & tier presentation (`standard`, `pro` using `<OmadaProLogo />`, or `msp`). |
+| `embedded` | `boolean` | No | Bounded container mode (`h-[540px]`) for embedded previews and showcase demos. |
+| `navGroups` | `SNavGroup[]` | Yes | Sidebar navigation sections and items (see `CENTRAL_NAV_GROUPS`, `CENTRAL_NETWORK_GLOBAL_NAV_GROUPS`, `CENTRAL_GUARD_NAV_GROUPS`). |
+| `notificationCount` | `number` | No | Unread notification badge count displayed in Top Bar (defaults to `3`; set `0` to hide). |
+| `onAddSystemClick` | `() => void` | No | Callback for `+ Add New System` footer action in the Cloud Portal system dropdown. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | No |  |
+| `onDesignHubClick` | `() => void` | No |  |
+| `onDownloadAppClick` | `() => void` | No | Optional desktop app download utility button rendered in Top Bar when provided. |
+| `onGlobalAddClick` | `() => void` | No | Optional global quick-add action button (`+`) rendered in Top Bar when provided. |
+| `onManageOrganizations` | `() => void` | No | Footer link in Central's Organization switcher dropdown. |
+| `onMoreClick` | `() => void` | No | Optional overflow more (`⋮`) action button rendered in Top Bar when provided. |
 | `onNotificationClick` | `() => void` | No |  |
+| `onRefresh` | `() => void` | No | Optional refresh utility button rendered in Top Bar when provided. |
 | `onSearchClick` | `() => void` | No |  |
 | `onSelect` | `(key: string) => void` | Yes |  |
 | `onServiceChange` | `(key: string) => void` | No |  |
+| `onSidebarScopeChange` | `(scopeKey: string) => void` | No |  |
 | `onSignOut` | `() => void` | No |  |
 | `onSiteChange` | `(siteKey: string) => void` | No |  |
+| `onSystemCategoryChange` | `(categoryKey: string) => void` | No |  |
 | `onTopNavSelect` | `(key: string) => void` | No |  |
 | `orgTags` | `string[]` | No | Optional organization tags displayed in the Top Bar (e.g. `['Cluster', 'MSP']`). |
-| `serviceTabs` | `SAppShellServiceItem[]` | No | Service switcher tabs used when `shellVariant="central"`. |
-| `shellVariant` | `SAppShellVariant` | No | Shell presentation variant (`controller`, `central`, `portal`, or `account`). |
-| `showSidebar` | `boolean` | No | Whether to display the left sidebar (defaults to `true`). |
+| `serviceTabs` | `SAppShellServiceItem[]` | No | Service switcher tabs used when `shellVariant="central"` (defaults to `DEFAULT_CENTRAL_SERVICE_TABS`). |
+| `shellVariant` | `SAppShellVariant` | No | Shell presentation variant (`controller`, `central`, `portal`, `cloud-portal`, or `account`). |
+| `showDesignHub` | `boolean` | No | Shows `Design Hub BETA` entry in the Cloud Portal header (default `true` for `cloud-portal`). |
+| `showSidebar` | `boolean` | No | Whether to display the left sidebar (defaults to `false` for `cloud-portal`, `true` otherwise). |
+| `sidebarCollapsePlacement` | `'top' \| 'bottom'` | No | Places sidebar collapse toggle at `'top'` (Central default) or `'bottom'` (Controller default). |
+| `sidebarScopes` | `SSiteOption[]` | No | Integrated Global/Site selector options rendered inside the Left Sidebar (used in Central Network mode). |
 | `sites` | `SSiteOption[]` | No |  |
+| `systemCategories` | `SCloudSystemCategoryItem[]` | No | System category switcher options used when `shellVariant="cloud-portal"` (defaults to `DEFAULT_CLOUD_SYSTEM_CATEGORIES`). |
 | `topBarExtra` | `React.ReactNode` | No |  |
 | `topNavItems` | `SAppShellTopNavItem[]` | No | Horizontal top-bar navigation tabs used when `shellVariant="portal"`. |
 | `userEmail` | `string` | No |  |

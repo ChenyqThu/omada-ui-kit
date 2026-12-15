@@ -66,8 +66,8 @@ For quick PRD prototypes, load `dist/style.css` and `dist/standalone.js` (bundle
 <html>
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.8.0/dist/standalone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@chenyqthu/omada-ui-kit@0.9.0/dist/standalone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js"></script>
   </head>
   <body style="margin: 0;">
@@ -146,7 +146,7 @@ cp -r /tmp/omada-ui-kit/skills/omada-ui-kit .agents/skills/
 ### How to Use the Skill
 
 - **In chat / Agent mode**: Mention `omada-ui-kit` or describe an Omada Controller UI / PRD mockup, e.g.:
-  > *"Using the omada-ui-kit skill, build a single-file HTML PRD prototype for an Omada Controller v6.3 AP Health Monitor using SEmulatorShell, SFilterTableBlock, and SDetailInspectorDrawer. Support Light/Dark mode and run verify-demo.mjs before finishing."*
+  > *"Using the omada-ui-kit skill, build a single-file HTML PRD prototype for an Omada Controller v6.4 AP Health Monitor using SEmulatorShell, SFilterTableBlock, and SDetailInspectorDrawer. Support Light/Dark mode and run verify-demo.mjs before finishing."*
 - **Bundled Catalog & Demo Verifier CLI** (agents run these so they never guess props or `SIcon` slugs):
 
 ```bash
@@ -162,17 +162,17 @@ node skills/omada-ui-kit/scripts/verify-demo.mjs --render demo.html
 
 ## 5. Missing Components & Bug Reports
 
-Found a missing Omada Controller v6.3 component, icon/product asset, or visual/behavior issue? Please open a structured GitHub Issue:
+Found a missing Omada Controller v6.4 component, icon/product asset, or visual/behavior issue? Please open a structured GitHub Issue:
 
 - **Request Missing Component / Asset**: https://github.com/ChenyqThu/omada-ui-kit/issues/new?template=missing-component.yml
 - **Report Component Bug / Visual Issue**: https://github.com/ChenyqThu/omada-ui-kit/issues/new?template=component-bug.yml
 - **Browse All Issues**: https://github.com/ChenyqThu/omada-ui-kit/issues
 
-Including the Omada Controller v6.3 page/section name, usage mode (Single-File HTML CDN vs. React ESM), Light/Dark mode, and screenshots or minimal reproduction steps helps implement additions and fixes quickly.
+Including the Omada Controller v6.4 page/section name, usage mode (Single-File HTML CDN vs. React ESM), Light/Dark mode, and screenshots or minimal reproduction steps helps implement additions and fixes quickly.
 
 ## 6. Development & Build Scripts
 
-- `pnpm dev` — Start local Showcase & Omada Controller v6.3 Emulator
+- `pnpm dev` — Start local Showcase & Omada Controller v6.4 Emulator
 - `pnpm build:lib` — Build ESM (`dist/index.js`, `./core`, `./blocks`, `./charts`, `./emulator`, `./assets`, `./agent`, `./scenes`), CSS (`dist/style.css` + `dist/style.scoped.css`), Standalone IIFE (`dist/standalone.js` + `dist/assets/`), `.d.ts` (`dist/types/`), `dist/catalog.json`, and `dist/llms.txt`
 - `pnpm typecheck` — Type-check `tsconfig.app.json`, `tsconfig.node.json`, `tsconfig.lib.json`, and `tsconfig.templates.json`
 - `pnpm sync:local-skill` — Sync `skills/omada-ui-kit/` into local user global agent skill directories (`~/.gemini/config/skills/`, plus `~/.agents/skills/` and `~/.claude/skills/` when present)

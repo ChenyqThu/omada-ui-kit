@@ -38,13 +38,13 @@ export interface SiteSettingsPageProps {
 
 const InlineInfoBadge: React.FC<{ title: string; label?: string }> = ({ title, label }) => (
   <STooltip title={title}>
-    <span
-      tabIndex={0}
+    <button
+      type="button"
       aria-label={label ?? 'Info'}
-      className="inline-flex cursor-help items-center text-[var(--omada-brand-text)] transition-opacity hover:opacity-80"
+      className="inline-flex cursor-help items-center border-0 bg-transparent p-0 text-[var(--omada-brand-text)] transition-opacity hover:opacity-80"
     >
       <Info size={15} />
-    </span>
+    </button>
   </STooltip>
 );
 

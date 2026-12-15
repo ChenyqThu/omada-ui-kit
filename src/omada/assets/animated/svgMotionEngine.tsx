@@ -1,4 +1,5 @@
-import React, { useId, useMemo } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import { resolveRuntimeAssetUrl } from '../ThemedAssetImage';
 
 /**
  * Target rule matching SVG elements by selector and applying a CSS keyframe animation.
@@ -53,7 +54,191 @@ export const DEFAULT_SVG_MOTION_PALETTE: Record<'light' | 'dark', Record<string,
   },
 };
 
-const ILLUSTRATION_RAW_SVG_MAP = import.meta.glob<string>(
+export const EXTERNAL_RAW_SVG_PREFIX = '__OMADA_EXT_SVG__:';
+
+const externalSvgResultCache = new Map<string, string | null>();
+const externalSvgInFlight = new Map<string, Promise<string | null>>();
+
+const ALLOWED_EXTERNAL_SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'defs',
+  'symbol',
+  'use',
+  'path',
+  'rect',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'polygon',
+  'text',
+  'tspan',
+  'textpath',
+  'image',
+  'clippath',
+  'mask',
+  'pattern',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'filter',
+  'feblend',
+  'fecolormatrix',
+  'fecomponenttransfer',
+  'fecomposite',
+  'feconvolvematrix',
+  'fediffuselighting',
+  'fedisplacementmap',
+  'fedropshadow',
+  'feflood',
+  'fefunca',
+  'fefuncb',
+  'fefuncg',
+  'fefuncr',
+  'fegaussianblur',
+  'feimage',
+  'femerge',
+  'femergenode',
+  'femorphology',
+  'feoffset',
+  'fepointlight',
+  'fespecularlighting',
+  'fespotlight',
+  'fetile',
+  'feturbulence',
+  'style',
+  'title',
+  'desc',
+  'metadata',
+  'marker',
+  'switch',
+]);
+
+function isSafeSvgHref(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('#')) return !trimmed.includes('javascript:');
+  return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(trimmed);
+}
+
+function sanitizeXmlNodeRecursive(node: XmlNode): XmlNode | null {
+  if (node.kind === 'comment') return null;
+  if (node.kind === 'text') return node;
+
+  const lowerTag = node.tag.toLowerCase();
+  if (!ALLOWED_EXTERNAL_SVG_TAGS.has(lowerTag)) {
+    return null;
+  }
+
+  const nextAttrs: Record<string, string> = {};
+  const nextOrder: string[] = [];
+  for (const key of node.attrOrder) {
+    const lowerKey = key.toLowerCase();
+    if (lowerKey.startsWith('on')) continue;
+    const rawVal = node.attrs[key] ?? '';
+    if (lowerKey === 'href' || lowerKey === 'xlink:href' || lowerKey === 'src') {
+      if (!isSafeSvgHref(rawVal)) continue;
+    }
+    if (lowerKey === 'style' && /(?:javascript:|expression\(|@import|https?:)/i.test(rawVal)) {
+      continue;
+    }
+    nextAttrs[key] = rawVal;
+    nextOrder.push(key);
+  }
+
+  const nextChildren: XmlNode[] = [];
+  for (const child of node.children) {
+    if (lowerTag === 'style' && child.kind === 'text') {
+      if (/(?:@import|javascript:|expression\(|url\(\s*['"]?\s*https?:)/i.test(child.text)) {
+        continue;
+      }
+      nextChildren.push(child);
+      continue;
+    }
+    const cleanChild = sanitizeXmlNodeRecursive(child);
+    if (cleanChild) {
+      nextChildren.push(cleanChild);
+    }
+  }
+
+  return {
+    kind: 'element',
+    tag: node.tag,
+    attrs: nextAttrs,
+    attrOrder: nextOrder,
+    children: nextChildren,
+    selfClosing: node.selfClosing && nextChildren.length === 0,
+  };
+}
+
+/**
+ * Sanitizes runtime-fetched external SVG markup with a strict tag allowlist and
+ * strips event handlers, scripting/SMIL elements, and unsafe `href`/`style` payloads.
+ */
+export function sanitizeExternalSvgMarkup(rawSvg: string): string | null {
+  if (!rawSvg || !rawSvg.toLowerCase().includes('<svg')) return null;
+  const nodes = parseXmlNodes(rawSvg);
+  const svgRoot = nodes.find(
+    (node): node is XmlElementNode => node.kind === 'element' && node.tag.toLowerCase() === 'svg',
+  );
+  if (!svgRoot) return null;
+  const sanitized = sanitizeXmlNodeRecursive(svgRoot);
+  if (!sanitized || sanitized.kind !== 'element') return null;
+  return serializeXmlNode(sanitized);
+}
+
+/**
+ * Resets cached runtime-fetched external SVG responses (intended for unit tests).
+ */
+export function resetExternalSvgCacheForTests(): void {
+  externalSvgResultCache.clear();
+  externalSvgInFlight.clear();
+}
+
+function shouldSkipExternalSvgFetch(externalUrl: string): boolean {
+  if (typeof fetch !== 'function') return true;
+  if (externalUrl.startsWith('file:')) return true;
+  if (
+    typeof window !== 'undefined' &&
+    window.location?.protocol === 'file:' &&
+    !/^https?:\/\//i.test(externalUrl)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function loadExternalSvgMarkup(externalUrl: string): Promise<string | null> {
+  if (externalSvgResultCache.has(externalUrl)) {
+    return Promise.resolve(externalSvgResultCache.get(externalUrl) ?? null);
+  }
+  const pending = externalSvgInFlight.get(externalUrl);
+  if (pending) {
+    return pending;
+  }
+  if (shouldSkipExternalSvgFetch(externalUrl)) {
+    externalSvgResultCache.set(externalUrl, null);
+    return Promise.resolve(null);
+  }
+
+  const req = fetch(externalUrl)
+    .then(async (res) => {
+      if (!res.ok) return null;
+      return sanitizeExternalSvgMarkup(await res.text());
+    })
+    .catch(() => null)
+    .then((sanitized) => {
+      externalSvgResultCache.set(externalUrl, sanitized);
+      externalSvgInFlight.delete(externalUrl);
+      return sanitized;
+    });
+
+  externalSvgInFlight.set(externalUrl, req);
+  return req;
+}
+
+export const ILLUSTRATION_RAW_SVG_MAP = import.meta.glob<string>(
   '../../../assets/illustrations/**/*.svg',
   { eager: true, query: '?raw', import: 'default' },
 );
@@ -1048,21 +1233,77 @@ export const SvgMotionIllustration: React.FC<SvgMotionIllustrationProps> = ({
     [name, targetTheme],
   );
 
+  const isExternalRef = Boolean(rawEntry?.rawSvg.startsWith(EXTERNAL_RAW_SVG_PREFIX));
+  const externalUrl =
+    isExternalRef && rawEntry
+      ? resolveRuntimeAssetUrl(rawEntry.rawSvg.slice(EXTERNAL_RAW_SVG_PREFIX.length))
+      : null;
+
+  const cachedExternalSvg =
+    externalUrl && externalSvgResultCache.has(externalUrl)
+      ? (externalSvgResultCache.get(externalUrl) ?? null)
+      : undefined;
+
+  const [fetchedEntry, setFetchedEntry] = useState<{
+    url: string;
+    markup: string | null;
+  } | null>(() =>
+    externalUrl && cachedExternalSvg !== undefined
+      ? { url: externalUrl, markup: cachedExternalSvg }
+      : null,
+  );
+
+  useEffect(() => {
+    if (!externalUrl) {
+      setFetchedEntry(null);
+      return;
+    }
+    if (externalSvgResultCache.has(externalUrl)) {
+      setFetchedEntry({
+        url: externalUrl,
+        markup: externalSvgResultCache.get(externalUrl) ?? null,
+      });
+      return;
+    }
+    if (shouldSkipExternalSvgFetch(externalUrl)) {
+      externalSvgResultCache.set(externalUrl, null);
+      return;
+    }
+
+    let cancelled = false;
+    void loadExternalSvgMarkup(externalUrl).then((markup) => {
+      if (cancelled) return;
+      setFetchedEntry({ url: externalUrl, markup });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [externalUrl]);
+
+  const effectiveExternalSvg =
+    externalUrl === null
+      ? null
+      : cachedExternalSvg !== undefined
+        ? cachedExternalSvg
+        : fetchedEntry?.url === externalUrl
+          ? fetchedEntry.markup
+          : null;
+
+  const effectiveRawSvg = isExternalRef ? effectiveExternalSvg : (rawEntry?.rawSvg ?? null);
+  const resolvedDataTheme = rawEntry?.resolvedTheme ?? targetTheme;
+
   const transformed = useMemo(() => {
-    if (!rawEntry) return null;
+    if (!effectiveRawSvg) return null;
     const effectiveRecipe =
-      recipe ?? deriveFallbackSvgMotionRecipe(name, rawEntry.rawSvg);
-    return transformSvgWithRecipe(rawEntry.rawSvg, effectiveRecipe, {
+      recipe ?? deriveFallbackSvgMotionRecipe(name, effectiveRawSvg);
+    return transformSvgWithRecipe(effectiveRawSvg, effectiveRecipe, {
       uid,
       theme: targetTheme,
       motionActive,
       fallbackViewBox: `0 0 ${intrinsicWidth || 300} ${intrinsicHeight || 160}`,
     });
-  }, [rawEntry, recipe, name, uid, targetTheme, motionActive, intrinsicWidth, intrinsicHeight]);
-
-  if (!transformed) {
-    return null;
-  }
+  }, [effectiveRawSvg, recipe, name, uid, targetTheme, motionActive, intrinsicWidth, intrinsicHeight]);
 
   let resolvedWidth = width;
   let resolvedHeight = height;
@@ -1083,6 +1324,28 @@ export const SvgMotionIllustration: React.FC<SvgMotionIllustrationProps> = ({
   ) {
     resolvedWidth = intrinsicWidth;
     resolvedHeight = intrinsicHeight;
+  }
+
+  if (!transformed) {
+    if (externalUrl) {
+      return (
+        <img
+          src={externalUrl}
+          alt={alt}
+          width={resolvedWidth}
+          height={resolvedHeight}
+          className={className}
+          style={{
+            aspectRatio: `${intrinsicWidth} / ${intrinsicHeight}`,
+            ...style,
+          }}
+          data-omada-asset={name}
+          data-asset-theme={resolvedDataTheme}
+          data-omada-animated="false"
+        />
+      );
+    }
+    return null;
   }
 
   const rootClassName = className ? `${uid}-root ${className}` : `${uid}-root`;

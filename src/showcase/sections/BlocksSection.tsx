@@ -8,6 +8,8 @@ import {
   SAclRuleBuilder,
   SButton,
   SCard,
+  SCentralSiteOverviewBlock,
+  SCloudOrgManagerBlock,
   SDescriptions,
   SDetailInspectorDrawer,
   SDeviceStatus,
@@ -28,6 +30,9 @@ import {
   type DeviceStatusType,
   type SAclEndpointValue,
   type SAclPolicy,
+  type SCentralSiteRow,
+  type SCloudOrgItem,
+  type SHealthFilterTone,
   type SPortItem,
   type SSwitchPortDevice,
   type TopologyIconMode,
@@ -106,6 +111,90 @@ const MASTER_ITEMS = [
   { key: 'vlan-200', title: 'Guest_VLAN_200', subtitle: '192.168.200.1/24', badge: <STag color="orange">Isolated</STag> },
 ];
 
+const SAMPLE_CLOUD_ORGS: SCloudOrgItem[] = [
+  {
+    id: 'org-office',
+    name: 'Omada Controller_office',
+    tier: 'Standard',
+    sitesCount: 3,
+    devicesCount: 6,
+    alertDevicesCount: 6,
+    alertsCount: 0,
+    services: ['central', 'network', 'guard'],
+    favorite: true,
+  },
+  {
+    id: 'org-msp',
+    name: '26-PD-CBC-MSP',
+    tier: 'Standard',
+    isMsp: true,
+    customersCount: 1,
+    devicesCount: null,
+    alertsCount: null,
+    services: ['network'],
+  },
+  {
+    id: 'org-f84012',
+    name: 'Omada Controller_F84012',
+    tier: 'Essentials',
+    sitesCount: 1,
+    devicesCount: 0,
+    alertsCount: 0,
+    services: ['network'],
+  },
+  {
+    id: 'org-f7e493',
+    name: 'Omada Controller_F7E493',
+    tier: 'Essentials',
+    sitesCount: 0,
+    devicesCount: 0,
+    alertsCount: 0,
+    services: ['guard'],
+  },
+];
+
+const SAMPLE_CENTRAL_SITES: SCentralSiteRow[] = [
+  {
+    id: 'site-123',
+    name: '123',
+    health: 'no-data',
+    region: 'United States',
+    alerts: 0,
+    switches: [0, 0, 0],
+    aps: [0, 1, 0],
+    cameras: [2, 0],
+    clients: 0,
+    coordinates: [24, 42],
+  },
+  {
+    id: 'site-office',
+    name: 'office',
+    template: 'HQ-Baseline',
+    health: 'good',
+    region: 'Japan',
+    alerts: 0,
+    hasGateway: true,
+    switches: [1, 0, 0],
+    aps: [3, 0, 0],
+    cameras: [6, 0],
+    clients: 42,
+    favorite: true,
+    coordinates: [74, 45],
+  },
+  {
+    id: 'site-test',
+    name: 'test',
+    health: 'fair',
+    region: 'United States',
+    alerts: 1,
+    switches: [0, 1, 0],
+    aps: [0, 0, 0],
+    cameras: [1, 1],
+    clients: 6,
+    coordinates: [34, 64],
+  },
+];
+
 export const BlocksSection: React.FC = () => {
   const { toast } = useOmadaFeedback();
 
@@ -139,6 +228,11 @@ export const BlocksSection: React.FC = () => {
   const [topoTrafficFlow, setTopoTrafficFlow] = useState(true);
   const [topoPalette, setTopoPalette] = useState<TopologyTrafficPalette>('omada-emerald');
   const [topoIconMode, setTopoIconMode] = useState<TopologyIconMode>('omada');
+
+  // 8. Cloud Portal & CBC Central Overview Blocks
+  const [cloudOrgs, setCloudOrgs] = useState<SCloudOrgItem[]>(SAMPLE_CLOUD_ORGS);
+  const [centralSites, setCentralSites] = useState<SCentralSiteRow[]>(SAMPLE_CENTRAL_SITES);
+  const [centralHealth, setCentralHealth] = useState<SHealthFilterTone>('all');
 
   const filteredAps = SAMPLE_APS.filter(
     (d) =>
@@ -514,6 +608,60 @@ export const BlocksSection: React.FC = () => {
           iconMode={topoIconMode}
           onIconModeChange={setTopoIconMode}
           height={600}
+        />
+      </SCard>
+
+      {/* Block 8: SCloudOrgManagerBlock (Omada Cloud Portal) */}
+      <SCard
+        title="SCloudOrgManagerBlock (Omada Cloud Portal Organizations)"
+        subtitle="4-column organization card grid with wireframe tier/MSP tags, device alert pills, service quick-launch footers, and dense table view."
+        extra={
+          <CopyCodeButton
+            title="SCloudOrgManagerBlock"
+            code={`<SCloudOrgManagerBlock\n  agentId="portal.orgs"\n  organizations={orgs}\n  onAddClick={openAddModal}\n  onLaunchOrg={(org, svc) => launch(org, svc)}\n/>`}
+          />
+        }
+      >
+        <SCloudOrgManagerBlock
+          organizations={cloudOrgs}
+          onAddClick={() => toast.info('Add Organization clicked')}
+          onToggleFavorite={(id, nextFav) =>
+            setCloudOrgs((prev) =>
+              prev.map((o) => (o.id === id ? { ...o, favorite: nextFav } : o)),
+            )
+          }
+          onLaunchOrg={(org, svc) =>
+            toast.info(`Launching ${org.name} (${(svc ?? 'network').toUpperCase()})`)
+          }
+        />
+      </SCard>
+
+      {/* Block 9: SCentralSiteOverviewBlock + SHealthFilterBar (Omada Central / Network Overview) */}
+      <SCard
+        title="SCentralSiteOverviewBlock + SHealthFilterBar (Central / Network Multi-Site Overview)"
+        subtitle="Hardware KPI summary strip, Site List / Site Map tabs, segmented health filter bar, and converged Network + Guard action buttons."
+        extra={
+          <CopyCodeButton
+              title="SCentralSiteOverviewBlock"
+              code={`<SCentralSiteOverviewBlock\n  agentId="central.sites"\n  mode="central"\n  sites={sites}\n  healthFilter={health}\n  onHealthFilterChange={setHealth}\n  onLaunchSiteService={(site, svc) => launch(site, svc)}\n/>`}
+            />
+        }
+      >
+        <SCentralSiteOverviewBlock
+          mode="central"
+          sites={centralSites}
+          healthFilter={centralHealth}
+          onHealthFilterChange={setCentralHealth}
+          onToggleFavorite={(siteId, nextFav) =>
+            setCentralSites((prev) =>
+              prev.map((s) => (s.id === siteId ? { ...s, favorite: nextFav } : s)),
+            )
+          }
+          onAddSite={() => toast.info('Add New Site clicked')}
+          onSelectSite={(site) => toast.info(`Inspecting site "${site.name}"`)}
+          onLaunchSiteService={(site, svc) =>
+            toast.info(`Launching ${svc.toUpperCase()} for ${site.name}`)
+          }
         />
       </SCard>
     </div>

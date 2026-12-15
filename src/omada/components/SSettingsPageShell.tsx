@@ -394,13 +394,13 @@ export const SSettingsRow: React.FC<SSettingsRowProps> = ({
         <span>{label}</span>
         {tooltip && (
           <STooltip title={tooltip}>
-            <span
-              tabIndex={0}
+            <button
+              type="button"
               aria-label={typeof label === 'string' ? `${label} info` : 'More info'}
-              className="inline-flex cursor-help items-center text-[var(--omada-text-tertiary)] transition-colors hover:text-[var(--omada-brand-text)]"
+              className="inline-flex cursor-help items-center border-0 bg-transparent p-0 text-[var(--omada-text-tertiary)] transition-colors hover:text-[var(--omada-brand-text)]"
             >
               <Info size={15} />
-            </span>
+            </button>
           </STooltip>
         )}
       </div>

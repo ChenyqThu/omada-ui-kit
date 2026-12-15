@@ -28,6 +28,9 @@ import {
   useOmadaTheme,
 } from '@/omada';
 import {
+  CENTRAL_GUARD_NAV_GROUPS,
+  CENTRAL_NAV_GROUPS,
+  CENTRAL_NETWORK_GLOBAL_NAV_GROUPS,
   SAppShell,
   type SAppShellEdition,
   type SAppShellVariant,
@@ -186,6 +189,9 @@ export const NavShellSection: React.FC = () => {
   const [shellVariant, setShellVariant] = useState<SAppShellVariant>('controller');
   const [shellActiveKey, setShellActiveKey] = useState<string>('wlan');
   const [shellSite, setShellSite] = useState<string>('hq');
+  const [centralService, setCentralService] = useState<'central' | 'network' | 'guard'>('network');
+  const [sidebarScope, setSidebarScope] = useState<string>('global');
+  const [systemCategory, setSystemCategory] = useState<string>('cbc');
 
   // Dropdown state
   const [selectedBandKeys, setSelectedBandKeys] = useState<string[]>(['5g', '6g']);
@@ -272,10 +278,14 @@ export const NavShellSection: React.FC = () => {
               <STabs
                 variant="capsule"
                 activeKey={shellVariant}
-                onChange={(k) => setShellVariant(k as SAppShellVariant)}
+                onChange={(k) => {
+                  setShellVariant(k as SAppShellVariant);
+                  setShellActiveKey('dashboard');
+                }}
                 items={[
                   { key: 'controller', label: 'Controller' },
-                  { key: 'central', label: 'Central' },
+                  { key: 'central', label: 'Central (网安一体)' },
+                  { key: 'cloud-portal', label: 'Cloud Portal' },
                   { key: 'portal', label: 'Portal' },
                   { key: 'account', label: 'Account' },
                 ]}
@@ -303,7 +313,15 @@ export const NavShellSection: React.FC = () => {
             embedded
             edition={edition}
             shellVariant={shellVariant}
-            navGroups={DEMO_SHELL_GROUPS}
+            navGroups={
+              shellVariant === 'central'
+                ? centralService === 'guard'
+                  ? CENTRAL_GUARD_NAV_GROUPS
+                  : centralService === 'network'
+                    ? CENTRAL_NETWORK_GLOBAL_NAV_GROUPS
+                    : CENTRAL_NAV_GROUPS
+                : DEMO_SHELL_GROUPS
+            }
             activeKey={shellActiveKey}
             onSelect={setShellActiveKey}
             sites={DEMO_SITES}
@@ -312,10 +330,29 @@ export const NavShellSection: React.FC = () => {
               setShellSite(s);
               toast.info(`Switched preview site to ${s}`);
             }}
+            activeServiceKey={centralService}
+            onServiceChange={(svc) => {
+              if (svc === 'central' || svc === 'network' || svc === 'guard') {
+                setCentralService(svc);
+                setShellActiveKey('dashboard');
+              }
+            }}
+            sidebarScopes={
+              shellVariant === 'central' && centralService === 'network'
+                ? DEMO_SITES
+                : undefined
+            }
+            activeSidebarScope={sidebarScope}
+            onSidebarScopeChange={setSidebarScope}
+            activeSystemCategory={systemCategory}
+            onSystemCategoryChange={setSystemCategory}
             userName="Zoe Wang"
             userEmail="zoe.wang@tp-link.com"
             orgTags={edition === 'msp' ? ['Cluster'] : undefined}
             onSearchClick={() => toast.info('Quick Search opened')}
+            onGlobalAddClick={() => toast.info('Global Add opened')}
+            onRefresh={() => toast.info('Refreshed view')}
+            onMoreClick={() => toast.info('More workspace options')}
             onNotificationClick={() => toast.info('12 unread site alerts')}
             onSignOut={() => toast.info('Sign out clicked')}
           >

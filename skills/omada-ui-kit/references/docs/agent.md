@@ -27,7 +27,7 @@ Registers an interactive Omada UI control with the nearest `<OmadaAgentProvider>
 ## Built-in `agentId` Component Coverage
 Pass `agentId="domain.control"` inside `<OmadaAgentProvider>` to register deterministic controls automatically:
 - **Inputs & Selections**: `SSwitch`, `SSelect`, `SInput` (optional `secret`), `SPasswordInput` (`secret: true` default), `SNumberInput`, `SCheckbox`, `SCheckboxGroup` (`SCheckbox.Group`), `SRadio`, `SRadioGroup` (`SRadio.Group`), `SDatePicker`, `SRangePicker`
-- **Navigation, Tables & Shells**: `STabs`, `STable`, `SFilterTableBlock`, `SExpandableSection`, `SSettingsPageShell`
+- **Navigation, Tables & Shells**: `STabs`, `STable`, `SHealthFilterBar`, `SAppShell`, `SFilterTableBlock`, `SCloudOrgManagerBlock`, `SCentralSiteOverviewBlock`, `SExpandableSection`, `SSettingsPageShell`
 - **Overlays & Wizards**: `SDrawer`, `SDetailInspectorDrawer`, `SModal`, `SInfoDialog`, `SStepModal`
 
 ## External Browser Agent & WebMCP Protocol

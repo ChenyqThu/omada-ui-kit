@@ -67,6 +67,7 @@ export const SHealthGauge: React.FC<SHealthGaugeProps> = ({
 
   return (
     <div
+      role="group"
       className={`relative mx-auto flex flex-col items-center select-none ${className}`.trim()}
       style={{ width, ...style }}
       aria-label={`Health Score ${clampedScore} out of ${maxScore}`}
@@ -207,6 +208,7 @@ export const SHealthRadar: React.FC<SHealthRadarProps> = ({
 
   return (
     <div
+      role="group"
       className={`relative mx-auto select-none ${className}`.trim()}
       style={{ width, height, ...style }}
       aria-label={`Health Radar: Wi-Fi ${wifi}, Client ${client}, WAN ${wan}, Device ${device}`}

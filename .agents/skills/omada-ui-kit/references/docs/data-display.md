@@ -104,6 +104,20 @@ Compact `28px`-high inline editable table cell supporting both single-cell click
 | `validate` | `(value: V) => string \| null \| undefined` | No | Optional synchronous validator returning an error message string. |
 | `value` | `V` | Yes | Current committed cell value (or live value in controlled batch mode). |
 
+### `SHealthFilterBar` (`component` · `@chenyqthu/omada-ui-kit/core`)
+Omada Central / Network `32px` segmented health filter pill bar (`All | Good | Fair | Poor | No Data`) with `24px` elevated active tab, semantic health dots, roving keyboard focus, and Agent Bridge support.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `agentId` | `string` | No | Optional deterministic Agent Bridge control ID. |
+| `ariaLabel` | `string` | No | Accessible label for the radiogroup container. |
+| `className` | `string` | No |  |
+| `defaultValue` | `string` | No | Initial active segment key in uncontrolled mode. |
+| `items` | `readonly SHealthFilterItem[]` | Yes | Filter segment options (e.g., All, Good, Fair, Poor, No Data). |
+| `onChange` | `(key: string) => void` | No | Invoked when the active segment changes. |
+| `style` | `React.CSSProperties` | No |  |
+| `value` | `string` | No | Controlled active segment key. |
+
 ### `SKpiCard` (`component` · `@chenyqthu/omada-ui-kit/core`)
 Compact Omada KPI metric tile with tabular numerals, optional icon, and breakdown meta line.
 

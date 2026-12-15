@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Checkbox, Transfer, type TransferProps } from 'antd';
 import type { TransferKey } from 'antd/es/transfer/interface';
 import { ChevronDown, ChevronRight } from 'lucide-react';
@@ -405,6 +405,7 @@ const GroupedTransferTree: React.FC<GroupedTransferTreeProps> = ({
                         checked={checked}
                         disabled={itemDisabled}
                         tabIndex={-1}
+                        aria-label={`Select ${item.title}`}
                         onClick={(e) => e.stopPropagation()}
                         onChange={() => {
                           if (!itemDisabled) {
@@ -457,6 +458,26 @@ export const STransfer: React.FC<STransferProps> = ({
   ...rest
 }) => {
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (grouped) return;
+    const root = rootRef.current;
+    if (!root) return;
+    const labelCheckboxes = () => {
+      const inputs = root.querySelectorAll<HTMLInputElement>('input.ant-checkbox-input');
+      inputs.forEach((input) => {
+        if (input.getAttribute('aria-label')) return;
+        const itemTitle = input.closest('li[title]')?.getAttribute('title');
+        input.setAttribute('aria-label', itemTitle ? `Select ${itemTitle}` : 'Select all items');
+      });
+    };
+    labelCheckboxes();
+    if (typeof MutationObserver !== 'function') return;
+    const observer = new MutationObserver(labelCheckboxes);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [grouped]);
 
   const normalizedData = useMemo(
     () => flattenTransferItems(dataSource),
@@ -590,53 +611,55 @@ export const STransfer: React.FC<STransferProps> = ({
         };
 
   return (
-    <Transfer<STransferItem>
-      dataSource={normalizedData}
-      titles={titles}
-      showSearch={showSearch}
-      pagination={resolvedPagination}
-      render={render ?? defaultRender}
-      filterOption={filterOption ?? defaultFilterOption}
-      selectAllLabels={selectAllLabels ?? defaultSelectAllLabels}
-      actions={
-        actions ?? [
-          <SButton
-            key="move-right"
-            size="small"
-            variant="primary"
-            aria-label="Move selected right"
-            icon={<SIcon name="arrow-right" size={14} />}
-          />,
-          <SButton
-            key="move-left"
-            size="small"
-            variant="primary"
-            aria-label="Move selected left"
-            icon={<SIcon name="arrow-left" size={14} />}
-          />,
-        ]
-      }
-      locale={{
-        searchPlaceholder: 'Search',
-        itemUnit: 'item',
-        itemsUnit: 'items',
-        notFoundContent: (
-          <SEmpty
-            illustration="no-data"
-            illustrationWidth={92}
-            title="No items"
-            description={null}
-            className="border-0 bg-transparent p-2"
-          />
-        ),
-        ...locale,
-      }}
-      className={className}
-      classNames={mergedClassNames}
-      styles={mergedStyles}
-      {...rest}
-    >
-      {children ?? (grouped ? groupedBodyRenderer : undefined)}
-    </Transfer>
+    <div ref={rootRef} className="contents">
+      <Transfer<STransferItem>
+        dataSource={normalizedData}
+        titles={titles}
+        showSearch={showSearch}
+        pagination={resolvedPagination}
+        render={render ?? defaultRender}
+        filterOption={filterOption ?? defaultFilterOption}
+        selectAllLabels={selectAllLabels ?? defaultSelectAllLabels}
+        actions={
+          actions ?? [
+            <SButton
+              key="move-right"
+              size="small"
+              variant="primary"
+              aria-label="Move selected right"
+              icon={<SIcon name="arrow-right" size={14} />}
+            />,
+            <SButton
+              key="move-left"
+              size="small"
+              variant="primary"
+              aria-label="Move selected left"
+              icon={<SIcon name="arrow-left" size={14} />}
+            />,
+          ]
+        }
+        locale={{
+          searchPlaceholder: 'Search',
+          itemUnit: 'item',
+          itemsUnit: 'items',
+          notFoundContent: (
+            <SEmpty
+              illustration="no-data"
+              illustrationWidth={92}
+              title="No items"
+              description={null}
+              className="border-0 bg-transparent p-2"
+            />
+          ),
+          ...locale,
+        }}
+        className={className}
+        classNames={mergedClassNames}
+        styles={mergedStyles}
+        {...rest}
+      >
+        {children ?? (grouped ? groupedBodyRenderer : undefined)}
+      </Transfer>
+    </div>
   );
 };

@@ -125,6 +125,7 @@ export const SAvatar: React.FC<SAvatarProps> = ({
     <span className={`relative inline-flex shrink-0 ${className}`.trim()}>
       {avatarNode}
       <span
+        role="img"
         aria-label={`Status: ${status}`}
         style={{
           width: dotSize,

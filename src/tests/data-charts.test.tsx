@@ -86,7 +86,7 @@ describe('data-charts module', () => {
       expect(screen.getByText('Expanded: WAN1 Fiber 10G')).toBeInTheDocument();
 
       // Column settings popover
-      fireEvent.click(screen.getByRole('button', { name: 'Column settings' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Columns settings' }));
       await waitFor(() => {
         expect(screen.getByText('Visible Columns')).toBeInTheDocument();
       });

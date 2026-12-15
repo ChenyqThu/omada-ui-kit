@@ -2,6 +2,14 @@
 
 Verified asset components backed by 610 icons, 585 hardware models, 180 Light/Dark illustrations, 275 client icons, and 47 brand SVGs. Never guess slugs — search with `query-catalog.mjs`.
 
+### `CentralServiceSvg` (`component` · `@chenyqthu/omada-ui-kit/assets`)
+Omada Central top-bar service glyph.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `className` | `string` | No |  |
+| `size` | `number` | No |  |
+
 ### `getGenericTopologyIconMeta` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Returns metadata for a generic topology icon symbol.
 
@@ -10,6 +18,14 @@ Returns the raw inline SVG string for a generic topology icon symbol.
 
 ### `getGenericTopologyIconUrl` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Returns the runtime or CDN URL for a generic topology icon symbol.
+
+### `GuardServiceSvg` (`component` · `@chenyqthu/omada-ui-kit/assets`)
+Omada Guard top-bar service glyph.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `className` | `string` | No |  |
+| `size` | `number` | No |  |
 
 ### `hasAnimatedOmadaIllustration` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Checks whether an illustration slug supports `<SIllustration animated />` vector micro-animations.
@@ -23,8 +39,24 @@ Checks whether an illustration slug exists in the bundled Figma illustration lib
 ### `hasOmadaProductImage` (`helper` · `@chenyqthu/omada-ui-kit/assets`)
 Checks whether a hardware product slug exists in the bundled product library.
 
+### `NetworkServiceSvg` (`component` · `@chenyqthu/omada-ui-kit/assets`)
+Omada Network top-bar service glyph.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `className` | `string` | No |  |
+| `size` | `number` | No |  |
+
 ### `OmadaLogo` (`component` · `@chenyqthu/omada-ui-kit/assets`)
 Official Omada wordmark SVG exported from Figma node `25947:13603`. Uses `currentColor` so it adapts to Top Bar (`#FFFFFF`) and light/dark surfaces.
+
+| Prop | Type | Req | Notes |
+| :--- | :--- | :---: | :--- |
+| `className` | `string` | No |  |
+| `height` | `number` | No |  |
+
+### `OmadaProLogo` (`component` · `@chenyqthu/omada-ui-kit/assets`)
+Official Omada Pro wordmark SVG (`omada-pro.svg`) using `currentColor` for lightweight core/shell bundles without importing the entire OAuth/brand media catalog.
 
 | Prop | Type | Req | Notes |
 | :--- | :--- | :---: | :--- |

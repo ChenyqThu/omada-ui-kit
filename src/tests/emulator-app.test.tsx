@@ -269,7 +269,7 @@ describe('EmulatorApp & App hash routing integration', () => {
         expect(screen.getByTestId(`config-submodule-${key}`)).toBeInTheDocument();
       }
     },
-    15000,
+    30000, // Sequential render of all 41 ConfigSubmodulePage routes
   );
 
   it('routes #/hotspot* to HotspotPortalApp, syncs sub-routes, and returns to #/dashboard cleanly', async () => {

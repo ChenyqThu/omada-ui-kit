@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Form, Tooltip, type FormItemProps, type FormProps } from 'antd';
+import { FormContext } from 'antd/es/form/context';
 import { ChevronDown, ChevronRight, Info } from 'lucide-react';
 import { SButton } from './SButton';
 
@@ -88,6 +89,19 @@ export const SFormItem: React.FC<SFormItemProps> = ({
   style,
   children,
 }) => {
+  const { name: formName } = React.useContext(FormContext);
+  const namePath =
+    name === undefined || name === false ? [] : Array.isArray(name) ? name : [name];
+  const mergedId = namePath.map(String).join('_');
+  const fieldHtmlFor =
+    namePath.length === 0
+      ? undefined
+      : formName
+        ? `${formName}_${mergedId}`
+        : mergedId === 'parentNode'
+          ? `form_item_${mergedId}`
+          : mergedId;
+
   const hasRequiredRule = Array.isArray(rules)
     ? rules.some(
         (r) => typeof r === 'object' && r !== null && 'required' in r && Boolean(r.required),
@@ -112,6 +126,7 @@ export const SFormItem: React.FC<SFormItemProps> = ({
   return (
     <Form.Item
       label={labelNode}
+      htmlFor={fieldHtmlFor}
       required={required ?? hasRequiredRule}
       className={`!mb-4 ${className}`.trim()}
       style={style}

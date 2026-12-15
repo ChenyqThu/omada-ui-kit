@@ -30,6 +30,10 @@ export interface SSliderExtraProps {
   startIcon?: React.ReactNode;
   /** Optional trailing icon rendered to the right of the slider track. */
   endIcon?: React.ReactNode;
+  /** Accessible name mapped onto slider handle(s). */
+  'aria-label'?: string;
+  /** Accessible labelledby ID(s) mapped onto slider handle(s). */
+  'aria-labelledby'?: string;
 }
 
 export type SSliderProps = (SliderSingleProps | SliderRangeProps) & SSliderExtraProps;
@@ -132,6 +136,10 @@ export const SSlider = React.forwardRef<SliderRef, SSliderProps>(({
   unit,
   startIcon,
   endIcon,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  ariaLabelForHandle,
+  ariaLabelledByForHandle,
   range,
   min,
   max,
@@ -254,6 +262,18 @@ export const SSlider = React.forwardRef<SliderRef, SSliderProps>(({
         ? disabled.every(Boolean)
         : false;
 
+  const resolvedAriaLabelledBy = ariaLabelledByForHandle ?? ariaLabelledBy;
+  const resolvedAriaLabelForHandle =
+    ariaLabelForHandle !== undefined
+      ? ariaLabelForHandle
+      : resolvedAriaLabelledBy !== undefined
+        ? undefined
+        : isRange
+          ? ariaLabel
+            ? [`${ariaLabel} minimum`, `${ariaLabel} maximum`]
+            : ['Minimum value', 'Maximum value']
+          : (ariaLabel ?? 'Slider value');
+
   const sliderProps = {
     ...rest,
     range,
@@ -264,6 +284,8 @@ export const SSlider = React.forwardRef<SliderRef, SSliderProps>(({
     dots: resolvedDots,
     disabled,
     tooltip: mergedTooltip,
+    ariaLabelForHandle: resolvedAriaLabelForHandle,
+    ariaLabelledByForHandle: resolvedAriaLabelledBy,
     value: isRange ? currentRange : currentSingle,
     onChange: handleSliderChange,
     className:
